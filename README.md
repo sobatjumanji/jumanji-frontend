@@ -1,36 +1,145 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jumanji 2027 — Supernova
 
-## Getting Started
+Situs campus expo tahunan MAN 1 Jember. 24 kampus, satu lapangan, satu hari.
 
-First, run the development server:
+Dibangun dengan Next.js 16 (App Router), React 19, TypeScript, Motion, dan Tailwind CSS v4.
+Ini masih berupa **kerangka**: struktur, sistem visual, dan interaksi utama sudah jalan,
+tetapi sebagian data (nama koordinator, booth, rundown final, narasumber, dokumentasi,
+maskot) sengaja dikosongkan dan diberi label “menyusul”.
+
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm typecheck   # cek TypeScript
+pnpm build       # build produksi
+pnpm start       # jalankan hasil build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Struktur
 
-## Learn More
+```
+app/
+  layout.tsx                 font, metadata, header/footer, latar kertas
+  page.tsx                   beranda (menyusun semua section)
+  kampus/[slug]/page.tsx     halaman detail kampus (static params)
+  organisator/page.tsx       halaman panitia
+  globals.css                token warna, material kertas, motion, layer components
+  icon.svg                   favicon
+components/
+  layout/                    header (pill + dialog menu) dan footer
+  ui/                        ikon, stiker SVG, rusa maskot, Reveal, Magnetic,
+                             SectionHeading
+features/
+  campuses/                  data + kartu + grid + detail kampus
+  landing/components/        hero, ticker, kampus, rundown, aktivitas, dokumentasi, FAQ
+  organizers/                data panitia
+lib/
+  site.ts                    konfigurasi acara + env countdown
+  use-prefers-reduced-motion.ts
+  utils.ts                   cn()
+public/logos/                logo 24 kampus
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Mengubah konten
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Yang ingin diubah | File |
+| --- | --- |
+| Tanggal, venue, tagline, nama edisi | `lib/site.ts` |
+| Menu navigasi | `lib/site.ts` (`navItems`) |
+| Daftar kampus, koordinator, booth, Instagram, program studi | `features/campuses/data.ts` |
+| Logo kampus | `public/logos/` lalu isi `logo` di data kampus |
+| Teks hero | `features/landing/components/hero.tsx` |
+| Rundown | `features/landing/components/rundown.tsx` |
+| Aktivitas paspor bintang | `features/landing/components/activity.tsx` + `passport.tsx` |
+| Slot dokumentasi | `features/landing/components/documentation.tsx` |
+| FAQ | `features/landing/components/faq.tsx` |
+| Panitia inti + divisi | `features/organizers/data.ts` |
+| Maskot | `components/ui/deer-mascot.tsx` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Tidak ada CMS. Semua konten memang diedit lewat kode agar perubahan bebas tanpa
+mengikat panitia ke satu alur admin.
 
-## Deploy on Vercel
+## Countdown
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Hitung mundur di hero dikendalikan environment variable dan **default-nya mati**:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+NEXT_PUBLIC_SHOW_COUNTDOWN=true
+```
+
+Saat mati, kartu tiket menampilkan “Save the date” + lokasi. Saat hidup, tampil hitung
+mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
+`NEXT_PUBLIC_*`, nilainya dibaca saat build — restart/rebuild setelah mengubahnya.
+
+## Placeholder yang menunggu data
+
+- **Maskot rusa** — `components/ui/deer-mascot.tsx` masih ilustrasi SVG sementara.
+  Ganti dengan aset final (idealnya PNG/SVG transparan, proporsi persegi) dan pertahankan
+  slot yang sama di hero.
+- **Koordinator & booth** — `null` di data kampus otomatis tampil “Menyusul”.
+- **Program studi** — array `programs` masih kosong; halaman detail menampilkan catatan
+  bahwa daftar akan dilengkapi delegasi.
+- **Rundown** — 6 slot contoh 07.00–13.00, ditandai draf.
+- **Aktivitas** — kartu paspor bintang di situs adalah contoh mekanisme; aturan final
+  dan hadiah belum ditetapkan.
+- **Dokumentasi** — 4 slot polaroid kosong.
+- **Kontak/Instagram** — belum diisi di `lib/site.ts` dan data kampus.
+- **Narasumber talkshow** — belum ada section; tambahkan saat nama sudah pasti.
+
+## Sistem visual
+
+- Palet kertas: krem `#fff8ec`, tinta `#17122f`, violet `#6c3bff`, magenta `#ff3e9d`,
+  gold `#ffc93c`, cyan `#37cee0`. Token di `app/globals.css` (`:root` + `@theme inline`).
+- Tipografi: **Bricolage Grotesque** (display) + **Plus Jakarta Sans** (body), lewat
+  `next/font/google`.
+- Material: kertas krem, garis tinta 2.5–3 px, bayangan offset keras, rotasi kecil,
+  selotip, stempel, polaroid, dan label pil. Tidak ada gradien chrome atau panel kaca.
+- Motion: hover/press 140–200 ms, reveal 600 ms, marquee 34 dtk, float 7 dtk.
+  Semua berhenti atau disederhanakan lewat `prefers-reduced-motion`.
+- `app/globals.css` menaruh kelas komponen di `@layer components` supaya utility
+  Tailwind tetap bisa menimpanya (mis. `hidden md:inline-flex` pada tombol).
+
+## Catatan teknis
+
+- `next.config.ts` mengaktifkan `cacheComponents` dan `partialPrefetching` (default
+  Next 16 di repo ini). Halaman kampus memakai `generateStaticParams` untuk 24 slug.
+- Logo memakai `<img>` biasa (bukan `next/image`) agar SVG dari Wikimedia bisa
+  dipakai tanpa konfigurasi tambahan. Semuanya `loading="lazy"`.
+- Halaman detail kampus mengembalikan 404 untuk slug yang tidak dikenal.
+- Navigasi antar halaman memakai `<Link>` (tanpa reload). Kartu kampus memakai React
+  `<ViewTransition>` untuk morph logo ke halaman detail.
+- Semua teks utama berbahasa Indonesia; `lang="id"` sudah diset.
+
+## Ide aktivitas hari-H
+
+Section “Aktivitas” menampilkan konsep **paspor bintang**: satu kartu cetak per kelas
+dengan 24 slot, dicap di tiap booth, lalu kelas dengan cap terbanyak diumumkan saat
+penutupan. Kartu di situs bisa diklik untuk mencoba mekanismenya. Alasannya: tidak
+butuh akun, tidak butuh ponsel per siswa, dan tetap inklusif untuk ±15% siswa tanpa
+perangkat.
+
+Alternatif yang bisa dikembangkan:
+
+1. **Supernova meter** — satu bar energi global yang naik setiap ada kunjungan;
+   mencapai 100% saat penutupan. Simpel untuk layar besar.
+2. **Photo hunt versi tim** — tim 3–4 orang dengan satu ponsel, QR booth berotasi
+   sebagai approval. Perlu backend, auth ringan, dan moderasi.
+3. **Kuis kelas** — satu perangkat per kelas, skor tampil di panggung. Perlu operator
+   dan alur yang ketat agar tidak macet.
+
+## Sebelum rilis
+
+- [ ] Ganti ilustrasi maskot dengan aset final.
+- [ ] Isi koordinator, booth, Instagram, dan program studi tiap kampus.
+- [ ] Finalkan rundown dan jam.
+- [ ] Tetapkan aturan paspor bintang dan hadiahnya.
+- [ ] Masukkan dokumentasi asli.
+- [ ] Isi kontak resmi panitia.
+- [ ] Cek ulang di 360, 768, 1024, 1440 px dan mode reduced motion.

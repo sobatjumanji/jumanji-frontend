@@ -1,0 +1,41 @@
+'use client'
+
+import { useState } from 'react'
+import type { Campus } from '@/features/campuses/data'
+import { cn } from '@/lib/utils'
+
+export function CampusLogo({
+  campus,
+  size = 'md',
+}: {
+  campus: Campus
+  size?: 'md' | 'lg'
+}) {
+  const [failed, setFailed] = useState(false)
+  const showImage = Boolean(campus.logo) && !failed
+
+  return (
+    <span
+      className={cn(
+        'logo-plate',
+        !showImage && 'logo-plate--mono',
+        size === 'lg' && 'logo-plate--lg',
+      )}
+    >
+      {showImage ? (
+        <img
+          src={campus.logo ?? undefined}
+          alt=""
+          width={size === 'lg' ? 72 : 44}
+          height={size === 'lg' ? 72 : 44}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span aria-hidden="true">{campus.short}</span>
+      )}
+    </span>
+  )
+}
