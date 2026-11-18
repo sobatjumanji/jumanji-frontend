@@ -17,15 +17,19 @@ export function Reveal({
 }) {
   const reduce = usePrefersReducedMotion()
 
+  // Reduced motion gets the final layout immediately: no hidden initial state,
+  // no observer, nothing to wait for.
+  if (reduce) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : 26 }}
+      initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
-      transition={
-        reduce ? { duration: 0 } : { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }
-      }
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

@@ -26,7 +26,7 @@ export function Passport() {
     <div className="paper relative overflow-hidden p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="label label--gold">
+          <span className="label label--pearl">
             <Sparkle className="h-3 w-3" />
             Paspor bintang
           </span>
@@ -72,8 +72,8 @@ export function Passport() {
                 className={cn(
                   'relative grid h-[52px] w-full place-items-center overflow-hidden rounded-xl border-2 px-1 text-center transition-colors',
                   isStamped
-                    ? 'border-ink bg-gold-soft shadow-[2px_2px_0_var(--ink)]'
-                    : 'border-dashed border-ink/35 bg-paper text-muted hover:border-ink/70 hover:bg-paper-3',
+                    ? 'border-ink bg-pearl-soft shadow-[2px_2px_0_var(--ink)]'
+                    : 'border-dashed border-ink/35 bg-paper text-ink-soft hover:border-ink/70 hover:bg-paper-3',
                 )}
               >
                 <span className="text-[0.52rem] leading-tight font-extrabold tracking-[0.04em] uppercase">

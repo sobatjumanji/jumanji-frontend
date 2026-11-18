@@ -9,25 +9,25 @@ const slots = [
   {
     title: 'Panggung',
     caption: 'Pembukaan & talkshow',
-    bg: 'bg-[radial-gradient(circle_at_30%_25%,#E8DEFF,#FFF8EC_72%)]',
+    bg: 'bg-[radial-gradient(circle_at_30%_25%,#E7DBFF,#F7F0FF_72%)]',
     rotate: '-2.5deg',
   },
   {
     title: 'Booth',
     caption: 'Jelajah 24 kampus',
-    bg: 'bg-[radial-gradient(circle_at_70%_30%,#FFD7EA,#FFF8EC_72%)]',
+    bg: 'bg-[radial-gradient(circle_at_70%_30%,#FFD9EF,#F7F0FF_72%)]',
     rotate: '1.8deg',
   },
   {
     title: 'Talkshow',
     caption: 'Cerita alumni',
-    bg: 'bg-[radial-gradient(circle_at_35%_70%,#FFE9A8,#FFF8EC_72%)]',
+    bg: 'bg-[radial-gradient(circle_at_35%_70%,#EFE4FF,#F7F0FF_72%)]',
     rotate: '-1.4deg',
   },
   {
     title: 'Aftermovie',
     caption: 'Rekap hari-H',
-    bg: 'bg-[radial-gradient(circle_at_60%_35%,#CFF6FA,#FFF8EC_72%)]',
+    bg: 'bg-[radial-gradient(circle_at_60%_35%,#D9F6FF,#F7F0FF_72%)]',
     rotate: '2.4deg',
   },
 ]
@@ -77,7 +77,7 @@ export function Documentation() {
                     <span className="absolute inset-3 border border-dashed border-ink/20" />
                     <StarBurst
                       className="h-10 w-10 opacity-80 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
-                      color="#FFC93C"
+                      color="#B48CFF"
                     />
                     <span className="absolute bottom-2 left-2 text-[0.5rem] font-extrabold tracking-[0.14em] text-ink/50 uppercase">
                       Slot {String(index + 1).padStart(2, '0')}
@@ -106,7 +106,7 @@ export function Documentation() {
       >
         <div className="lightbox__card anim-unfold">
           <div className="flex items-center justify-between gap-3">
-            <span className="label label--gold">
+            <span className="label label--pearl">
               <Sparkle className="h-3 w-3" />
               Dokumentasi
             </span>
@@ -130,7 +130,7 @@ export function Documentation() {
           <div
             className={`mt-3 grid aspect-[4/3] place-items-center rounded-xl border-[2.5px] border-ink ${slots[active].bg}`}
           >
-            <StarBurst className="h-16 w-16" color="#FFC93C" />
+            <StarBurst className="h-16 w-16" color="#B48CFF" />
           </div>
           <p className="mt-3 font-display text-xl font-extrabold">{slots[active].title}</p>
           <p className="text-sm font-medium text-muted">

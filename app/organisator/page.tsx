@@ -22,7 +22,7 @@ export default function OrganizerPage() {
           Panitia {site.school} yang menyiapkan booth, panggung, delegasi, dan detail kecilnya.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <span className="label label--gold">24 delegasi</span>
+          <span className="label label--pearl">24 delegasi</span>
           <span className="label">7 divisi</span>
           <span className="label label--magenta">1 hari</span>
         </div>
@@ -43,8 +43,8 @@ export default function OrganizerPage() {
               className="paper-sm p-4 transition-transform hover:-translate-y-1 hover:-rotate-1"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink bg-gold shadow-[2px_2px_0_var(--ink)]">
-                  <StarBurst className="h-4 w-4" color="#FFF8EC" />
+                <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge">
+                  <StarBurst className="h-4 w-4" color="#FFFFFF" />
                 </span>
                 <span className="text-[0.5rem] font-extrabold tracking-[0.14em] text-muted uppercase">
                   Slot
@@ -103,11 +103,11 @@ export default function OrganizerPage() {
           ))}
         </div>
 
-        <div className="relative mt-6 overflow-hidden rounded-[24px] border-[3px] border-ink bg-violet px-5 py-6 text-paper-2 shadow-[6px_7px_0_var(--ink)] sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <div className="panel-violet relative mt-6 overflow-hidden rounded-[24px] border-[3px] border-ink px-5 py-6 text-paper-2 sm:flex sm:items-center sm:justify-between sm:gap-4">
           <p className="max-w-[30rem] font-display text-lg font-extrabold">
             Kenali kampusnya dulu, temui panitianya di lapangan.
           </p>
-          <Link href="/#kampus" className="btn btn-gold mt-4 sm:mt-0">
+          <Link href="/#kampus" className="btn btn-violet mt-4 sm:mt-0">
             Lihat 24 kampus
             <ArrowDoodle className="h-4 w-8" />
           </Link>

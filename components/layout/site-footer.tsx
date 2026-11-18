@@ -4,13 +4,13 @@ import { navItems, site } from '@/lib/site'
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-6 border-t-[3px] border-ink bg-paper-2">
+    <footer className="glass relative mt-6 border-t-[3px] border-ink">
       <div className="container-page py-10">
         <div className="grid gap-8 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink bg-gold shadow-[2px_2px_0_var(--ink)]">
-                <StarBurst className="h-5 w-5" color="#FFF8EC" />
+              <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge">
+                <StarBurst className="h-5 w-5" color="#FFFFFF" />
               </span>
               <span className="font-display text-sm font-extrabold tracking-[0.14em]">
                 JUMANJI
@@ -23,7 +23,7 @@ export function SiteFooter() {
               Campus expo tahunan {site.school}. {site.campusCount} delegasi kampus, satu
               lapangan, satu hari.
             </p>
-            <p className="mt-4 inline-block rotate-[-2deg] rounded-full border-[2.5px] border-ink bg-gold-soft px-3 py-1 font-display text-xs font-bold">
+            <p className="mt-4 inline-block rotate-[-2deg] rounded-full border-[2.5px] border-ink bg-pearl-soft px-3 py-1 font-display text-xs font-bold">
               {site.tagline}
             </p>
           </div>

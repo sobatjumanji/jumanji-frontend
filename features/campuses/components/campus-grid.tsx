@@ -137,7 +137,7 @@ export function CampusGrid() {
                 setQuery('')
                 setCity(ALL)
               }}
-              className="btn btn-gold btn-sm mt-4"
+              className="btn btn-violet btn-sm mt-4"
             >
               Tampilkan semua
             </button>

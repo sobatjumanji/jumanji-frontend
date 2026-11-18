@@ -35,8 +35,8 @@ export function SiteHeader() {
             className="group flex shrink-0 items-center gap-2.5"
             aria-label={`${site.name} ${site.edition} — beranda`}
           >
-            <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink bg-gold shadow-[2px_2px_0_var(--ink)] transition-transform duration-200 group-hover:-rotate-6">
-              <StarBurst className="h-5 w-5" color="#FFF8EC" />
+            <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge transition-transform duration-200 group-hover:-rotate-6">
+              <StarBurst className="h-5 w-5" color="#FFFFFF" />
             </span>
             <span className="font-display text-[0.92rem] font-extrabold tracking-[0.14em] text-ink">
               JUMANJI
@@ -56,8 +56,8 @@ export function SiteHeader() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative rounded-full px-3.5 py-2 text-[0.82rem] font-bold text-ink/75 transition-colors hover:bg-gold-soft hover:text-ink',
-                    active && 'bg-gold text-ink shadow-[2px_2px_0_var(--ink)]',
+                    'relative rounded-full px-3.5 py-2 text-[0.82rem] font-bold text-ink/75 transition-colors hover:bg-pearl-soft hover:text-ink',
+                    active && 'bg-pearl text-ink shadow-[2px_2px_0_var(--ink)]',
                   )}
                 >
                   {item.label}
@@ -67,7 +67,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href="/#kampus" className="btn btn-gold btn-sm hidden md:inline-flex">
+            <Link href="/#kampus" className="btn btn-violet btn-sm hidden md:inline-flex">
               Jelajahi Kampus
             </Link>
             <button
@@ -94,8 +94,8 @@ export function SiteHeader() {
         <div className="menu-sheet">
           <div className="flex items-center justify-between border-b-[2.5px] border-ink px-4 py-4">
             <span className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink bg-gold">
-                <StarBurst className="h-5 w-5" color="#FFF8EC" />
+              <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge">
+                <StarBurst className="h-5 w-5" color="#FFFFFF" />
               </span>
               <span className="font-display text-sm font-extrabold tracking-[0.14em]">
                 JUMANJI
@@ -135,7 +135,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="border-t-[2.5px] border-ink p-4">
-            <Link href="/#kampus" onClick={closeMenu} className="btn btn-gold w-full">
+            <Link href="/#kampus" onClick={closeMenu} className="btn btn-violet w-full">
               Jelajahi {site.campusCount} Kampus
             </Link>
             <p className="mt-3 text-center text-[0.68rem] font-semibold text-muted">

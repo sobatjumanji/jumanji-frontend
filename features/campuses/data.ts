@@ -1,4 +1,4 @@
-export type CampusTone = 'violet' | 'magenta' | 'cyan' | 'gold' | 'mint'
+export type CampusTone = 'violet' | 'magenta' | 'cyan' | 'pearl' | 'mint'
 
 export type Campus = {
   slug: string
@@ -62,7 +62,7 @@ export const campuses: Campus[] = [
     city: 'Surabaya',
     type: 'Negeri',
     logo: '/logos/uinsa.jpg',
-    tone: 'gold',
+    tone: 'pearl',
     coordinator: null,
     booth: null,
     instagram: null,
@@ -75,7 +75,7 @@ export const campuses: Campus[] = [
     city: 'Malang',
     type: 'Negeri',
     logo: '/logos/ub.png',
-    tone: 'gold',
+    tone: 'pearl',
     coordinator: null,
     booth: null,
     instagram: null,
@@ -179,7 +179,7 @@ export const campuses: Campus[] = [
     city: 'Jember',
     type: 'Negeri',
     logo: '/logos/unej.png',
-    tone: 'gold',
+    tone: 'pearl',
     coordinator: null,
     booth: null,
     instagram: null,
@@ -244,7 +244,7 @@ export const campuses: Campus[] = [
     city: 'Depok',
     type: 'Negeri',
     logo: '/logos/ui.png',
-    tone: 'gold',
+    tone: 'pearl',
     coordinator: null,
     booth: null,
     instagram: null,
@@ -309,7 +309,7 @@ export const campuses: Campus[] = [
     city: 'Semarang',
     type: 'Negeri',
     logo: '/logos/uinwasongo.png',
-    tone: 'gold',
+    tone: 'pearl',
     coordinator: null,
     booth: null,
     instagram: null,
@@ -349,6 +349,6 @@ export const campusToneColor: Record<CampusTone, string> = {
   violet: '#a97bff',
   magenta: '#ff6fc8',
   cyan: '#6fe9ff',
-  gold: '#ffe08a',
+  pearl: '#dcc9ff',
   mint: '#8ff7d2',
 }

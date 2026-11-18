@@ -5,9 +5,9 @@ type StickerProps = SVGProps<SVGSVGElement> & {
   stroke?: string
 }
 
-const ink = '#17122f'
+const ink = '#1a0f38'
 
-export function Sparkle({ color = '#FFC93C', className, ...props }: StickerProps) {
+export function Sparkle({ color = 'currentColor', className, ...props }: StickerProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false" {...props}>
       <path
@@ -89,7 +89,7 @@ export function ArrowDoodle({ className, ...props }: StickerProps) {
   )
 }
 
-export function TicketIcon({ color = '#FFC93C', className, ...props }: StickerProps) {
+export function TicketIcon({ color = 'currentColor', className, ...props }: StickerProps) {
   return (
     <svg viewBox="0 0 32 24" className={className} aria-hidden="true" focusable="false" {...props}>
       <path

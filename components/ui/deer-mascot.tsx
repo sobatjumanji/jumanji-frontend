@@ -10,11 +10,12 @@ import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion'
 
-const INK = '#17122F'
-const CREAM = '#FFF4E2'
-const GOLD = '#FFC93C'
+const INK = '#1A0F38'
+const CREAM = '#FFF7FF'
+const HORN = '#B48CFF'
 const PINK = '#FF9EC9'
-const VIOLET = '#6C3BFF'
+const VIOLET = '#6B3BF0'
+const STAR = '#FFD9EF'
 
 const antlers = [
   'M124 118 C118 96 112 78 100 60 C94 50 86 42 76 36',
@@ -134,11 +135,11 @@ export function DeerMascot({
             <path key={`ink-${index}`} d={d} stroke={INK} strokeWidth="15" />
           ))}
           {antlers.map((d, index) => (
-            <path key={`gold-${index}`} d={d} stroke={GOLD} strokeWidth="7.5" />
+            <path key={`gold-${index}`} d={d} stroke={HORN} strokeWidth="7.5" />
           ))}
         </g>
         {antlerTips.map(([cx, cy], index) => (
-          <circle key={index} cx={cx} cy={cy} r="3.2" fill={GOLD} stroke={INK} strokeWidth="2" />
+          <circle key={index} cx={cx} cy={cy} r="3.2" fill={HORN} stroke={INK} strokeWidth="2" />
         ))}
 
         {/* ears */}
@@ -191,7 +192,7 @@ export function DeerMascot({
         {/* forehead star */}
         <motion.path
           d="M160 131 C161.6 138.4 165.2 142 172.6 143.6 C165.2 145.2 161.6 148.8 160 156.2 C158.4 148.8 154.8 145.2 147.4 143.6 C154.8 142 158.4 138.4 160 131 Z"
-          fill={GOLD}
+          fill={STAR}
           stroke={INK}
           strokeWidth="2.4"
           strokeLinejoin="round"
@@ -224,7 +225,7 @@ export function DeerMascot({
         <circle cx="206" cy="222" r="10" fill="#FF3E9D" opacity="0.26" />
 
         {/* muzzle */}
-        <ellipse cx="160" cy="226" rx="36" ry="27" fill="#FFE9A8" stroke={INK} strokeWidth="4" />
+        <ellipse cx="160" cy="226" rx="36" ry="27" fill="#F4EBFF" stroke={INK} strokeWidth="4" />
         <path
           d="M147 214 Q160 206 173 214 Q175 225 160 231 Q145 225 147 214 Z"
           fill={INK}
@@ -250,7 +251,7 @@ export function DeerMascot({
         />
         <path
           d="M160 276 C161.1 281 163.4 283.3 168.4 284.4 C163.4 285.5 161.1 287.8 160 292.8 C158.9 287.8 156.6 285.5 151.6 284.4 C156.6 283.3 158.9 281 160 276 Z"
-          fill={GOLD}
+          fill={STAR}
           stroke={INK}
           strokeWidth="2"
         />
@@ -258,13 +259,13 @@ export function DeerMascot({
 
       <span
         aria-hidden="true"
-        className="anim-twinkle absolute -top-2 right-4 h-4 w-4 text-gold"
+        className="anim-twinkle absolute -top-2 right-4 h-4 w-4 text-pearl"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
             d="M12 1C13 7.4 16.6 11 23 12C16.6 13 13 16.6 12 23C11 16.6 7.4 13 1 12C7.4 11 11 7.4 12 1Z"
             fill="currentColor"
-            stroke="#17122F"
+            stroke="#1A0F38"
             strokeWidth="1.4"
           />
         </svg>

@@ -57,7 +57,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
 
             <div className="hidden shrink-0 flex-col items-end gap-2.5 lg:flex">
               <span className="stamp anim-stamp [animation-delay:280ms]">Delegasi 2027</span>
-              <div className="relative h-[138px] w-[158px] rotate-2 rounded-2xl border-[2.5px] border-ink bg-gold-soft p-3.5 shadow-[5px_5px_0_var(--ink)]">
+              <div className="relative h-[138px] w-[158px] rotate-2 rounded-2xl border-[2.5px] border-ink bg-pearl-soft p-3.5 shadow-[5px_5px_0_var(--ink)]">
                 <p className="font-display text-[0.58rem] font-extrabold tracking-[0.18em] text-ink">
                   SUPERNOVA
                 </p>
@@ -109,7 +109,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
 
           <aside className="self-start lg:sticky lg:top-28">
             <div className="paper p-5">
-              <span className="label label--gold">Kartu delegasi</span>
+              <span className="label label--pearl">Kartu delegasi</span>
               <dl className="mt-4 space-y-2.5 text-sm">
                 {[
                   ['Kota', campus.city],

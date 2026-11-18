@@ -51,7 +51,7 @@ export function TicketStub() {
     <div className="paper relative w-full max-w-[25rem] overflow-hidden rounded-[22px] px-4 py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="label label--gold !min-h-0 !px-2 !py-0.5 !text-[0.5rem]">
+          <span className="label label--pearl !min-h-0 !px-2 !py-0.5 !text-[0.5rem]">
             Save the date
           </span>
           <p className="mt-2 font-display text-[1.9rem] leading-none font-extrabold tracking-[-0.04em]">
@@ -59,7 +59,7 @@ export function TicketStub() {
           </p>
           <p className="mt-1 text-[0.7rem] font-bold text-muted">Sabtu · 07.00 WIB</p>
         </div>
-        <TicketIcon className="h-9 w-12 -rotate-6" />
+        <TicketIcon className="h-9 w-12 -rotate-6" color="#D3C2FF" />
       </div>
 
       <div className="my-3 border-t-2 border-dashed border-ink/25" />

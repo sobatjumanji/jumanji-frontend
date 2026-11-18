@@ -39,9 +39,9 @@ export function Rundown() {
               {rundown.map((item) => (
                 <li
                   key={item.time}
-                  className="group grid grid-cols-[4.2rem_1fr_auto] items-center gap-3 rounded-xl px-1 py-3 transition-colors hover:bg-gold-soft/60 sm:grid-cols-[5rem_1fr_auto] sm:gap-4"
+                  className="group grid grid-cols-[4.2rem_1fr_auto] items-center gap-3 rounded-xl px-1 py-3 transition-colors hover:bg-pearl-soft/60 sm:grid-cols-[5rem_1fr_auto] sm:gap-4"
                 >
-                  <span className="justify-self-start rounded-full border-2 border-ink bg-gold px-2.5 py-1 font-display text-[0.78rem] font-extrabold tabular-nums shadow-[2px_2px_0_var(--ink)] transition-transform group-hover:-rotate-3 sm:text-sm">
+                  <span className="justify-self-start rounded-full border-2 border-ink bg-pearl px-2.5 py-1 font-display text-[0.78rem] font-extrabold tabular-nums shadow-[2px_2px_0_var(--ink)] transition-transform group-hover:-rotate-3 sm:text-sm">
                     {item.time}
                   </span>
                   <span className="text-[0.88rem] leading-tight font-extrabold text-ink sm:text-base">

@@ -26,11 +26,11 @@ pnpm start       # jalankan hasil build
 
 ```
 app/
-  layout.tsx                 font, metadata, header/footer, latar kertas
+  layout.tsx                 font, metadata, header/footer, latar ungu + kaca buram
   page.tsx                   beranda (menyusun semua section)
   kampus/[slug]/page.tsx     halaman detail kampus (static params)
   organisator/page.tsx       halaman panitia
-  globals.css                token warna, material kertas, motion, layer components
+  globals.css                token warna, kaca buram, motion, layer components
   icon.svg                   favicon
 components/
   layout/                    header (pill + dialog menu) dan footer
@@ -95,12 +95,17 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 
 ## Sistem visual
 
-- Palet kertas: krem `#fff8ec`, tinta `#17122f`, violet `#6c3bff`, magenta `#ff3e9d`,
-  gold `#ffc93c`, cyan `#37cee0`. Token di `app/globals.css` (`:root` + `@theme inline`).
+- Palet ungu: lavender `#efe6ff`, tinta `#1a0f38`, violet `#6b3bf0`, magenta `#ff3ea5`,
+  pearl `#d3c2ff`, cyan `#4fd6ea`. Token di `app/globals.css` (`:root` + `@theme inline`).
 - Tipografi: **Bricolage Grotesque** (display) + **Plus Jakarta Sans** (body), lewat
   `next/font/google`.
-- Material: kertas krem, garis tinta 2.5–3 px, bayangan offset keras, rotasi kecil,
-  selotip, stempel, polaroid, dan label pil. Tidak ada gradien chrome atau panel kaca.
+- Material: **kaca buram di atas kertas**. Panel memakai `.paper` / `.paper-sm`:
+  gradien putih–lavender tembus pandang, `backdrop-filter: blur(...) saturate(...)`,
+  kilau diagonal tipis, lalu tetap dibingkai garis tinta 2.5–3 px, bayangan offset keras,
+  rotasi kecil, selotip, stempel, polaroid, dan label pil. Latar `.paper-bg` memberi
+  bloom violet/magenta/cyan supaya efek kaca punya sesuatu untuk diburamkan.
+- Kelas pendukung: `.glass` (footer + sheet menu), `.orb` (lingkaran maskot),
+  `.panel-violet` (band CTA), `.logo-badge` (lingkaran bintang), `.ticker-band`.
 - Motion: hover/press 140–200 ms, reveal 600 ms, marquee 34 dtk, float 7 dtk.
   Semua berhenti atau disederhanakan lewat `prefers-reduced-motion`.
 - `app/globals.css` menaruh kelas komponen di `@layer components` supaya utility

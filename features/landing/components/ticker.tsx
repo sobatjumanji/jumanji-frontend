@@ -17,7 +17,7 @@ function Row() {
           <span className="px-5 font-display text-[0.68rem] font-extrabold tracking-[0.18em] whitespace-nowrap text-ink uppercase sm:text-xs">
             {item}
           </span>
-          <Sparkle className="h-3 w-3 shrink-0" color="#17122F" />
+          <Sparkle className="h-3 w-3 shrink-0" color="#1A0F38" />
         </span>
       ))}
     </div>
@@ -26,7 +26,7 @@ function Row() {
 
 export function Ticker() {
   return (
-    <div className="relative z-10 my-6 -rotate-[1.1deg] overflow-hidden border-y-[3px] border-ink bg-gold py-2.5">
+    <div className="ticker-band relative z-10 my-6 -rotate-[1.1deg] overflow-hidden border-y-[3px] border-ink py-2.5">
       <div className="ticker">
         <div className="ticker__track">
           <Row />

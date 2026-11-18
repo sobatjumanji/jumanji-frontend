@@ -52,7 +52,7 @@ function Burst() {
           >
             <Sparkle
               className="h-3 w-3"
-              color={index % 2 === 0 ? '#FF3E9D' : '#FFC93C'}
+              color={index % 2 === 0 ? '#FF3E9D' : '#B48CFF'}
             />
           </motion.span>
         )
@@ -115,7 +115,7 @@ export function Faq() {
                   <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink bg-gold"
+                    className="grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink bg-pearl"
                     aria-hidden="true"
                   >
                     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5">

@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#fff8ec',
+  themeColor: '#efe6ff',
   colorScheme: 'light',
 }
 
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-dvh antialiased">
         <a
           href="#konten"
-          className="sr-only-focusable fixed top-3 left-3 z-[100] rounded-full border-[3px] border-ink bg-gold px-4 py-2 text-sm font-extrabold text-ink shadow-[3px_3px_0_var(--ink)]"
+          className="sr-only-focusable fixed top-3 left-3 z-[100] rounded-full border-[3px] border-ink bg-pearl px-4 py-2 text-sm font-extrabold text-ink shadow-[3px_3px_0_var(--ink)]"
         >
           Lewati ke konten
         </a>

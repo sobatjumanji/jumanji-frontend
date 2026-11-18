@@ -20,7 +20,7 @@ export function FaqSection() {
           <p className="mt-3 max-w-[18rem] text-sm leading-relaxed font-medium text-muted">
             Yang paling sering ditanyakan sebelum hari-H.
           </p>
-          <p className="mt-5 hidden rotate-[-2deg] border-[2.5px] border-ink bg-gold-soft px-3 py-2 font-display text-sm font-extrabold shadow-[3px_3px_0_var(--ink)] lg:inline-block">
+          <p className="mt-5 hidden rotate-[-2deg] border-[2.5px] border-ink bg-pearl-soft px-3 py-2 font-display text-sm font-extrabold shadow-[3px_3px_0_var(--ink)] lg:inline-block">
             {`"Raih bintang, taklukkan tantangan."`}
           </p>
         </div>

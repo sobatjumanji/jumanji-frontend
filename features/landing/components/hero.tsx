@@ -26,7 +26,7 @@ export function Hero() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="label label--violet">Jumanji {site.edition}</span>
           <span className="label hidden min-[380px]:inline-flex">Campus Expo</span>
-          <span className="label label--gold">{site.eventDateShort}</span>
+          <span className="label label--pearl">{site.eventDateShort}</span>
         </div>
 
         <h1 className="sticker-title mt-4 font-display text-[min(12.6vw,19vh,10.2rem)] font-extrabold">
@@ -56,7 +56,7 @@ export function Hero() {
 
           <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Magnetic>
-              <Link href="/#kampus" className="btn btn-gold w-full sm:w-auto">
+              <Link href="/#kampus" className="btn btn-violet w-full sm:w-auto">
                 Jelajahi Kampus
                 <Sparkle className="h-4 w-4" />
               </Link>
@@ -72,10 +72,7 @@ export function Hero() {
         </div>
 
         <div className="anim-unfold relative mx-auto aspect-square w-full max-w-[31rem] [animation-delay:120ms]">
-          <div
-            className="absolute inset-[7%] rounded-full border-[3px] border-ink/15 bg-violet-soft"
-            aria-hidden="true"
-          />
+          <div className="orb absolute inset-[7%] rounded-full border-[3px] border-ink/15" aria-hidden="true" />
           <div
             className="absolute inset-[14%] rounded-full border-[3px] border-dashed border-violet/35"
             aria-hidden="true"
@@ -90,7 +87,7 @@ export function Hero() {
           {floating.map((campus, index) => (
             <span
               key={campus.slug}
-              className={`absolute z-20 grid h-14 w-14 place-items-center rounded-full border-[2.5px] border-ink bg-white shadow-[2px_3px_0_var(--ink)] ${positions[index]}`}
+              className={`absolute z-20 grid h-14 w-14 place-items-center rounded-full border-[2.5px] border-ink bg-white/80 shadow-[2px_3px_0_var(--ink)] backdrop-blur-md ${positions[index]}`}
               style={{ animationDelay: `${index * -1.6}s` }}
               aria-hidden="true"
             >
@@ -108,14 +105,14 @@ export function Hero() {
             </span>
           ))}
 
-          <span className="label label--gold absolute top-[28%] left-[-3%] z-30 -rotate-6 lg:top-[16%] lg:left-[-2%]">
-            <StarBurst className="h-3 w-3" color="#FFF8EC" />
+          <span className="label label--pearl absolute top-[28%] left-[-3%] z-30 -rotate-6 lg:top-[16%] lg:left-[-2%]">
+            <StarBurst className="h-3 w-3" color="#FFFFFF" />
             24 Kampus
           </span>
           <span className="label label--magenta absolute right-[-2%] bottom-[18%] z-30 hidden rotate-3 lg:inline-flex">
             Gratis
           </span>
-          <span className="absolute bottom-[1%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-paper-2 px-3 py-1 text-[0.52rem] font-extrabold tracking-[0.14em] whitespace-nowrap uppercase shadow-[2px_2px_0_var(--ink)]">
+          <span className="absolute bottom-[1%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-white/60 px-3 py-1 text-[0.52rem] font-extrabold tracking-[0.14em] whitespace-nowrap uppercase shadow-[2px_2px_0_var(--ink)] backdrop-blur-md">
             <TicketIcon className="h-3 w-4" />
             Maskot resmi
           </span>
