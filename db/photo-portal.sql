@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS photo_portal.access_limits (
 );
 CREATE INDEX IF NOT EXISTS photo_portal_expiry ON photo_portal.access_limits (expires_at);
 
+ALTER TABLE photo_portal.scopes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE photo_portal.people ENABLE ROW LEVEL SECURITY;
+ALTER TABLE photo_portal.access_limits ENABLE ROW LEVEL SECURITY;
+
 INSERT INTO photo_portal.scopes (slug, name, kind) VALUES
   ('unesa', 'Universitas Negeri Surabaya', 'campus'),
   ('unair', 'Universitas Airlangga', 'campus'),
