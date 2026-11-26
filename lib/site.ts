@@ -7,12 +7,13 @@ export const site = {
   school: 'MAN 1 Jember',
   eventDateISO: '2027-01-16T07:00:00+07:00',
   eventDateLabel: 'Sabtu, 16 Januari 2027',
+  eventDateDayMonthYear: '16 Januari 2027',
   eventDateShort: '16.01.2027',
   eventTimeLabel: '07.00 WIB — selesai',
   venue: 'Lapangan Basket MAN 1 Jember',
   city: 'Jember, Jawa Timur',
   campusCount: 24,
-  instagram: null,
+  instagram: 'https://www.instagram.com/jumanji.3.0/',
   email: null,
 } as const
 

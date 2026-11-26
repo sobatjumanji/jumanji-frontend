@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Pendaftaran Webinar Jumanji 2.0',
+  title: 'Pendaftaran Webinar Jumanji 3.0',
 }
 
 export default function WebinarPage() {
@@ -12,7 +12,7 @@ export default function WebinarPage() {
         <Link href="/#webinar" className="btn btn-paper btn-sm">Kembali ke beranda</Link>
         <div className="paper mt-5 rounded-[28px] p-6 sm:p-9">
           <h1 className="font-display text-[clamp(2rem,6vw,3.5rem)] leading-none font-extrabold text-ink">
-            Webinar Jumanji 2.0
+            Webinar Jumanji 3.0
           </h1>
           <p id="webinar-form-note" className="mt-3 text-sm leading-relaxed font-medium text-muted">
             Ini pratinjau formulir pendaftaran. Data yang diisi tidak akan dikirim atau disimpan.

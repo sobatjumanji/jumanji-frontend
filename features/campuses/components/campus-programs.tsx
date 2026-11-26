@@ -9,10 +9,13 @@ type Source = { label: string; href: string }
 export function CampusPrograms({
   groups,
   sources,
+  campusShort,
 }: {
   groups: readonly ProgramGroup[]
   sources: readonly Source[]
+  campusShort?: string
 }) {
+  const groupLabel = campusShort ? 'kelompok' : 'fakultas'
   const [query, setQuery] = useState('')
   const words = query.toLocaleLowerCase('id').split(/\s+/).filter(Boolean)
   const matches = groups
@@ -57,7 +60,7 @@ export function CampusPrograms({
       </form>
 
       <p role="status" className="mt-4 text-xs font-semibold break-words text-muted">
-        {total} program studi di {matches.length} fakultas{query ? ` untuk “${query}”` : ''}
+        {total} program studi di {matches.length} {groupLabel}{query ? ` untuk “${query}”` : ''}
       </p>
       {total === 0 ? (
         <p className="mt-2 text-sm text-muted">Tidak ada hasil. Coba nama prodi atau fakultas lain.</p>
@@ -66,14 +69,14 @@ export function CampusPrograms({
           <div
             key={query}
             role="region"
-            aria-label="Daftar fakultas dan program studi"
+            aria-label={campusShort ? 'Daftar kelompok program studi' : 'Daftar fakultas dan program studi'}
             tabIndex={0}
             className="mt-2 max-h-60 divide-y divide-ink/15 overflow-y-auto border-y border-ink/15 pr-2 [scrollbar-gutter:stable]"
           >
             {matches.map(({ faculty, programs }) => (
               <details
                 key={faculty}
-                name="unair-program-faculties"
+                name={campusShort ? 'campus-program-groups' : 'unair-program-faculties'}
                 open={words.length > 0 && matches.length === 1}
                 className="group"
               >
@@ -89,13 +92,17 @@ export function CampusPrograms({
             ))}
           </div>
           {matches.length > 5 && (
-            <p className="mt-2 text-xs font-medium text-muted">Gulir daftar untuk melihat fakultas lainnya.</p>
+            <p className="mt-2 text-xs font-medium text-muted">
+              Gulir daftar untuk melihat {groupLabel} lainnya.
+            </p>
           )}
         </>
       )}
 
       <details className="mt-3 text-xs text-muted">
-        <summary className="min-h-11 cursor-pointer content-center font-bold">Sumber resmi UNAIR</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-bold">
+          Sumber resmi {campusShort ?? 'UNAIR'}
+        </summary>
         <ul className="list-disc space-y-2 pl-4 leading-relaxed">
           {sources.map(({ label, href }) => (
             <li key={href}><a href={href} className="font-semibold text-violet-deep underline">{label}</a></li>

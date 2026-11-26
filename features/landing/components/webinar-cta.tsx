@@ -5,7 +5,7 @@ export function WebinarCta() {
   return (
     <section id="webinar" className="pb-12">
       <div className="container-page">
-        <div className="panel-violet relative overflow-hidden rounded-[28px] border-[3px] border-ink px-6 py-8 text-paper-2 sm:px-10 sm:py-10">
+        <div data-motion-zone className="panel-violet relative overflow-hidden rounded-[28px] border-[3px] border-ink px-6 py-8 text-paper-2 sm:px-10 sm:py-10">
           <div
             className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(circle,#fff_1.4px,transparent_1.6px)] [background-size:22px_22px]"
             aria-hidden="true"
@@ -15,10 +15,10 @@ export function WebinarCta() {
             color="#D3C2FF"
           />
           <h2 className="relative max-w-[18ch] font-display text-[clamp(1.8rem,4.2vw,2.9rem)] leading-[1.02] font-extrabold text-paper-2">
-            Webinar Jumanji 2.0
+            Webinar Jumanji 3.0
           </h2>
           <p className="relative mt-2 max-w-[28rem] text-sm font-medium text-paper-2/80">
-            Pendaftaran Webinar Jumanji 2.0 sudah dibuka!! Ayoo daftar sekarang!
+            Pendaftaran Webinar Jumanji 3.0 sudah dibuka!! Ayoo daftar sekarang!
           </p>
           <Link href="/webinar" className="btn btn-paper relative mt-5">
             Daftar webinar

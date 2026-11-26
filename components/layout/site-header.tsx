@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { StarBurst } from '@/components/ui/stickers'
 import { cn } from '@/lib/utils'
 import { navItems, site } from '@/lib/site'
 
@@ -61,24 +60,16 @@ export function SiteHeader() {
         <div
           ref={barRef}
           className={cn(
-            'paper flex h-[64px] items-center justify-between gap-3 rounded-full px-3 transition-shadow duration-300 sm:h-[70px] sm:px-4',
+            'paper nav-bar flex h-[64px] items-center justify-between gap-3 rounded-full px-3 transition-shadow duration-300 sm:h-[70px] sm:px-4',
             scrolled ? 'shadow-[6px_9px_0_var(--ink)]' : 'shadow-[5px_6px_0_var(--ink)]',
           )}
         >
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2.5"
-            aria-label={`${site.name} ${site.edition} — beranda`}
+            className="group grid size-12 shrink-0 place-items-center"
+            aria-label={`${site.name} — beranda`}
           >
-            <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge transition-transform duration-200 group-hover:-rotate-6">
-              <StarBurst className="h-5 w-5" color="#FFFFFF" />
-            </span>
-            <span className="font-display text-[0.92rem] font-extrabold tracking-[0.14em] text-ink">
-              JUMANJI
-            </span>
-            <span className="label label--violet !min-h-0 !px-2 !py-0.5 !text-[0.5rem] !tracking-[0.12em]">
-              {site.edition}
-            </span>
+            <span aria-hidden="true" className="nav-logo size-12 transition-transform duration-200 group-hover:-rotate-6" />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
@@ -131,14 +122,7 @@ export function SiteHeader() {
       <dialog ref={dialogRef} className="menu-dialog lg:hidden" aria-label="Menu navigasi">
         <div className="menu-sheet">
           <div className="flex items-center justify-between border-b-[2.5px] border-ink px-4 py-4">
-            <span className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-full border-[2.5px] border-ink logo-badge">
-                <StarBurst className="h-5 w-5" color="#FFFFFF" />
-              </span>
-              <span className="font-display text-sm font-extrabold tracking-[0.14em]">
-                JUMANJI
-              </span>
-            </span>
+            <span aria-hidden="true" className="nav-logo size-12" />
             <button
               type="button"
               onClick={closeMenu}

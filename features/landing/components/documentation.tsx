@@ -47,7 +47,7 @@ export function Documentation() {
     <section id="dokumentasi" className="section-pad">
       <div className="container-page">
         <SectionHeading
-          title="Jumanji tahun lalu"
+          title="Kilas balik Jumanji 2.0"
           note="Slot foto dan video. Materi menyusul dari tim media."
         />
 

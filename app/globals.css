@@ -172,7 +172,7 @@
   opacity: 0.5;
 }
 
-/* Live burst around the mascot: rays, glow, shockwaves, orbiting stars. */
+/* The glow and ray fan stay static; only the outlined ring rotates. */
 .nova {
   position: absolute;
   inset: 0;
@@ -197,7 +197,6 @@
   );
   mask-image: radial-gradient(circle, transparent 25%, #000 34%, #000 62%, transparent 79%);
   opacity: 0.65;
-  animation: nova-spin 140s linear infinite;
 }
 
 .nova__glow {
@@ -222,7 +221,6 @@
 .nova__ring--outer {
   inset: 0.5%;
   border: 2px dashed rgba(107, 59, 240, 0.32);
-  animation: nova-spin 64s linear infinite reverse;
 }
 
 .nova__ring--inner {
@@ -230,53 +228,13 @@
   border: 2px solid rgba(26, 15, 56, 0.1);
 }
 
-.nova__orbit {
-  position: absolute;
-  inset: -3.5%;
-  animation: nova-spin 44s linear infinite;
-}
-
-.nova__orbit > span {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 11px;
-  height: 11px;
-  margin-left: -5.5px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--magenta);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.nova__orbit--b {
-  inset: 17%;
-  animation-duration: 30s;
-  animation-direction: reverse;
-}
-
-.nova__orbit--b > span {
-  top: -4.5px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  background: var(--cyan);
-}
-
 .nova-shock {
   position: absolute;
-  inset: 4%;
-  border: 2px solid rgba(255, 62, 165, 0.5);
+  inset: 7%;
+  border: 2px solid var(--magenta);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: shockwave 2400ms var(--ease) 300ms both;
-}
-
-.nova-shock--late {
-  inset: 11%;
-  border-color: rgba(79, 214, 234, 0.55);
-  animation-delay: 950ms;
 }
 
 /* Soft explosion glow behind the display title. */
@@ -384,19 +342,138 @@
       rgba(160, 118, 255, 0.28) 78%,
       rgba(255, 255, 255, 0.35) 100%
     );
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 -30px 60px -40px rgba(58, 16, 168, 0.5);
 }
 
-/* Tinted glass ribbon used by the marquee. */
+/* Keep the fixed bar readable over scrolling content without filtering it. */
+.nav-bar {
+  background: linear-gradient(152deg, #fdfaff, #ede1ff 48%, #faf5ff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nav-logo::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  mask: url('/brand/jumanji-monochrome.svg') center / contain no-repeat;
+}
+
+/* Tinted event ribbon. */
 .ticker-band {
+  padding-block: 0.625rem;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(211, 194, 255, 0.66) 100%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  backdrop-filter: blur(10px) saturate(160%);
+}
+
+.ticker__control,
+.ticker__row[aria-hidden='true'] {
+  display: none;
+}
+
+.ticker__row {
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-motion [data-motion-zone] {
+    --home-motion-state: paused;
+  }
+
+  .home-motion:not([data-motion-hidden]) [data-motion-visible] {
+    --home-motion-state: running;
+  }
+
+  .home-motion .anim-float {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+
+  .home-motion .anim-campus-bubble {
+    animation: campus-bubble-float 6s ease-in-out infinite;
+  }
+
+  .home-motion .anim-twinkle {
+    animation: twinkle 4s ease-in-out infinite;
+  }
+
+  .home-motion .nova__ring--outer,
+  .home-motion .anim-spin-slow {
+    animation: nova-spin 64s linear infinite;
+  }
+
+  .home-motion .nova-shock {
+    animation: shockwave 1.8s var(--ease) 250ms both;
+  }
+
+  .home-motion[data-motion-ready] .ticker-band {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .home-motion[data-motion-ready] .ticker__control {
+    display: grid;
+    flex: 0 0 44px;
+    min-height: 44px;
+    place-items: center;
+    border-inline-end: 2px solid var(--ink);
+    background: var(--paper-2);
+    cursor: pointer;
+    font-size: 0.7rem;
+  }
+
+  .ticker__control:focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: -4px;
+  }
+
+  .ticker__play-icon,
+  .ticker__control[aria-pressed='true'] .ticker__pause-icon {
+    display: none;
+  }
+
+  .ticker__control[aria-pressed='true'] .ticker__play-icon {
+    display: inline;
+  }
+
+  .ticker__viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .home-motion[data-motion-ready] .ticker__track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: marquee 34s linear infinite;
+    animation-play-state: var(--home-motion-state, paused);
+  }
+
+  .home-motion[data-motion-ready] .ticker__row {
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+  }
+
+  .home-motion :is(.anim-float, .anim-campus-bubble, .anim-twinkle, .nova__ring--outer, .anim-spin-slow, .nova-shock) {
+    animation-play-state: var(--home-motion-state, paused);
+  }
+
+  .ticker__control[aria-pressed='true'] + .ticker__viewport {
+    --home-motion-state: paused;
+  }
+
+  @media (hover: hover) {
+    .ticker__viewport:hover {
+      --home-motion-state: paused;
+    }
+  }
 }
 
 /* Small round brand badge with a white star. */
@@ -688,7 +765,7 @@
   animation: none;
 }
 
-.koji-portrait::after {
+.koji-portrait:has(> img)::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -799,29 +876,6 @@
 
 .logo-plate--lg.logo-plate--mono {
   font-size: 0.85rem;
-}
-
-/* ------------------------------------------------------------------ */
-/* Ticker                                                              */
-/* ------------------------------------------------------------------ */
-
-.ticker {
-  position: relative;
-  display: flex;
-  overflow: hidden;
-  width: 100%;
-}
-
-.ticker__track {
-  display: flex;
-  flex: none;
-  min-width: 100%;
-  width: max-content;
-  animation: marquee 34s linear infinite;
-}
-
-.ticker:hover .ticker__track {
-  animation-play-state: paused;
 }
 
 /* ------------------------------------------------------------------ */
@@ -995,15 +1049,6 @@ html:has(.lightbox[open]) {
 /* Motion                                                              */
 /* ------------------------------------------------------------------ */
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes nova-spin {
   from {
     transform: rotate(0deg);
@@ -1013,18 +1058,29 @@ html:has(.lightbox[open]) {
   }
 }
 
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+@keyframes campus-bubble-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
 @keyframes shockwave {
-  0% {
-    opacity: 0;
-    transform: scale(0.72);
-  }
-  22% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.24);
-  }
+  0% { opacity: 0; transform: scale(0.85); }
+  25% { opacity: 0.45; }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }
 
 @keyframes fade-in {
@@ -1033,28 +1089,6 @@ html:has(.lightbox[open]) {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(2deg);
-  }
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.85) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15) rotate(20deg);
   }
 }
 
@@ -1100,18 +1134,6 @@ html:has(.lightbox[open]) {
 }
 
 @layer components {
-  .anim-float {
-    animation: float-slow 7s ease-in-out infinite;
-  }
-
-  .anim-twinkle {
-    animation: twinkle 3.8s ease-in-out infinite;
-  }
-
-  .anim-spin-slow {
-    animation: nova-spin 48s linear infinite;
-  }
-
   .anim-stamp {
     animation: stamp-in 700ms var(--spring) both;
   }
@@ -1171,7 +1193,15 @@ html:has(.lightbox[open]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .campus-detail {
+    animation: campus-content-in 300ms var(--ease) both;
+  }
+
   /* Reveal live detail content instead of capturing the full dossier as an image. */
+  html:active-view-transition-type(campus-expand) .campus-detail {
+    animation: none;
+  }
+
   html:active-view-transition-type(campus-expand) .campus-detail-body {
     animation: campus-content-in 155ms ease-out 135ms both;
   }
@@ -1239,20 +1269,8 @@ html:has(.lightbox[open]) {
     scroll-behavior: auto !important;
   }
 
-  .ticker__track,
-  .anim-float,
-  .anim-twinkle,
-  .anim-spin-slow,
-  .nova__rays,
-  .nova__ring,
-  .nova__orbit,
   .nova-halo {
     animation: none !important;
     transform: none !important;
-  }
-
-  .nova-shock {
-    animation: none !important;
-    opacity: 0 !important;
   }
 }

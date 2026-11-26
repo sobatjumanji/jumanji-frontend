@@ -1,6 +1,5 @@
 import { Barcode, Sparkle } from '@/components/ui/stickers'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { Reveal } from '@/components/ui/reveal'
 
 const rundown = [
   { time: '07.00', title: 'Registrasi & gerbang dibuka', tag: 'Masuk' },
@@ -16,13 +15,7 @@ export function Rundown() {
     <section id="rundown" className="section-pad">
       <div className="container-page">
         <SectionHeading
-          title={
-            <>
-              Satu hari,
-              <br />
-              satu alur.
-            </>
-          }
+          title="Rundown Acara"
           note={
             <span className="inline-flex flex-wrap items-center gap-2">
               07.00 — 13.00 WIB
@@ -31,21 +24,21 @@ export function Rundown() {
           }
         />
 
-        <Reveal className="mt-7">
-          <div className="receipt relative mx-auto max-w-[52rem] overflow-hidden px-4 py-5 sm:px-6">
+        <div className="mt-7">
+          <div className="receipt relative mx-auto max-w-[52rem] overflow-hidden px-3 py-4 sm:px-6 sm:py-5">
             <ol className="divide-y-2 divide-dashed divide-ink/15">
               {rundown.map((item) => (
                 <li
                   key={item.time}
-                  className="group grid grid-cols-[4.2rem_1fr_auto] items-center gap-3 rounded-xl px-1 py-3 transition-colors hover:bg-pearl-soft/60 sm:grid-cols-[5rem_1fr_auto] sm:gap-4"
+                  className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 rounded-xl px-1 py-3 transition-colors hover:bg-pearl-soft/60 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
                 >
-                  <span className="justify-self-start rounded-full border-2 border-ink bg-pearl px-2.5 py-1 font-display text-[0.78rem] font-extrabold tabular-nums shadow-[2px_2px_0_var(--ink)] transition-transform group-hover:-rotate-3 sm:text-sm">
+                  <span className="row-span-2 self-center justify-self-start rounded-full border-2 border-ink bg-pearl px-2.5 py-1 font-display text-[0.78rem] font-extrabold tabular-nums shadow-[2px_2px_0_var(--ink)] transition-transform group-hover:-rotate-3 sm:row-span-1 sm:text-sm">
                     {item.time}
                   </span>
                   <span className="text-[0.88rem] leading-tight font-extrabold text-ink sm:text-base">
                     {item.title}
                   </span>
-                  <span className="hidden rounded-full border-[1.5px] border-ink/25 px-2 py-0.5 text-[0.52rem] font-extrabold tracking-[0.1em] text-muted uppercase sm:inline-block">
+                  <span className="col-start-2 justify-self-start rounded-full border-[1.5px] border-ink/25 px-2 py-0.5 text-[0.52rem] font-extrabold tracking-[0.1em] text-muted uppercase sm:col-start-auto">
                     {item.tag}
                   </span>
                 </li>
@@ -60,7 +53,7 @@ export function Rundown() {
               <Barcode className="h-4 w-16 opacity-70" />
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )

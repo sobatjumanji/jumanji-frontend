@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Barcode, Pin, TicketIcon } from '@/components/ui/stickers'
 import { showCountdown, site } from '@/lib/site'
@@ -35,8 +34,15 @@ export function TicketStub() {
   useEffect(() => {
     if (!showCountdown) return
     const target = new Date(site.eventDateISO).getTime()
-    setRemaining(getRemaining(target))
-    const timer = window.setInterval(() => setRemaining(getRemaining(target)), 1000)
+    const initial = getRemaining(target)
+    setRemaining(initial)
+    if (initial.finished) return
+
+    const timer = window.setInterval(() => {
+      const next = getRemaining(target)
+      setRemaining(next)
+      if (next.finished) window.clearInterval(timer)
+    }, 1000)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -54,51 +60,39 @@ export function TicketStub() {
           <span className="label label--pearl !min-h-0 !px-2 !py-0.5 !text-[0.5rem]">
             Save the date
           </span>
-          <p className="mt-2 font-display text-[1.9rem] leading-none font-extrabold tracking-[-0.04em]">
-            16.01.2027
-          </p>
+          <time dateTime={site.eventDateISO} className="mt-2 block font-display text-[clamp(1.35rem,5.5vw,1.9rem)] leading-none font-extrabold tracking-[-0.04em]">
+            {site.eventDateDayMonthYear}
+          </time>
           <p className="mt-1 text-[0.7rem] font-bold text-muted">Sabtu · 07.00 WIB</p>
         </div>
-        <TicketIcon className="h-9 w-12 -rotate-6" color="#D3C2FF" />
+        <TicketIcon className="h-9 w-10 shrink-0 -rotate-6 sm:w-12" color="#D3C2FF" />
       </div>
 
-      <div className="my-3 border-t-2 border-dashed border-ink/25" />
+      <div className="mt-3 flex items-center justify-between gap-3 border-t-2 border-dashed border-ink/25 pt-3">
+        <p className="flex items-center gap-1.5 text-[0.72rem] font-bold text-ink">
+          <Pin className="h-3.5 w-3.5 shrink-0" />
+          {site.venue}
+        </p>
+        <Barcode className="h-4 w-14 shrink-0 opacity-80" />
+      </div>
 
-      {showCountdown ? (
-        <div className="grid grid-cols-4 gap-1.5">
+      {showCountdown && (
+        <div className="mt-3 grid grid-cols-4 gap-1.5">
           {units.map((unit) => (
             <div
               key={unit.label}
               className="rounded-xl border-2 border-ink bg-paper px-1 py-1.5 text-center shadow-[2px_2px_0_var(--ink)]"
             >
-              <motion.span
-                key={`${unit.label}-${unit.value}`}
-                initial={{ y: -5, opacity: 0.4 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.2 }}
-                className="block font-display text-lg leading-none font-extrabold tabular-nums"
-              >
+              <span className="block font-display text-lg leading-none font-extrabold tabular-nums">
                 {unit.value}
-              </motion.span>
+              </span>
               <span className="mt-0.5 block text-[0.46rem] font-extrabold tracking-[0.12em] text-muted uppercase">
                 {unit.label}
               </span>
             </div>
           ))}
         </div>
-      ) : (
-        <p className="flex items-center gap-1.5 text-[0.72rem] font-bold text-ink">
-          <Pin className="h-3.5 w-3.5" />
-          {site.venue}
-        </p>
       )}
-
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[0.56rem] font-extrabold tracking-[0.14em] text-muted uppercase">
-          Gratis · wajib kelas XII
-        </span>
-        <Barcode className="h-4 w-14 opacity-80" />
-      </div>
 
       <span
         aria-hidden="true"

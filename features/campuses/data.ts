@@ -1,5 +1,17 @@
 export type CampusTone = 'violet' | 'magenta' | 'cyan' | 'pearl' | 'mint'
 
+export type Delegate = {
+  name: string
+  major?: string
+  portrait?: string
+}
+
+export type CampusDelegation = {
+  koji?: Delegate
+  soji?: readonly Delegate[]
+  sampleNote?: string
+}
+
 export type Campus = {
   slug: string
   short: string
@@ -13,6 +25,11 @@ export type Campus = {
   booth: string | null
   instagram: string | null
   programs: string[]
+  dossier?: {
+    summary: string
+    compactTitle?: boolean
+    delegation?: CampusDelegation
+  }
 }
 
 export const campuses: Campus[] = [
@@ -28,6 +45,11 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'UNESA di Surabaya bisa jadi titik awal untuk membandingkan pilihan kuliah dan suasana belajar. ' +
+        'Mampir ke booth untuk berbagi cerita dan menanyakan hal yang paling ingin kamu ketahui.',
+    },
   },
   {
     slug: 'unair',
@@ -54,6 +76,12 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Di ITS Surabaya, rasa ingin tahu bisa menjadi awal percakapan tentang teknologi dan masa depan. ' +
+        'Kunjungi booth ITS untuk bertanya langsung kepada delegasi tentang pengalaman kuliah dan ' +
+        'hal-hal yang ingin kamu eksplorasi.',
+    },
   },
   {
     slug: 'uinsa',
@@ -67,6 +95,11 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Nama Sunan Ampel membuka obrolan tentang pilihan studi dan kehidupan kampus UINSA di Surabaya. ' +
+        'Saat expo, tanyakan langsung kepada delegasi tentang bidang yang ingin kamu dalami.',
+    },
   },
   {
     slug: 'ub',
@@ -80,6 +113,12 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'UB di Malang mengundangmu membandingkan pilihan studi dan membayangkan kehidupan sebagai ' +
+        'mahasiswa. Mampir ke booth Universitas Brawijaya untuk bertukar cerita dan menyiapkan ' +
+        'pertanyaanmu.',
+    },
   },
   {
     slug: 'polinema',
@@ -93,6 +132,11 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'POLINEMA di Malang bisa menjadi titik awal untuk membandingkan pilihan kuliah dan suasana belajar. Mampir ke booth untuk berbagi cerita dan menanyakan hal yang paling ingin kamu ketahui.',
+      compactTitle: true,
+    },
   },
   {
     slug: 'uinma',
@@ -106,6 +150,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'UIN Maulana Malik Ibrahim Malang adalah universitas Islam negeri di Malang. Saat berkunjung, tanyakan bidang studi yang kamu minati dan bagaimana kehidupan belajar di kampus.',
+    },
   },
   {
     slug: 'um',
@@ -119,6 +167,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Universitas Negeri Malang berada di Malang. Mampir untuk bertanya tentang pilihan studi, pengalaman kuliah, dan hal yang perlu kamu pertimbangkan saat memilih program.',
+    },
   },
   {
     slug: 'umm',
@@ -132,6 +184,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Universitas Muhammadiyah Malang adalah perguruan tinggi swasta di Malang. Tanyakan tentang bidang yang kamu minati dan pengalaman belajar di kampus.',
+    },
   },
   {
     slug: 'umj',
@@ -145,6 +201,9 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary: 'Jelajahi pilihan studi Universitas Muhammadiyah Jember dan siapkan pertanyaan tentang kehidupan kuliah di kampus swasta.',
+    },
   },
   {
     slug: 'uinkhas',
@@ -158,6 +217,9 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary: 'Kenali pilihan studi dan pengalaman kuliah di kampus Islam negeri yang berlokasi di Jember.',
+    },
   },
   {
     slug: 'polije',
@@ -171,6 +233,9 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary: 'Kenali jalur pendidikan vokasi di Politeknik Negeri Jember dan tanyakan bagaimana pembelajaran praktik terhubung dengan bidang studi.',
+    },
   },
   {
     slug: 'unej',
@@ -184,6 +249,9 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary: 'Jelajahi ragam pilihan studi di Universitas Jember dan tanyakan cara membandingkan program sesuai minatmu.',
+    },
   },
   {
     slug: 'unpad',
@@ -197,6 +265,13 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      compactTitle: true,
+      summary:
+        'UNPAD di Bandung membuka ruang untuk mencari tahu pilihan kuliah dan kehidupan kampus. ' +
+        'Datang ke booth untuk berbincang dengan delegasi, berbagi rasa ingin tahu, dan mencari ' +
+        'gambaran yang cocok untuk langkahmu berikutnya.',
+    },
   },
   {
     slug: 'itb',
@@ -210,6 +285,11 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      compactTitle: true,
+      summary:
+        'Institut Teknologi Bandung berada di Bandung. Tanyakan bidang yang ingin kamu dalami, cara membandingkan program, dan hal yang perlu disiapkan untuk seleksi.',
+    },
   },
   {
     slug: 'tel-u',
@@ -223,6 +303,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Telkom University berada di Bandung. Mampir ke booth TEL-U untuk berbagi bidang yang kamu minati dan bertanya kepada delegasi tentang cara mencari program studi yang sesuai.',
+    },
   },
   {
     slug: 'ipb',
@@ -236,6 +320,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'IPB University berada di Bogor. Mampir ke booth IPB dan tanyakan kepada delegasi bagaimana menelusuri pilihan studi yang sesuai dengan minat serta rencana kuliahmu.',
+    },
   },
   {
     slug: 'ui',
@@ -249,6 +337,9 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary: 'Cari tahu tentang pilihan studi di Universitas Indonesia dan hal yang bisa dipersiapkan untuk merantau kuliah di Depok.',
+    },
   },
   {
     slug: 'uinsuka',
@@ -262,6 +353,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Di Yogyakarta, kenali pengalaman belajar di kampus Islam negeri. Ceritakan bidang yang kamu minati dan tanyakan cara mencari lingkungan kuliah yang cocok dengan tujuanmu.',
+    },
   },
   {
     slug: 'ugm',
@@ -275,6 +370,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Di Yogyakarta, tanyakan bagaimana memilih bidang studi, menyiapkan diri untuk seleksi, dan membayangkan keseharian sebagai mahasiswa. Bawa rasa ingin tahumu ke booth.',
+    },
   },
   {
     slug: 'uii',
@@ -288,6 +387,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Di Yogyakarta, bandingkan pilihan kuliah di perguruan tinggi Islam swasta: tanyakan hal yang perlu dipertimbangkan saat memilih program dan menyiapkan diri untuk masuk.',
+    },
   },
   {
     slug: 'uny',
@@ -301,6 +404,10 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Universitas Negeri Yogyakarta berada di Yogyakarta. Mampir ke booth UNY untuk berbagi bidang yang kamu minati dan bertanya kepada delegasi tentang cara mencari program studi yang sesuai.',
+    },
   },
   {
     slug: 'uinwasongo',
@@ -314,6 +421,11 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Di Semarang, gali gambaran belajar di kampus Islam negeri. Tanyakan bagaimana mengenali minat akademikmu dan informasi apa yang sebaiknya dicari sebelum memilih program studi.',
+      compactTitle: true,
+    },
   },
   {
     slug: 'uinsyarif',
@@ -327,8 +439,39 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Kampus ini berada di Tangerang. Mampir ke booth UIN SYARIF dan ceritakan bidang yang membuatmu penasaran; ajak delegasi berbagi cara menelusuri informasi studi yang bisa kamu dalami setelah Jumanji.',
+    },
   },
 ]
+
+export const campusWebsites: Readonly<Record<string, string | undefined>> = {
+  unesa: 'https://www.unesa.ac.id/',
+  unair: 'https://unair.ac.id/',
+  its: 'https://www.its.ac.id/',
+  uinsa: 'https://uinsa.ac.id/',
+  ub: 'https://ub.ac.id/',
+  polinema: 'https://www.polinema.ac.id/',
+  uinma: 'https://uin-malang.ac.id/',
+  um: 'https://um.ac.id/',
+  umm: 'https://www.umm.ac.id/',
+  umj: 'https://unmuhjember.ac.id/',
+  uinkhas: 'https://uinkhas.ac.id/',
+  polije: 'https://polije.ac.id/',
+  unej: 'https://unej.ac.id/',
+  unpad: 'https://www.unpad.ac.id/',
+  itb: 'https://www.itb.ac.id/',
+  'tel-u': 'https://telkomuniversity.ac.id/',
+  ipb: 'https://www.ipb.ac.id/',
+  ui: 'https://www.ui.ac.id/',
+  uinsuka: 'https://uin-suka.ac.id/',
+  ugm: 'https://ugm.ac.id/',
+  uii: 'https://www.uii.ac.id/',
+  uny: 'https://www.uny.ac.id/',
+  uinwasongo: 'https://walisongo.ac.id/',
+  uinsyarif: 'https://www.uinjkt.ac.id/',
+}
 
 export const campusCities = Array.from(new Set(campuses.map((campus) => campus.city)))
 

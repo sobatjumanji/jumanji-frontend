@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { ViewTransition, type CSSProperties } from 'react'
-import { ChevronLeft, MapPin, Sparkle } from '@/components/ui/icons'
-import { campusToneColor, type Campus } from '@/features/campuses/data'
+import { ChevronLeft } from '@/components/ui/icons'
+import { campusToneColor, campusWebsites, type Campus } from '@/features/campuses/data'
+import { researchedDossiers } from '@/features/campuses/researched-dossiers'
+import { unairDelegation } from '@/features/campuses/unair-delegation'
 import { unairProgramGroups, unairProgramSources } from '@/features/campuses/unair-programs'
 import { cn } from '@/lib/utils'
 import { KojiPortrait, SojiList } from './campus-delegation'
 import { CampusLogo } from './campus-logo'
 import { CampusPrograms } from './campus-programs'
-
-const questions = ['Jurusan', 'Seleksi', 'Biaya', 'Kehidupan kampus']
 
 type Neighbours = {
   previous: Campus | null
@@ -18,9 +18,12 @@ type Neighbours = {
 export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbours: Neighbours }) {
   const tone = campusToneColor[campus.tone]
   const isUnair = campus.slug === 'unair'
+  const delegation = isUnair ? unairDelegation : campus.dossier?.delegation
+  const website = campusWebsites[campus.slug]
+  const research = researchedDossiers[campus.slug]
 
   return (
-    <article className="pb-16">
+    <article key={campus.slug} className="campus-detail pb-16">
       <div className="container-page pt-[calc(var(--nav-height)+2rem)]">
         <Link
           href="/kampus"
@@ -36,68 +39,63 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           default="none"
         >
           <header
-            className={cn(
-              'paper campus-hero isolate mt-4 overflow-hidden',
-              isUnair
-                ? 'grid grid-cols-[min(60%,36rem)_minmax(0,1fr)] grid-rows-[auto_1fr] md:min-h-72'
-                : 'p-4 sm:p-7',
-            )}
+            className="paper campus-hero isolate mt-4 grid grid-cols-[min(60%,36rem)_minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden md:min-h-72"
             style={{ '--tone': tone } as CSSProperties}
           >
             <div
-              className={cn(
-                'grid min-w-0 items-center gap-x-2 sm:gap-x-4',
-                isUnair
-                  ? 'col-start-1 row-start-1 grid-cols-[auto_minmax(0,1fr)] px-4 pt-4 sm:px-7 sm:pt-7 md:self-end'
-                  : 'grid-cols-[auto_minmax(0,1fr)_auto]',
-              )}
+              className="col-start-1 row-start-1 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 px-4 pt-4 sm:gap-x-4 sm:px-7 sm:pt-7 md:self-end"
             >
               <div className="relative w-fit [&_.logo-plate]:size-11 [&_.logo-plate]:p-1.5 sm:[&_.logo-plate]:size-16 sm:[&_.logo-plate]:p-2 lg:[&_.logo-plate]:size-24 lg:[&_.logo-plate]:p-2.5 xl:[&_.logo-plate]:size-28">
                 <span className="nova-halo" aria-hidden="true" />
                 <CampusLogo campus={campus} size="lg" />
               </div>
               <div className="relative min-w-0">
-                <h1 className="font-display text-[clamp(1.45rem,6vw,4rem)] leading-none font-extrabold break-words text-ink">
+                <h1
+                  className={cn(
+                    'font-display leading-none font-extrabold break-words text-ink',
+                    campus.dossier?.compactTitle
+                      ? 'text-[clamp(1.25rem,4.7vw,3.25rem)]'
+                      : 'text-[clamp(1.45rem,6vw,4rem)]',
+                  )}
+                >
                   {campus.short}
                 </h1>
                 <p className="mt-1 max-w-[34rem] text-xs leading-snug font-semibold break-words text-muted sm:mt-1.5 sm:text-sm">
                   {campus.name}
                 </p>
               </div>
-              {!isUnair && (
-                <p className="label label--violet justify-self-end gap-1 !px-1.5 max-sm:!text-[0.5rem] max-sm:!tracking-normal sm:gap-1.5 sm:!px-2.5">
-                  <MapPin className="size-3 shrink-0" />
-                  {campus.city}
+            </div>
+            <div className="col-start-1 row-start-2 min-w-0 self-center px-4 py-4 sm:px-7 sm:py-5 md:self-start">
+              {isUnair ? (
+                <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
+                  <strong className="text-ink">Universitas Airlangga (UNAIR)</strong> diresmikan di
+                  Surabaya pada <strong className="text-ink">10 November 1954</strong>. Pilihan
+                  studinya mencakup kesehatan, sains dan teknologi, ilmu sosial, humaniora, serta
+                  vokasi. Di luar Surabaya, UNAIR juga memiliki fakultas di <em>Banyuwangi</em>.
+                </p>
+              ) : (
+                <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
+                  {research?.summary ?? campus.dossier?.summary ?? `${campus.name} · ${campus.city}`}
                 </p>
               )}
+              {website && (
+                <a
+                  href={website}
+                  className="mt-2 inline-block text-xs font-bold text-violet-deep underline underline-offset-2 sm:text-sm"
+                >
+                  Situs resmi {campus.short}
+                </a>
+              )}
             </div>
-            {isUnair && (
-              <>
-                <div className="col-start-1 row-start-2 min-w-0 self-center px-4 py-4 sm:px-7 sm:py-5 md:self-start">
-                  <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
-                    <strong className="text-ink">Universitas Airlangga (UNAIR)</strong> diresmikan di
-                    Surabaya pada <strong className="text-ink">10 November 1954</strong>. Pilihan
-                    studinya mencakup kesehatan, sains dan teknologi, ilmu sosial, humaniora, serta
-                    vokasi. Di luar Surabaya, UNAIR juga memiliki fakultas di <em>Banyuwangi</em>.
-                  </p>
-                  <a
-                    href="https://unair.ac.id/"
-                    className="mt-2 inline-block text-xs font-bold text-violet-deep underline underline-offset-2 sm:text-sm"
-                  >
-                    Situs resmi UNAIR
-                  </a>
-                </div>
-                <KojiPortrait />
-              </>
-            )}
+            <KojiPortrait koji={delegation?.koji} sample={Boolean(delegation?.sampleNote)} />
           </header>
         </ViewTransition>
 
-        {isUnair ? (
-          <div className="campus-detail-body mt-5 grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <aside className="self-start md:sticky md:top-28 md:col-start-2 md:row-start-1">
-              <SojiList />
-            </aside>
+        <div className="campus-detail-body mt-5 grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <aside className="min-w-0 self-start md:sticky md:top-28 md:col-start-2 md:row-start-1">
+            <SojiList members={delegation?.soji} sampleNote={delegation?.sampleNote} />
+          </aside>
+          {isUnair ? (
             <section className="paper-sm p-5 md:col-start-1 md:row-start-1">
               <h2 className="font-display text-xl font-extrabold">Program studi</h2>
               <p className="mt-2 text-sm leading-relaxed font-medium text-muted">
@@ -105,44 +103,41 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
               </p>
               <CampusPrograms groups={unairProgramGroups} sources={unairProgramSources} />
             </section>
-          </div>
-        ) : (
-          <div className="campus-detail-body mt-5 grid gap-4 lg:grid-cols-[1.22fr_0.78fr]">
-            <div className="space-y-4">
-              <section className="paper-sm p-5">
-                <h2 className="font-display text-xl font-extrabold">Kenali {campus.short}</h2>
-                <p className="mt-2 text-sm leading-relaxed font-medium text-muted">
-                  Alumni MAN 1 Jember yang kini kuliah di {campus.city}. Mampir ke booth dan tanya
-                  langsung.
-                </p>
-              </section>
-              <section className="paper-sm p-5">
-                <h2 className="font-display text-xl font-extrabold">Tanya apa?</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {questions.map((question) => (
-                    <li key={question} className="chip">
-                      {question}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <section className="paper-sm p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-display text-xl font-extrabold">Program studi</h2>
+          ) : research ? (
+            <section className="paper-sm min-w-0 self-start p-5 md:col-start-1 md:row-start-1">
+              <h2 className="font-display text-xl font-extrabold">Program studi</h2>
+              <p className="mt-2 text-sm leading-relaxed font-medium text-muted">
+                {research.note}
+              </p>
+              <CampusPrograms
+                key={campus.slug}
+                campusShort={campus.short}
+                groups={research.groups}
+                sources={research.sources}
+              />
+            </section>
+          ) : (
+            <section className="paper-sm min-w-0 self-start p-5 md:col-start-1 md:row-start-1">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-xl font-extrabold">Program studi</h2>
+                {campus.programs.length === 0 && (
                   <span className="text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">
                     Menyusul
                   </span>
-                </div>
+                )}
+              </div>
+              {campus.programs.length ? (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm font-medium text-muted">
+                  {campus.programs.map((program) => <li key={program}>{program}</li>)}
+                </ul>
+              ) : (
                 <p className="mt-2 text-sm leading-relaxed font-medium text-muted">
                   Daftar program studi dilengkapi oleh delegasi menjelang hari-H.
                 </p>
-              </section>
-            </div>
-            <aside className="self-start lg:sticky lg:top-28">
-              <DelegationCard campus={campus} />
-            </aside>
-          </div>
-        )}
+              )}
+            </section>
+          )}
+        </div>
 
         <nav
           aria-label="Navigasi kampus"
@@ -187,45 +182,5 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
         </nav>
       </div>
     </article>
-  )
-}
-
-function DelegationCard({ campus }: { campus: Campus }) {
-  return (
-    <>
-      <div className="paper p-5">
-        <span className="label label--pearl">Kartu delegasi</span>
-        <dl className="mt-4 space-y-2.5 text-sm">
-          {[
-            ['Koordinator', campus.coordinator ?? 'Menyusul'],
-            ['Booth', campus.booth ?? 'Menyusul'],
-            ['Instagram', campus.instagram ?? 'Menyusul'],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="flex items-baseline justify-between gap-4 border-b-2 border-dashed border-ink/15 pb-2 last:border-0 last:pb-0"
-            >
-              <dt className="text-[0.7rem] font-bold text-muted">{label}</dt>
-              <dd className="text-right text-[0.78rem] font-extrabold text-ink">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <Link href="/kampus" className="btn btn-violet mt-4 w-full text-xs">
-          <ChevronLeft className="h-4 w-4" />
-          Kembali ke daftar
-        </Link>
-
-        <p className="mt-3 flex items-center gap-1.5 text-[0.62rem] font-semibold text-muted">
-          <MapPin className="h-3 w-3 flex-none" />
-          Booth di Lapangan Basket MAN 1 Jember
-        </p>
-      </div>
-
-      <p className="mt-3 flex items-center gap-1.5 text-[0.62rem] font-semibold text-muted">
-        <Sparkle className="h-3 w-3" />
-        Data delegasi masih kerangka.
-      </p>
-    </>
   )
 }
