@@ -48,7 +48,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
               className={cn(
                 'grid min-w-0 items-center gap-x-2 sm:gap-x-4',
                 isUnair
-                  ? 'col-start-1 row-start-1 grid-cols-[auto_minmax(0,1fr)] px-4 pt-4 sm:px-7 sm:pt-7 md:grid-cols-[auto_minmax(0,1fr)_auto] md:self-end'
+                  ? 'col-start-1 row-start-1 grid-cols-[auto_minmax(0,1fr)] px-4 pt-4 sm:px-7 sm:pt-7 md:self-end'
                   : 'grid-cols-[auto_minmax(0,1fr)_auto]',
               )}
             >
@@ -64,15 +64,12 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
                   {campus.name}
                 </p>
               </div>
-              <p
-                className={cn(
-                  'label label--violet justify-self-end gap-1 !px-1.5 max-sm:!text-[0.5rem] max-sm:!tracking-normal sm:gap-1.5 sm:!px-2.5',
-                  isUnair && 'max-md:hidden',
-                )}
-              >
-                <MapPin className="size-3 shrink-0" />
-                {campus.city}
-              </p>
+              {!isUnair && (
+                <p className="label label--violet justify-self-end gap-1 !px-1.5 max-sm:!text-[0.5rem] max-sm:!tracking-normal sm:gap-1.5 sm:!px-2.5">
+                  <MapPin className="size-3 shrink-0" />
+                  {campus.city}
+                </p>
+              )}
             </div>
             {isUnair && (
               <>
