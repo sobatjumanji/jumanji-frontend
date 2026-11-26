@@ -107,7 +107,7 @@ export default function OrganizerPage() {
           <p className="max-w-[30rem] font-display text-lg font-extrabold">
             Kenali kampusnya dulu, temui panitianya di lapangan.
           </p>
-          <Link href="/#kampus" className="btn btn-violet mt-4 sm:mt-0">
+          <Link href="/kampus" className="btn btn-violet mt-4 sm:mt-0">
             Lihat 24 kampus
             <ArrowDoodle className="h-4 w-8" />
           </Link>

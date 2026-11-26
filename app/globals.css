@@ -63,7 +63,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: calc(var(--nav-height) + 28px);
     overflow-x: clip;
   }
@@ -116,10 +115,11 @@
     pointer-events: none;
     background-color: var(--paper);
     background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M62 26l2.1 9.4 9.4 2.1-9.4 2.1L62 49l-2.1-9.4L50.5 37.5l9.4-2.1z' opacity='.85'/%3E%3Cpath d='M318 96l1.5 6.7 6.7 1.5-6.7 1.5-1.5 6.7-1.5-6.7-6.7-1.5 6.7-1.5z' opacity='.6'/%3E%3Cpath d='M146 302l2.7 11.6 11.6 2.7-11.6 2.7L146 331l-2.7-11.6-11.6-2.7 11.6-2.7z' opacity='.5'/%3E%3Ccircle cx='238' cy='214' r='1.9' opacity='.75'/%3E%3Ccircle cx='392' cy='332' r='1.5' opacity='.55'/%3E%3Ccircle cx='210' cy='64' r='1.2' opacity='.45'/%3E%3C/g%3E%3Cg fill='%231a0f38'%3E%3Cpath d='M360 252l1.7 7.2 7.2 1.7-7.2 1.7-1.7 7.2-1.7-7.2-7.2-1.7 7.2-1.7z' opacity='.14'/%3E%3Cpath d='M214 62l1.3 5.5 5.5 1.3-5.5 1.3-1.3 5.5-1.3-5.5-5.5-1.3 5.5-1.3z' opacity='.12'/%3E%3Ccircle cx='96' cy='192' r='1.4' opacity='.16'/%3E%3Ccircle cx='288' cy='374' r='1.2' opacity='.14'/%3E%3Ccircle cx='26' cy='300' r='1.1' opacity='.12'/%3E%3C/g%3E%3C/svg%3E"),
       radial-gradient(circle, rgba(107, 59, 240, 0.2) 1.15px, transparent 1.35px),
       radial-gradient(circle, rgba(255, 62, 165, 0.13) 1px, transparent 1.2px);
-    background-size: 26px 26px, 52px 52px;
-    background-position: 0 0, 13px 13px;
+    background-size: 420px 420px, 26px 26px, 52px 52px;
+    background-position: 0 0, 0 0, 13px 13px;
   }
 
   .paper-bg::before {
@@ -141,6 +141,172 @@
     opacity: 0.035;
     mix-blend-mode: multiply;
   }
+
+/* ------------------------------------------------------------------ */
+/* Supernova layers                                                    */
+/* ------------------------------------------------------------------ */
+
+/* Distant explosion: one ray fan bleeding in from the top-right corner. */
+.nova-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 198deg at 78% -8%,
+    rgba(255, 255, 255, 0.6) 0deg 0.5deg,
+    rgba(255, 255, 255, 0) 0.5deg 6.5deg
+  );
+  -webkit-mask-image: radial-gradient(
+    54rem 54rem at 78% -8%,
+    #000 0%,
+    rgba(0, 0, 0, 0.5) 44%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    54rem 54rem at 78% -8%,
+    #000 0%,
+    rgba(0, 0, 0, 0.5) 44%,
+    transparent 74%
+  );
+  opacity: 0.5;
+}
+
+/* Live burst around the mascot: rays, glow, shockwaves, orbiting stars. */
+.nova {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nova__rays {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.9) 0deg 0.5deg,
+    rgba(255, 255, 255, 0) 0.5deg 12deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 25%,
+    #000 34%,
+    #000 62%,
+    transparent 79%
+  );
+  mask-image: radial-gradient(circle, transparent 25%, #000 34%, #000 62%, transparent 79%);
+  opacity: 0.65;
+  animation: nova-spin 140s linear infinite;
+}
+
+.nova__glow {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.5) 16%,
+    rgba(255, 62, 165, 0.28) 32%,
+    rgba(107, 59, 240, 0.2) 50%,
+    transparent 70%
+  );
+}
+
+.nova__ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.nova__ring--outer {
+  inset: 0.5%;
+  border: 2px dashed rgba(107, 59, 240, 0.32);
+  animation: nova-spin 64s linear infinite reverse;
+}
+
+.nova__ring--inner {
+  inset: 10%;
+  border: 2px solid rgba(26, 15, 56, 0.1);
+}
+
+.nova__orbit {
+  position: absolute;
+  inset: -3.5%;
+  animation: nova-spin 44s linear infinite;
+}
+
+.nova__orbit > span {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--magenta);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.nova__orbit--b {
+  inset: 17%;
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+
+.nova__orbit--b > span {
+  top: -4.5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: var(--cyan);
+}
+
+.nova-shock {
+  position: absolute;
+  inset: 4%;
+  border: 2px solid rgba(255, 62, 165, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: shockwave 2400ms var(--ease) 300ms both;
+}
+
+.nova-shock--late {
+  inset: 11%;
+  border-color: rgba(79, 214, 234, 0.55);
+  animation-delay: 950ms;
+}
+
+/* Soft explosion glow behind the display title. */
+.nova-title-glow {
+  position: absolute;
+  inset: -16% -4% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 68% at 28% 52%, rgba(255, 62, 165, 0.34), transparent 70%),
+    radial-gradient(52% 62% at 68% 44%, rgba(107, 59, 240, 0.38), transparent 72%);
+  pointer-events: none;
+}
+
+/* Ray ring around a large logo plate. */
+.nova-halo {
+  position: absolute;
+  inset: -24%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--tone, var(--violet)) 62%, transparent) 0deg 1deg,
+    transparent 1deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 40%, #000 51%, transparent 77%);
+  mask-image: radial-gradient(circle, transparent 40%, #000 51%, transparent 77%);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: nova-spin 72s linear infinite;
+}
 
 /* ------------------------------------------------------------------ */
 /* Paper + stickers                                                    */
@@ -244,6 +410,9 @@
 
 /* Deep violet call-to-action band. */
 .panel-violet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background:
     radial-gradient(120% 120% at 10% 0%, rgba(255, 255, 255, 0.3), transparent 55%),
     linear-gradient(150deg, #8b5cff 0%, #6b3bf0 46%, #3a10a8 100%);
@@ -251,6 +420,22 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
     inset 0 -40px 70px -50px rgba(20, 4, 60, 0.8),
     6px 7px 0 var(--ink);
+}
+
+.panel-violet::before {
+  content: '';
+  position: absolute;
+  inset: -45% -12%;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 206deg at 88% 14%,
+    rgba(255, 255, 255, 0.5) 0deg 0.7deg,
+    rgba(255, 255, 255, 0) 0.7deg 8deg
+  );
+  -webkit-mask-image: radial-gradient(58% 70% at 88% 14%, #000, transparent 74%);
+  mask-image: radial-gradient(58% 70% at 88% 14%, #000, transparent 74%);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .tape {
@@ -480,8 +665,6 @@
       rgba(238, 228, 255, 0.46) 58%,
       rgba(255, 255, 255, 0.66) 100%
     );
-  -webkit-backdrop-filter: blur(12px) saturate(175%);
-  backdrop-filter: blur(12px) saturate(175%);
   box-shadow:
     inset 0 1px 0 var(--glass-edge),
     4px 5px 0 var(--ink);
@@ -491,6 +674,36 @@
   transition:
     transform 180ms var(--spring),
     box-shadow 180ms var(--spring);
+}
+
+.campus-hero {
+  background:
+    radial-gradient(65% 145% at 8% 0%, color-mix(in oklab, var(--tone) 22%, transparent), transparent 75%),
+    linear-gradient(145deg, var(--paper-2) 10%, #efe6ff 62%, #faf6ff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.campus-hero .nova-halo {
+  animation: none;
+}
+
+.koji-portrait::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  width: min(100%, 13rem);
+  height: 6rem;
+  margin-inline: auto;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--paper-2) 76%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  mask-image:
+    linear-gradient(to bottom, transparent, black 65%),
+    linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+  mask-composite: intersect;
 }
 
 .campus-card:hover,
@@ -513,13 +726,34 @@
   );
 }
 
-.campus-card__logo {
-  transition: transform 220ms var(--spring);
+/* A small ray fan in the corner that ignites on hover. */
+.campus-card::after {
+  content: '';
+  position: absolute;
+  top: -36%;
+  right: -36%;
+  z-index: -1;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 205deg,
+    color-mix(in oklab, var(--tone) 78%, transparent) 0deg 1.5deg,
+    transparent 1.5deg 11deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0 32%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0 32%, transparent 70%);
+  opacity: 0.24;
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--ease),
+    transform 260ms var(--ease);
 }
 
-.campus-card:hover .campus-card__logo,
-.campus-card:focus-visible .campus-card__logo {
-  transform: rotate(-6deg) scale(1.06);
+.campus-card:hover::after,
+.campus-card:focus-visible::after {
+  transform: scale(1.14) rotate(9deg);
+  opacity: 0.5;
 }
 
 .campus-card__arrow {
@@ -770,6 +1004,29 @@ html:has(.lightbox[open]) {
   }
 }
 
+@keyframes nova-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shockwave {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  22% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -851,6 +1108,10 @@ html:has(.lightbox[open]) {
     animation: twinkle 3.8s ease-in-out infinite;
   }
 
+  .anim-spin-slow {
+    animation: nova-spin 48s linear infinite;
+  }
+
   .anim-stamp {
     animation: stamp-in 700ms var(--spring) both;
   }
@@ -870,9 +1131,55 @@ html:has(.lightbox[open]) {
 /* View transitions                                                    */
 /* ------------------------------------------------------------------ */
 
-::view-transition-group(*) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* The clicked card becomes the detail hero without blocking input. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(root) {
+  display: none;
+}
+
+::view-transition-group(.campus-panel) {
+  z-index: 1;
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease);
+}
+
+/* Keep the captures at native size; only the frame grows and the content fades. */
+::view-transition-image-pair(.campus-panel) {
+  overflow: clip;
+  border-radius: 20px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 2px var(--ink);
+}
+
+::view-transition-old(.campus-panel),
+::view-transition-new(.campus-panel) {
+  inset: 0 auto auto 0;
+  width: auto;
+  height: auto;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.campus-panel) {
+  animation: campus-content-in 120ms ease-in reverse both;
+}
+
+::view-transition-new(.campus-panel) {
+  animation: campus-content-in 150ms ease-out 95ms both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal live detail content instead of capturing the full dossier as an image. */
+  html:active-view-transition-type(campus-expand) .campus-detail-body {
+    animation: campus-content-in 155ms ease-out 135ms both;
+  }
+}
+
+@keyframes campus-content-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -908,6 +1215,17 @@ html:has(.lightbox[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.campus-panel) {
+    display: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
@@ -923,8 +1241,18 @@ html:has(.lightbox[open]) {
 
   .ticker__track,
   .anim-float,
-  .anim-twinkle {
+  .anim-twinkle,
+  .anim-spin-slow,
+  .nova__rays,
+  .nova__ring,
+  .nova__orbit,
+  .nova-halo {
     animation: none !important;
     transform: none !important;
+  }
+
+  .nova-shock {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

@@ -27,8 +27,11 @@ pnpm start       # jalankan hasil build
 ```
 app/
   layout.tsx                 font, metadata, header/footer, latar ungu + kaca buram
-  page.tsx                   beranda (menyusun semua section)
+  page.tsx                   beranda
+  template.tsx               batas transisi kartu kampus
+  kampus/page.tsx            daftar kampus
   kampus/[slug]/page.tsx     halaman detail kampus (static params)
+  webinar/page.tsx           pratinjau formulir pendaftaran webinar
   organisator/page.tsx       halaman panitia
   globals.css                token warna, kaca buram, motion, layer components
   icon.svg                   favicon
@@ -38,7 +41,7 @@ components/
                              SectionHeading
 features/
   campuses/                  data + kartu + grid + detail kampus
-  landing/components/        hero, ticker, kampus, rundown, aktivitas, dokumentasi, FAQ
+  landing/components/        hero, CTA webinar, ticker, dokumentasi, rundown, FAQ
   organizers/                data panitia
 lib/
   site.ts                    konfigurasi acara + env countdown
@@ -57,7 +60,7 @@ public/logos/                logo 24 kampus
 | Logo kampus | `public/logos/` lalu isi `logo` di data kampus |
 | Teks hero | `features/landing/components/hero.tsx` |
 | Rundown | `features/landing/components/rundown.tsx` |
-| Aktivitas paspor bintang | `features/landing/components/activity.tsx` + `passport.tsx` |
+| CTA dan formulir webinar | `features/landing/components/webinar-cta.tsx` dan `app/webinar/page.tsx` |
 | Slot dokumentasi | `features/landing/components/documentation.tsx` |
 | FAQ | `features/landing/components/faq.tsx` |
 | Panitia inti + divisi | `features/organizers/data.ts` |
@@ -87,8 +90,7 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 - **Program studi** — array `programs` masih kosong; halaman detail menampilkan catatan
   bahwa daftar akan dilengkapi delegasi.
 - **Rundown** — 6 slot contoh 07.00–13.00, ditandai draf.
-- **Aktivitas** — kartu paspor bintang di situs adalah contoh mekanisme; aturan final
-  dan hadiah belum ditetapkan.
+- **Webinar** — formulir bisa diisi, tetapi belum mengirim atau menyimpan data.
 - **Dokumentasi** — 4 slot polaroid kosong.
 - **Kontak/Instagram** — belum diisi di `lib/site.ts` dan data kampus.
 - **Narasumber talkshow** — belum ada section; tambahkan saat nama sudah pasti.
@@ -106,8 +108,14 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
   bloom violet/magenta/cyan supaya efek kaca punya sesuatu untuk diburamkan.
 - Kelas pendukung: `.glass` (footer + sheet menu), `.orb` (lingkaran maskot),
   `.panel-violet` (band CTA), `.logo-badge` (lingkaran bintang), `.ticker-band`.
-- Motion: hover/press 140–200 ms, reveal 600 ms, marquee 34 dtk, float 7 dtk.
-  Semua berhenti atau disederhanakan lewat `prefers-reduced-motion`.
+- Lapisan supernova: `.paper-bg` menambahkan star field; `.nova-sky` memancarkan ray
+  fan dari sudut kanan atas; `.nova` di hero menggabungkan ray fan, glow, orbit, dan
+  dua bintang kecil yang mengelilingi maskot; `.nova-shock` memberi shockwave sekali
+  saat halaman dibuka; `.nova-halo` memberi cincin ray di logo detail kampus; dan
+  `.campus-card::after` menyalakan ray fan kecil di sudut kartu saat hover.
+- Motion: hover/press 140–200 ms, reveal 600 ms, marquee 34 dtk, float 7 dtk,
+  rotasi burst 44–140 dtk. Semua berhenti atau disederhanakan lewat
+  `prefers-reduced-motion`.
 - `app/globals.css` menaruh kelas komponen di `@layer components` supaya utility
   Tailwind tetap bisa menimpanya (mis. `hidden md:inline-flex` pada tombol).
 
@@ -116,10 +124,12 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 - `next.config.ts` mengaktifkan `cacheComponents` dan `partialPrefetching` (default
   Next 16 di repo ini). Halaman kampus memakai `generateStaticParams` untuk 24 slug.
 - Logo memakai `<img>` biasa (bukan `next/image`) agar SVG dari Wikimedia bisa
-  dipakai tanpa konfigurasi tambahan. Semuanya `loading="lazy"`.
+  dipakai tanpa konfigurasi tambahan. Logo di daftar dimuat secara lazy, sedangkan
+  logo detail dimuat langsung.
 - Halaman detail kampus mengembalikan 404 untuk slug yang tidak dikenal.
-- Navigasi antar halaman memakai `<Link>` (tanpa reload). Kartu kampus memakai React
-  `<ViewTransition>` untuk morph logo ke halaman detail.
+- Navigasi memakai `<Link>` tanpa reload atau fade halaman. Tautan detail kampus
+  melakukan prefetch per slug. Dengan React `<ViewTransition>`, bingkai kartu
+  melebar menjadi panel utama halaman detail tanpa meregangkan logo atau teks.
 - Semua teks utama berbahasa Indonesia; `lang="id"` sudah diset.
 
 ## Ide aktivitas hari-H

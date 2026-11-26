@@ -43,6 +43,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/kampus" className="text-sm font-bold text-ink/75 transition-colors hover:text-violet">
+                  Jelajahi Kampus
+                </Link>
+              </li>
             </ul>
           </nav>
 

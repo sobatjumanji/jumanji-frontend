@@ -1,28 +1,27 @@
 import Link from 'next/link'
-import { ArrowDoodle, StarBurst } from '@/components/ui/stickers'
+import { ArrowDoodle, NovaBurst } from '@/components/ui/stickers'
 
-export function OrganizerCta() {
+export function WebinarCta() {
   return (
-    <section className="pb-12">
+    <section id="webinar" className="pb-12">
       <div className="container-page">
         <div className="panel-violet relative overflow-hidden rounded-[28px] border-[3px] border-ink px-6 py-8 text-paper-2 sm:px-10 sm:py-10">
           <div
             className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(circle,#fff_1.4px,transparent_1.6px)] [background-size:22px_22px]"
             aria-hidden="true"
           />
-          <StarBurst
-            className="absolute top-4 right-4 h-16 w-16 rotate-12 opacity-90"
+          <NovaBurst
+            className="anim-spin-slow pointer-events-none absolute -top-7 -right-6 h-28 w-28 opacity-70"
             color="#D3C2FF"
           />
-          <span className="label label--pearl relative">Panitia 2027</span>
-          <h2 className="relative mt-4 max-w-[18ch] font-display text-[clamp(1.8rem,4.2vw,2.9rem)] leading-[1.02] font-extrabold text-paper-2">
-            Di balik ledakan.
+          <h2 className="relative max-w-[18ch] font-display text-[clamp(1.8rem,4.2vw,2.9rem)] leading-[1.02] font-extrabold text-paper-2">
+            Webinar Jumanji 2.0
           </h2>
           <p className="relative mt-2 max-w-[28rem] text-sm font-medium text-paper-2/80">
-            Kenalan sama yang menyiapkan booth, panggung, dan semua detail kecilnya.
+            Pendaftaran Webinar Jumanji 2.0 sudah dibuka!! Ayoo daftar sekarang!
           </p>
-          <Link href="/organisator" className="btn btn-paper relative mt-5">
-            Lihat struktur panitia
+          <Link href="/webinar" className="btn btn-paper relative mt-5">
+            Daftar webinar
             <ArrowDoodle className="h-4 w-8" />
           </Link>
         </div>

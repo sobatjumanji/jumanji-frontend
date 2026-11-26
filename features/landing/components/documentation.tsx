@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { Reveal } from '@/components/ui/reveal'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { Sparkle, StarBurst } from '@/components/ui/stickers'
+import { Sparkle, NovaBurst } from '@/components/ui/stickers'
 
 const slots = [
   {
@@ -47,15 +47,7 @@ export function Documentation() {
     <section id="dokumentasi" className="section-pad">
       <div className="container-page">
         <SectionHeading
-          index="04"
-          eyebrow="Dokumentasi"
-          title={
-            <>
-              Jejak
-              <br />
-              tahun lalu.
-            </>
-          }
+          title="Jumanji tahun lalu"
           note="Slot foto dan video. Materi menyusul dari tim media."
         />
 
@@ -75,8 +67,8 @@ export function Documentation() {
                     className={`relative grid aspect-[4/3] w-full place-items-center overflow-hidden border-2 border-ink ${slot.bg}`}
                   >
                     <span className="absolute inset-3 border border-dashed border-ink/20" />
-                    <StarBurst
-                      className="h-10 w-10 opacity-80 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                    <NovaBurst
+                      className="h-11 w-11 opacity-80 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
                       color="#B48CFF"
                     />
                     <span className="absolute bottom-2 left-2 text-[0.5rem] font-extrabold tracking-[0.14em] text-ink/50 uppercase">
@@ -130,7 +122,7 @@ export function Documentation() {
           <div
             className={`mt-3 grid aspect-[4/3] place-items-center rounded-xl border-[2.5px] border-ink ${slots[active].bg}`}
           >
-            <StarBurst className="h-16 w-16" color="#B48CFF" />
+            <NovaBurst className="h-16 w-16" color="#B48CFF" />
           </div>
           <p className="mt-3 font-display text-xl font-extrabold">{slots[active].title}</p>
           <p className="text-sm font-medium text-muted">

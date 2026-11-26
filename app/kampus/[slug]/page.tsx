@@ -7,8 +7,8 @@ export function generateStaticParams() {
   return campuses.map((campus) => ({ slug: campus.slug }))
 }
 
-// Semua slug sudah diprerender lewat generateStaticParams. Navigasi boleh menunggu
-// sebentar alih-alih menampilkan kerangka kosong.
+// Tautan kampus melakukan prefetch per slug. Jika belum siap, tunggu detailnya
+// agar transisi kartu dan halaman detail terjadi dalam navigasi yang sama.
 export const instant = false
 
 export async function generateMetadata({

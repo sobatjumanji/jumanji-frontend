@@ -19,10 +19,9 @@ export const site = {
 export const showCountdown = process.env.NEXT_PUBLIC_SHOW_COUNTDOWN === 'true'
 
 export const navItems = [
-  { href: '/#kampus', label: 'Kampus' },
-  { href: '/#rundown', label: 'Rundown' },
-  { href: '/#aktivitas', label: 'Aktivitas' },
-  { href: '/#dokumentasi', label: 'Dokumentasi' },
-  { href: '/#faq', label: 'FAQ' },
-  { href: '/organisator', label: 'Organisator' },
-]
+  { href: '/#webinar', label: 'Webinar', section: 'webinar' },
+  { href: '/#dokumentasi', label: 'Dokumentasi', section: 'dokumentasi' },
+  { href: '/#rundown', label: 'Rundown', section: 'rundown' },
+  { href: '/#faq', label: 'FAQ', section: 'faq' },
+  { href: '/organisator', label: 'Organizator' },
+] as const

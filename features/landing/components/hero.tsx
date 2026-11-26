@@ -29,9 +29,12 @@ export function Hero() {
           <span className="label label--pearl">{site.eventDateShort}</span>
         </div>
 
-        <h1 className="sticker-title mt-4 font-display text-[min(12.6vw,19vh,10.2rem)] font-extrabold">
-          SUPERNOVA
-        </h1>
+        <div className="relative isolate">
+          <span className="nova-title-glow" aria-hidden="true" />
+          <h1 className="sticker-title mt-4 font-display text-[min(12.6vw,19vh,10.2rem)] font-extrabold">
+            SUPERNOVA
+          </h1>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b-[3px] border-ink pb-4">
           <p className="text-[0.62rem] font-extrabold tracking-[0.2em] text-ink uppercase sm:text-[0.7rem]">
@@ -44,7 +47,7 @@ export function Hero() {
       </div>
 
       <div className="container-page mt-7 grid items-center gap-8 md:grid-cols-[1.02fr_.98fr] md:gap-6 lg:gap-10">
-        <div className="anim-unfold">
+        <div>
           <p className="max-w-[30rem] font-display text-[clamp(1.55rem,3.5vw,2.25rem)] leading-[1.1] font-extrabold text-ink">
             Raih bintang,
             <br />
@@ -56,7 +59,7 @@ export function Hero() {
 
           <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Magnetic>
-              <Link href="/#kampus" className="btn btn-violet w-full sm:w-auto">
+              <Link href="/kampus" className="btn btn-violet w-full sm:w-auto">
                 Jelajahi Kampus
                 <Sparkle className="h-4 w-4" />
               </Link>
@@ -71,8 +74,25 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="anim-unfold relative mx-auto aspect-square w-full max-w-[31rem] [animation-delay:120ms]">
+        <div className="relative mx-auto aspect-square w-full max-w-[31rem]">
+          <div className="nova" aria-hidden="true">
+            <span className="nova__rays" />
+            <span className="nova__glow" />
+            <span className="nova__ring nova__ring--outer" />
+            <span className="nova__ring nova__ring--inner" />
+            <span className="nova__orbit">
+              <span />
+            </span>
+            <span className="nova__orbit nova__orbit--b">
+              <span />
+            </span>
+          </div>
+
           <div className="orb absolute inset-[7%] rounded-full border-[3px] border-ink/15" aria-hidden="true" />
+
+          <div className="nova-shock" aria-hidden="true" />
+          <div className="nova-shock nova-shock--late" aria-hidden="true" />
+
           <div
             className="absolute inset-[14%] rounded-full border-[3px] border-dashed border-violet/35"
             aria-hidden="true"
@@ -119,6 +139,8 @@ export function Hero() {
 
           <Sparkle className="anim-twinkle absolute top-[4%] right-[18%] h-5 w-5" />
           <StarBurst className="anim-twinkle absolute bottom-[22%] left-[8%] h-4 w-4 [animation-delay:1.1s]" />
+          <Sparkle className="anim-twinkle absolute top-[36%] left-[-1%] h-3.5 w-3.5 text-cyan [animation-delay:0.7s]" />
+          <Sparkle className="anim-twinkle absolute right-[16%] bottom-[7%] h-3 w-3 text-magenta [animation-delay:1.9s]" />
           <ArrowDoodle className="absolute right-[6%] bottom-[30%] h-5 w-10 rotate-12 opacity-70" />
         </div>
       </div>

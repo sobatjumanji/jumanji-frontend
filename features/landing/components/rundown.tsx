@@ -16,8 +16,6 @@ export function Rundown() {
     <section id="rundown" className="section-pad">
       <div className="container-page">
         <SectionHeading
-          index="02"
-          eyebrow="Rundown"
           title={
             <>
               Satu hari,

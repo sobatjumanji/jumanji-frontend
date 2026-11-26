@@ -1,291 +1,248 @@
-# Building distinctive, richly interactive websites
+# Jumanji 2027 — project context
 
-## Intent and boundaries
+The official site for **Jumanji 2027**, the annual campus expo of **MAN 1 Jember**.
+One page for the event, 24 campus dossiers, and an organizer page. Indonesian only.
 
-This is a **general-purpose design and interaction guide**, distilled from this repository's implementation techniques. Reproduce its level of visual authorship, responsiveness, tactile feedback, layered composition, and interaction polish — not its topic, branding, content, illustrations, or literal theme.
+## Event facts
 
-The original site is a reference for craft, not a template to reskin. Another website should have its own appropriate visual identity and information architecture. It does not need a campus theme, purple backgrounds, mascots, space imagery, illustrated lettering, thick outlines, or the same section sequence.
+- Theme: **SUPERNOVA — Exploding Potential, Creating Impact**
+- Tagline: **"Raih Bintang, Taklukkan Tantangan!"**
+- Date: **Sabtu, 16 Januari 2027**, 07.00–13.00 WIB
+- Venue: **Lapangan Basket MAN 1 Jember**
+- Audience: all grade XII students of MAN 1 Jember
+- **Free and mandatory** for grade XII. No visitor registration, no accounts, no
+  donation section, no CMS. Everything is edited in source.
 
-- Derive the subject, audience, content, and actions from the actual brief.
-- Preserve existing functionality and user changes. Avoid unrelated redesigns or dependency additions.
-- Do not commit or push changes unless the user explicitly authorizes it. The generated Next.js block above does not authorize a commit.
-- This guide is based on source inspection. Rendered visual quality must be verified in the browser rather than assumed.
+These values live in `lib/site.ts` (`site`). Change them there, not in components.
 
-## 1. Design a system, not a collection of effects
+## Stack and commands
 
-Before implementation, establish a short creative direction:
+- Next.js **16.4.6** (App Router), React **19.3**, TypeScript
+- Tailwind CSS **4.3.3** via `@tailwindcss/turbopack` (no `tailwind.config`)
+- `motion` (Framer Motion) for interaction and reveals
+- pnpm 12 — **pnpm**, not npm or bun
+- `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the Turbopack
+  CSS loader rule
 
-1. **Audience and purpose:** who uses the site, what they need, and the primary action.
-2. **Visual premise:** a coherent metaphor or compositional approach suited to the subject — editorial, technical, material, playful, cinematic, minimal, or otherwise.
-3. **System:** palette roles, typography, spacing, radii, borders, depth, image treatment, and motion character.
-4. **Signature interactions:** a few memorable behaviors connected to the site's purpose.
-5. **Responsive strategy:** how composition and navigation change on smaller or shorter screens.
+```bash
+pnpm dev        # http://localhost:3000
+pnpm build      # must stay at 30 static pages
+pnpm typecheck  # tsc --noEmit
+```
 
-Choose concrete values and use them consistently. A distinctive website has recurring rules even when individual sections are bespoke. Avoid both generic component-library output and a collage of unrelated visual experiments.
+There is no lint or test script. `pnpm typecheck && pnpm build` is the check.
 
-The key lesson from this repository: **its presentation feels designed at every scale**. Navigation, hero, content cards, forms, dialogs, loading states, and result screens share a visual language. Do not spend all the effort on the hero and leave the rest as default components.
+## Repo map
 
-## 2. Visual hierarchy and composition
+```
+app/
+  layout.tsx                 fonts, metadata, header/footer, .paper-bg + .nova-sky
+  page.tsx                   home: Hero → Ticker → Campus → Rundown → Activity →
+                             Documentation → FAQ → OrganizerCta
+  globals.css                all tokens, materials, component classes, keyframes
+  kampus/[slug]/page.tsx     static dossier per campus (generateStaticParams)
+  kampus/[slug]/not-found.tsx
+  organisator/page.tsx       committee structure
+  not-found.tsx
+components/
+  layout/site-header.tsx     fixed glass pill nav + mobile <dialog> menu
+  layout/site-footer.tsx     glass footer
+  ui/                        shared primitives: stickers, icons, deer mascot,
+                             reveal, magnetic, section heading
+features/
+  landing/components/        one file per home section + its local data
+  campuses/data.ts           24 campus records, helpers, tone colours
+  campuses/components/       grid, card, logo, detail
+  organizers/data.ts         core team roles and divisions
+lib/
+  site.ts                    event metadata, nav, countdown flag
+  utils.ts                   cn()
+  use-prefers-reduced-motion.ts
+public/logos/                24 campus logos (png/jpg)
+```
 
-### Give sections a purpose and rhythm
+Path alias: `@/*`. Put feature code in `features/<feature>/`, shared primitives in
+`components/ui/`, layout in `components/layout/`, helpers in `lib/`.
 
-- Make each section answer a real user question or support a task.
-- Use a clear focal point, readable supporting content, and an obvious action hierarchy.
-- Alternate density and breathing room. Not every section needs a large scene or elaborate entrance.
-- Vary layout deliberately: asymmetric splits, inset panels, full-width moments, structured grids, or horizontal tracks when appropriate.
-- Carry recurring visual details between sections so the site feels continuous without repeating the same layout everywhere.
-- Use real content and realistic lengths early. Decoration cannot compensate for weak information hierarchy.
+## Visual identity
 
-### Compose imagery instead of dropping it into boxes
+**Purple frosted glass over paper stickers, inside a supernova.**
 
-Where the brief benefits from an expressive visual scene:
+The material is a sticker sheet cut from tinted glass: every surface keeps the
+ink outline, hard offset shadow, small rotation, tape, stamp, and pill-label
+language, while its fill is translucent white-to-lilac with a diagonal sheen and
+`backdrop-filter`. Nothing is a flat default component.
 
-- Treat the section as a layered composition with foreground, subject, and background.
-- Give each layer a reason to exist: hierarchy, framing, storytelling, depth, or interaction.
-- Use overlap, cropping, offsets, scale contrast, and restrained rotation intentionally.
-- Separate meaningful content from decorative layers; preserve a clear reading path and click targets.
-- Keep copy and functional controls in normal flow whenever possible. Reserve absolute positioning for bounded art compositions.
-- Establish a local stacking context (`relative`, `isolate`) with explicit depth layers.
+### Tokens (`app/globals.css`, `:root` + `@theme inline`)
 
-For restrained or professional sites, comparable authorship can come from precise typography, excellent photography, subtle material depth, and carefully staged transitions. Illustration density is not a quality metric.
+| Token | Value | Use |
+| --- | --- | --- |
+| `--paper` | `#efe6ff` | lavender page base |
+| `--paper-2` | `#fbf8ff` | lightest surface |
+| `--paper-3` | `#e3d5ff` | inset/track fill |
+| `--ink` | `#1a0f38` | outlines, text |
+| `--ink-soft` | `#3a2a66` | secondary text |
+| `--muted` | `#67578f` | captions |
+| `--violet` | `#6b3bf0` | primary action |
+| `--violet-deep` | `#3a10a8` | gradient end |
+| `--violet-soft` | `#e7dbff` | soft fills |
+| `--magenta` | `#ff3ea5` | accent, stamps |
+| `--pearl` | `#d3c2ff` | former gold role |
+| `--cyan` | `#4fd6ea` | cool accent |
+| `--mint`, `--red` | `#9df0d4`, `#ff5a6e` | status accents |
 
-## 3. Build a reusable visual language
+Glass tokens: `--glass`, `--glass-strong`, `--glass-tint`, `--glass-edge`,
+`--glass-blur`. Radii `--radius: 26px`; shadows `--shadow`, `--shadow-sm`,
+`--shadow-lg`; easing `--ease`, `--spring`.
 
-Define project-appropriate tokens or scoped variables for:
-
-- Background, surface, foreground, muted, primary action, accent, border, and status colors.
-- Display/body typography, weights, line heights, and a responsive type scale.
-- Spacing, container widths, corner radii, border thickness, and elevation.
-- Motion durations, easing, spring character, and interaction amplitudes.
-
-Use a limited set of related treatments rather than unique styles for every component. Theme headless or library primitives; do not let their defaults dictate the identity.
+Never reintroduce the old cream/gold palette. Gold was renamed to **pearl**
+everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-violet`).
 
 ### Typography
 
-- Choose fonts that suit the new brief. Do not automatically reuse this site's Poppins/Montserrat pairing.
-- Use typography to express hierarchy before adding decoration.
-- Balance display character with readable body copy and stable functional labels.
-- Use fluid sizing where useful, but set sensible limits; do not shrink text indefinitely to preserve a desktop composition.
-- Custom lettering is optional. Essential words must remain accessible and understandable without image assets.
-- Keep mobile inputs at a comfortable size, typically at least 16px, and maintain readable contrast and line lengths.
+- Display: **Bricolage Grotesque** (`--font-display`)
+- Body: **Plus Jakarta Sans** (`--font-body`)
+- Loaded with `next/font/google` in `app/layout.tsx`; no other font families.
+- Display type is tight (`tracking-[-0.035em]`) and heavy; body stays readable at
+  16px+ on mobile inputs.
 
-### Surfaces and depth
+### Material classes
 
-This repository creates tactile depth with outlines, offset shadows, nested frames, and pressed states. Transfer the **principle of coherent material behavior**, not necessarily those exact treatments.
+- `.paper`, `.paper-sm` — glass panels with ink border, sheen, inset highlight,
+  hard shadow. `.paper` also sets `position: relative`.
+- `.glass` — tinted glass for the footer and menu sheet.
+- `.orb` — frosted circle behind the mascot.
+- `.panel-violet` — deep violet CTA band with a masked ray fan (`::before`).
+- `.logo-badge` — violet gradient circle with a white star.
+- `.ticker-band` — glass ribbon for the marquee.
+- `.label`, `.label--violet`, `.label--pearl`, `.label--magenta`
+- `.btn`, `.btn-violet`, `.btn-paper`, `.btn-sm`
+- `.chip`, `.input-paper`, `.campus-card`, `.logo-plate`, `.receipt`, `.polaroid`,
+  `.stamp`, `.tape`
 
-Examples for other identities:
+### Supernova layers
 
-- A precise technical site might use fine rules, subtle elevation, and crisp state transitions.
-- An editorial site might use paper-like layers, image reveals, and expressive type.
-- A playful product might use rounded geometry, dimensional shadows, and elastic feedback.
+- `.paper-bg` — fixed lavender base with a star-field SVG tile, dot grid, violet/
+  magenta/cyan blooms, and noise. The blooms exist so the frosted panels have
+  something to blur.
+- `.nova-sky` — fixed, static ray fan bleeding in from the top-right. This is the
+  distant explosion behind every section.
+- `.nova` — the live hero burst: `.nova__rays` (rotating fan), `.nova__glow`,
+  `.nova__ring`, `.nova__orbit` with a sticker dot per orbit.
+- `.nova-shock` — one-shot expanding ring on page load.
+- `.nova-title-glow` — soft magenta/violet glow behind the `SUPERNOVA` wordmark.
+- `.nova-halo` — slow ray ring around the large logo on campus dossiers, tinted by
+  the campus `--tone`.
+- `.campus-card::after` — corner ray fan that brightens and rotates on hover/focus.
+- `NovaBurst` in `components/ui/stickers.tsx` — 8-spike irregular explosion with a
+  white star core. Use it at 40px and above; it reads as a gear when smaller.
 
-Whatever material language is chosen, hover, focus, selected, disabled, loading, and pressed states should belong to that same system.
+## CSS rules that matter
 
-## 4. Assets are part of the design
+1. **Every component class lives inside one `@layer components` block.** It starts
+   before `.paper-bg` and closes after `.stamp`. A stray `}` there unlayers the rest
+   and silently breaks Tailwind utility overrides (e.g. `hidden md:inline-flex` on a
+   button). Add new classes inside that block, not between sections.
+2. Prefer Tailwind utilities for layout/spacing; use component classes for material,
+   pseudo-elements, and repeated treatments; use inline CSS variables for computed
+   values (`--tone`).
+3. Use `cn()` from `@/lib/utils` for conditional classes.
+4. `backdrop-filter` is intentional and load-bearing. If blur performance becomes a
+   problem on low-end Android, remove it from `.campus-card` first, not from panels.
+5. Keep the star field and `.nova-sky` static. Only transforms/opacity animate.
 
-- Plan an asset language: illustration style, photography direction, icon family, texture, and image framing.
-- Prefer original or appropriately licensed assets that fit the actual brief. Do not copy the original site's logos, identity-specific artwork, wordmarks, or content into a new project by default.
-- Inspect available project assets before adding replacements. Reuse only when appropriate to the requested site.
-- Use consistent stroke weight, perspective, color treatment, and level of detail across new assets.
-- Avoid mixing unrelated stock illustrations, emoji, and icon packs merely to fill space.
-- Preserve vector artwork as SVG when practical; use optimized raster formats for photography.
-- Inspect intrinsic dimensions, aspect ratio, viewBox whitespace, clipping needs, and transparent padding before positioning.
-- Keep front/back or independently animated elements separate when depth or motion requires it. Do not flatten an interactive scene into one screenshot.
-- Centralize asset metadata when many layers are involved: source, dimensions, position, depth, responsive variants, and accessible label.
-- Use meaningful alt text for content images, empty alt text for decoration, and a single accessible name for composite titles.
-- Do not add autoplay sound or video simply because the site should be interactive.
+## Content model — where to edit
 
-### Delivery and loading
+- **Event metadata, nav, countdown flag** — `lib/site.ts`
+- **Campus list** — `features/campuses/data.ts`. 24 records with `slug`, `short`,
+  `name`, `city`, `type`, `logo`, `tone`, `coordinator`, `booth`, `instagram`,
+  `programs`. `null` renders as "Menyusul"; `programs: []` renders the placeholder
+  copy. Logos live in `public/logos/` and are referenced as `/logos/<slug>.png`.
+  Helpers: `getCampus`, `getCampusNeighbours`, `campusCities`, `campusToneColor`.
+- **Committee** — `features/organizers/data.ts` (`coreTeam`, `divisions`). Roles and
+  division descriptions only; names are not modelled yet.
+- **Rundown** — inline array in `features/landing/components/rundown.tsx` (draft,
+  marked with a `stamp`).
+- **FAQ** — inline array in `features/landing/components/faq.tsx` (draft answers).
+- **Documentation** — inline `slots` in `features/landing/components/documentation.tsx`;
+  placeholders only, no media yet.
+- **Activity copy** — `features/landing/components/activity.tsx`.
+- **FAQ/rundown/committee content must stay plausible Indonesian.** Do not invent
+  names, dates, or numbers beyond what the organizer supplied.
 
-Provide intrinsic dimensions or aspect-ratio wrappers to prevent layout shifts. Use responsive image sizes, load above-fold assets deliberately, and lazy-load lower content. Preloading must have a bounded fallback; one failed image must not leave the interface invisible.
+## Behaviour contracts
 
-## 5. Interaction should communicate
+- **No full-page reloads** on internal navigation. Use `next/link`; the campus card →
+  detail transition uses React `ViewTransition` to morph the card frame into the
+  matching campus hero while its content fades without scaling.
+- **No visitor accounts, registration, or payment.** The site is informational.
+- **Countdown is off by default.** `NEXT_PUBLIC_SHOW_COUNTDOWN=true` at build time
+  enables it (`showCountdown` in `lib/site.ts`). `NEXT_PUBLIC_*` is inlined at build.
+- **The activity is paper-first.** About 15% of students do not carry phones. The
+  real mechanism is one printed "Paspor Bintang" per class, stamped at each booth and
+  returned to the homeroom teacher. The on-site passport is a clickable demo with
+  local state only — never persist it or imply it replaces the printed card.
+- **The mascot is a deer**, an interactive SVG in `components/ui/deer-mascot.tsx`
+  (blinks, ears react, pupils follow the pointer). It is placeholder art with a slot
+  for the final illustration; keep the component API (`className`, `interactive`).
+- **The event is free.** Do not add ticket purchasing or "buy" language.
 
-Interactivity is not synonymous with constant animation. Give controls clear affordances and immediate, meaningful responses.
+## Motion and accessibility
 
-### Interaction layers
+- Motion personality: crisp, springy, sticker-like. Hover/press 140–200ms, reveals
+  600ms, marquee 34s, float 7s, burst rotation 30–140s.
+- Animate transforms and opacity. Avoid layout animation and `transition-all`.
+- `Reveal` (`components/ui/reveal.tsx`) returns a plain `<div>` under reduced motion —
+  no hidden initial state, no observer. Keep that guarantee.
+- Reduced motion must also stop `.ticker__track`, `.anim-float`, `.anim-twinkle`,
+  `.anim-spin-slow`, `.nova__rays`, `.nova__ring`, `.nova__orbit`, `.nova-halo`, and
+  hide `.nova-shock`.
+- Real buttons/links, visible focus (`:focus-visible`), ~44px touch targets, one
+  accessible name per control. Decorative layers are `aria-hidden` and
+  `pointer-events-none`.
+- Live regions: campus search count and passport status use `aria-live="polite"`.
+- The mobile menu is a native `<dialog>`: Escape closes, background scroll locks via
+  `html:has(.menu-dialog[open])`, focus returns to the trigger.
+- Keep the fixed header from covering anchors: `scroll-padding-top` uses
+  `--nav-height`.
 
-1. **Essential feedback:** focus, hover, press, selection, validation, progress, and completion.
-2. **Structural transitions:** navigation, menus, accordions, tabs, dialogs, and content changes.
-3. **Narrative motion:** a reveal or scene that explains the content or directs attention.
-4. **Ambient motion:** subtle activity that adds life without competing with tasks.
+## Verification loop
 
-Prioritize in that order. A reliable form with excellent feedback is more valuable than a decorative cursor effect.
+1. `pnpm typecheck`
+2. `pnpm build` — expect **30/30** static pages
+3. Run `pnpm dev` and inspect real pages in a browser. Builds stop the dev server;
+   restart it after a build.
+4. Check 360, 390, 768, 1024, 1280×640, and 1440 widths: no horizontal scroll, no
+   clipped controls, no console errors.
+5. Exercise: campus search, card → detail → back (SPA state preserved), FAQ accordion,
+   passport stamp/reset, mobile menu + Escape, both 404 routes, and reduced motion.
+6. Review actual screenshots; do not assume CSS renders as intended.
 
-### Signature interactions
+## Git
 
-Choose a small number appropriate to the domain. Possibilities include:
+Local repo only, no remote. Commits so far:
 
-- A product illustration responding to the selected feature.
-- A visual preview updating as a user edits settings.
-- A diagram revealing detail on focus or hover.
-- A layered scene with subtle pointer parallax.
-- A card or image that expands into a useful detail view.
-- A progress indicator that reflects an actual multistep task.
-- An expressive character responding to form state, only when suitable to the brand.
+- `842bb4f` scaffold
+- `fbb123c` paper-sticker rebuild
+- `33cc642` purple frosted-glass retheme
 
-Every hover-only interaction needs a keyboard/touch equivalent. Do not add fake interactivity to nonfunctional elements. Avoid scroll hijacking, gratuitous cursor replacement, or effects that obstruct reading.
+**Do not commit or push without explicit permission.** Keep unrelated files untouched.
 
-## 6. Motion choreography
+## Style
 
-### Define a motion personality
+2 spaces, single quotes, no semicolons, trailing commas, ~100 columns. Components are
+`export function`; local data and helpers are `const`. Match the surrounding file
+rather than reformatting it.
 
-Choose whether the site is crisp, soft, mechanical, buoyant, or cinematic. Use consistent easing and amplitude. Elastic springs are one option, not a universal requirement.
+## Still missing (do not fabricate)
 
-Stage motion deliberately:
-
-1. Establish the section or main surface.
-2. Reveal its focal point.
-3. Introduce supporting content.
-4. Reveal actions without unnecessary delay.
-5. Start a few optional ambient details after the composition settles.
-
-Do not animate every element independently or delay usable content for a long intro. Lower sections should enter when encountered, not finish their animation before the user reaches them.
-
-### Useful starting ranges
-
-These are adaptable recommendations, not compulsory timings or a replacement for testing:
-
-| Behavior | Starting range |
-| --- | --- |
-| Hover/press feedback | 100–200ms; small color, elevation, or scale change |
-| Menu/popover | 150–250ms; opacity plus a small offset |
-| Content reveal | 350–700ms; modest travel distance |
-| Related-item stagger | 40–120ms; cap total delay |
-| Expressive scene entrance | 600–1000ms for major layers, with limited overlap |
-| Ambient bob/rock | 3–8s; low amplitude, differing phases |
-| Slow decorative rotation | 12–45s, if the design calls for it |
-
-For a playful treatment, this repository demonstrates scale overshoot (`.65 → 1.08 → 1`), spring-driven entrances, and tactile press feedback. Use smaller amplitudes and shorter timings for quieter identities. Do not reuse theatrical entrance values on dense tables or routine forms.
-
-### Technical rules
-
-- Animate transforms and opacity preferentially; avoid continuous layout-triggering animation.
-- Separate layout, entrance, and ambient transforms into different wrappers so they do not overwrite one another.
-- Use motion values/springs or browser animation APIs for pointer-driven movement rather than React state on every frame.
-- Pause long-running effects off-screen where practical; clean up timers, listeners, observers, and animation handles.
-- Avoid broad `transition-all` when only a few properties should change.
-- Reduced motion must produce a complete, immediately usable presentation. Disable parallax, large spatial transitions, and decorative loops; never leave content in its hidden initial state.
-- Continuous tracks must have a useful static alternative and appropriate pause behavior. Duplicated track items must not create repeated accessible announcements or duplicate keyboard stops.
-- Match the existing animation stack rather than introducing another library. This repository uses Motion/Framer Motion, CSS modules, and selected Web Animations API effects.
-
-## 7. Responsive art direction
-
-Responsive design is **recomposition**, not uniform scaling.
-
-- Decide which visual elements are essential on mobile and which can be simplified or omitted.
-- Change positions, stacking, framing, image crops, and navigation patterns to fit the available space.
-- Keep key copy and actions readable rather than forcing a desktop poster into a narrow viewport.
-- Use percentages, aspect ratios, `clamp()`, and container queries/units where they make bounded scenes more robust.
-- Keep ordinary content in flexible grids and flow layouts.
-- Account for short desktop screens, landscape phones, safe-area insets, and mobile browser chrome using appropriate `svh`/`dvh` sizing.
-- A fixed header must not obscure the hero, anchor targets, focused controls, or dialog content.
-- Clip decorative overflow locally, not by hiding broken page layouts or focus indicators.
-- Do not assume desktop/tablet/mobile width alone captures all edge cases; viewport height matters too.
-
-## 8. Functional surfaces deserve equal polish
-
-### Navigation
-
-Use clear current-location states, responsive menus, keyboard operation, and predictable closing behavior. Navigation transitions should be quick and should never conceal where the user is going.
-
-### Cards and detail views
-
-Make clickability explicit. A detail view must add useful information, not merely enlarge a decorative card. Preserve context and restore focus when closing.
-
-### Forms
-
-- Associate labels, hints, required indicators, and errors with their fields.
-- Reserve feedback space where possible to reduce jumps.
-- Provide immediate press feedback and honest submitting states.
-- Preserve entered values after errors and explain recovery clearly.
-- Make password visibility, searchable selects, and mobile input behavior usable.
-- Use visual responses to clarify state; never replace readable validation with an animation alone.
-
-### Dialogs and sheets
-
-Use accessible primitives where available. Trap focus, support Escape, restore focus to the trigger, and control background scrolling. Keep all content reachable on short screens. Recompose a desktop dialog into a stacked dialog or sheet when appropriate instead of scaling the entire form down.
-
-### Data-heavy pages
-
-Carry the visual identity through typography, surfaces, navigation, and selected accents, but reduce decorative density around tables, filters, and important decisions. Prioritize scanability, clear status labels, and stable layouts.
-
-### Complete states
-
-Design loading, empty, error, success, unavailable, and disabled states as part of the interface. Celebration should match the importance of the event; routine actions do not need confetti. Every failure state should provide a sensible next step.
-
-## 9. Accessibility and performance are design requirements
-
-- Use semantic headings, landmarks, real buttons/links, and accessible names.
-- Provide strong visible focus and usable touch targets, generally around 44px.
-- Never make essential information depend on color, motion, pointer position, or hover alone.
-- Verify contrast using the actual foreground/background pairing.
-- Handle long titles, names, email addresses, localization, and zoom without losing controls.
-- Keep decorative layers out of hit testing and the accessibility tree.
-- Avoid layout shifts, excessive permanent `will-change`, costly blur layers, and unnecessary above-fold asset loading.
-- Essential content must remain usable if animation or optional media fails.
-- Reuse existing dependencies; effects should earn their runtime and maintenance cost.
-
-## 10. Repository implementation conventions
-
-When working in this repository:
-
-- Stack: Next.js App Router, React 19, TypeScript, Tailwind CSS v4, Bun. Read relevant installed Next.js documentation before framework-specific changes.
-- Keep routes in `app/`, feature UI under `features/<feature>/components`, and related APIs, hooks, types, validation, and stores alongside their feature.
-- Put genuinely shared primitives in `components/ui/`, shared layout in `components/layout/`, and utilities in `lib/`.
-- Prefer server components unless interaction, browser APIs, or animation require a client boundary. Keep decorative components separate from data/auth logic.
-- Use Tailwind for routine layout, CSS modules for complex scoped choreography/pseudo-elements, and inline variables for computed scene coordinates.
-- Use `cn` from `@/lib/utils` for conditional classes. Follow neighboring naming/import patterns rather than renaming unrelated files.
-- Formatting: 2 spaces, single quotes, no semicolons, trailing commas, approximately 100-column print width.
-- Existing neutral shadcn tokens in `app/globals.css` do not describe the original site's full authored design. For a new identity, establish deliberate project tokens rather than blindly copying either those defaults or local brand hex values.
-
-## 11. Source references: study techniques, not branding
-
-These files demonstrate the craft behind this guide. They are not mandatory components or content for another website.
-
-| Source | Transferable technique |
-| --- | --- |
-| `features/landing/components/hero/HeroPage.tsx` | Bounded asset readiness, responsive layered staging |
-| `features/landing/components/hero/HeroTitle.tsx` | Data-driven scene layers, separate animation wrappers, off-screen rotation control |
-| `features/landing/components/hero/entrance.ts` | Shared entrance vocabulary and reduced-motion branches |
-| `app/globals.css` (`hero-fit`) | Height-aware composition fitting below fixed navigation |
-| `features/landing/components/hero/AboutSection.tsx` | Container-relative artwork and pointer-driven depth |
-| `components/layout/ilits/Navbar.tsx` | Authored responsive navigation and menu state transitions |
-| `components/layout/ilits/EyeCursor.tsx` | Spring-driven pointer response and state-aware illustration |
-| `features/auth/artwork.ts` | Structured desktop/mobile artwork metadata |
-| `features/auth/components/auth-modal.module.css` | Cohesive form states, stacked/mobile dialog composition |
-| `features/auth/components/IdleMotion.tsx` | Lightweight idle animation lifecycle and cleanup |
-| `features/landing/components/faq/Faq.module.css` | Coordinated accordion states, scoped keyframes, visibility and reduced-motion handling |
-| `features/landing/components/testimoni-dokumentasi/` | Repeated content tracks, image framing, and expanded detail views |
-| `features/dashboard/components/layout/` | Extending identity into practical application layouts |
-| `features/payment/components/` | Purpose-built transactional and result-state presentation |
-| `features/announcement/` | Distinct state scenes and state-appropriate effects |
-
-Read actual implementations, not just animation labels: some declared configuration options are not active behaviors. Existing code also contains compromises; use judgment rather than treating every detail as a best practice.
-
-## 12. Build and review loop
-
-1. Define the new site's identity and tasks from the brief.
-2. Sketch the page hierarchy and responsive composition.
-3. Build a small set of themed primitives and complete interaction states.
-4. Develop one representative section to set the quality bar.
-5. Extend the system across the site, varying composition deliberately.
-6. Add a few signature interactions and restrained choreography.
-7. Review actual rendered pages; refine spacing, motion, and overflow using evidence.
-
-Acceptance checklist:
-
-- [ ] The site has its own identity, content, and appropriate asset language.
-- [ ] It feels authored beyond the hero; all functional surfaces share the design system.
-- [ ] Interactions communicate state, provide useful detail, or support the site's purpose.
-- [ ] Motion is coordinated, restrained, and usable under reduced motion.
-- [ ] Mobile is intentionally composed, not a miniature desktop layout.
-- [ ] Keyboard, touch, zoom, long content, slow loading, and failure states work.
-- [ ] Visual hierarchy and action clarity survive without decoration or animation.
-- [ ] Asset sizing and loading do not cause avoidable shifts or block content.
-- [ ] The result is not a copy of this repository's brand or subject matter.
-
-For code changes, use relevant checks (`bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` as appropriate), and format changed files only. Review representative widths such as 360, 768, 1024, and 1440px plus a short desktop viewport. Check console errors and real interaction behavior. Documentation-only changes need only a targeted formatting check. Do not commit or push without explicit permission.
+- Final mascot artwork
+- Coordinator names, booth numbers, Instagram handles
+- Program studies per campus
+- Final rundown and speaker names
+- Documentation photos/videos
+- Committee names and contact info
+- Confirmed Instagram/email for the organizer
 
 <!-- BEGIN:nextjs-agent-rules -->
 

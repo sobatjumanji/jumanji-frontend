@@ -35,6 +35,37 @@ export function StarBurst({ color = '#FF3E9D', className, ...props }: StickerPro
   )
 }
 
+// An 8-spike explosion with a star core. Points are computed once so the
+// hand-cut irregularity stays identical on the server and the client.
+const novaSpikes = [30, 19, 26, 16, 29, 18, 25, 20]
+const novaPoints = Array.from({ length: 16 }, (_, index) => {
+  const angle = (Math.PI / 8) * index - Math.PI / 2
+  const spike = Math.floor(index / 2)
+  const radius = index % 2 === 0 ? novaSpikes[spike] : 9.5 + (spike % 3)
+  return `${(32 + Math.cos(angle) * radius).toFixed(2)},${(32 + Math.sin(angle) * radius).toFixed(2)}`
+}).join(' ')
+
+export function NovaBurst({ color = '#FF3EA5', className, ...props }: StickerProps) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false" {...props}>
+      <polygon
+        points={novaPoints}
+        fill={color}
+        stroke={ink}
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 21c1 5.6 3.4 8 9 9-5.6 1-8 3.4-9 9-1-5.6-3.4-8-9-9 5.6-1 8-3.4 9-9Z"
+        fill="#fff"
+        stroke={ink}
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function Planet({ color = '#37CEE0', className, ...props }: StickerProps) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false" {...props}>

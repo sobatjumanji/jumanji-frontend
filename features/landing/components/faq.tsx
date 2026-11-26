@@ -15,7 +15,7 @@ const faqs = [
     a: 'Sabtu, 16 Januari 2027 di Lapangan Basket MAN 1 Jember, 07.00–13.00 WIB.',
   },
   {
-    q: 'Perlu daftar?',
+    q: 'Perlu daftar untuk datang ke expo?',
     a: 'Tidak. Seluruh siswa kelas XII wajib hadir; daftar hadir disiapkan per kelas.',
   },
   {
@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: 'Kampus apa saja?',
-    a: '24 kampus dari Surabaya, Malang, Jember, Bandung, Yogyakarta, dan lainnya. Daftar lengkap ada di atas.',
+    a: '24 kampus dari Surabaya, Malang, Jember, Bandung, Yogyakarta, dan lainnya. Daftar lengkap ada di halaman Jelajahi Kampus.',
   },
   {
     q: 'Boleh datang selain kelas XII?',

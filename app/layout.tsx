@@ -49,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable}`}>
+    <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-dvh antialiased">
         <a
           href="#konten"
@@ -58,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Lewati ke konten
         </a>
         <div className="paper-bg" aria-hidden="true" />
+        <div className="nova-sky" aria-hidden="true" />
         <SiteHeader />
         <main id="konten">{children}</main>
         <SiteFooter />

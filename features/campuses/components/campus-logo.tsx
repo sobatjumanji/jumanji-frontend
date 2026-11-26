@@ -28,8 +28,8 @@ export function CampusLogo({
           alt=""
           width={size === 'lg' ? 72 : 44}
           height={size === 'lg' ? 72 : 44}
-          loading="lazy"
-          decoding="async"
+          loading={size === 'lg' ? 'eager' : 'lazy'}
+          decoding={size === 'lg' ? 'auto' : 'async'}
           className="h-full w-full object-contain"
           onError={() => setFailed(true)}
         />
