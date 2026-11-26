@@ -66,8 +66,28 @@ public/logos/                logo 24 kampus
 | Panitia inti + divisi | `features/organizers/data.ts` |
 | Maskot | `components/ui/deer-mascot.tsx` |
 
-Tidak ada CMS. Semua konten memang diedit lewat kode agar perubahan bebas tanpa
-mengikat panitia ke satu alur admin.
+Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola terpisah dari konten publik.
+
+## Portal pengumpulan foto
+
+- `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk Minji, Panji, Pacil, dan Koorwil. Tidak perlu akun pribadi. Foto dan pratinjau tetap di perangkat sampai peserta menekan tombol unggah.
+- `/admin-foto` — lacak foto per kampus, kelola daftar nama, buka file Drive, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji asli terdaftar dan semua nama asli di kampus itu sudah mengunggah.
+- Setiap kampus memiliki satu Koji sesuai daftar penyelenggara dan satu **Soji Contoh** untuk uji coba. Entri contoh tidak dihitung dalam laporan resmi. Tambahkan Soji dan anggota panitia sungguhan lewat dashboard sebelum membagikan kode. Nama/foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau organisator.
+
+### Supabase dan Vercel
+
+1. Jalankan [`db/photo-portal.sql`](db/photo-portal.sql) sekali di Supabase SQL Editor. Data ada di skema privat `photo_portal`, bukan di skema API publik. Jangan tambahkan skema ini ke *Exposed Schemas*. Jalankan seed hanya saat penyiapan awal; mengulangnya akan membuat ulang entri bawaan yang pernah dihapus.
+2. Ambil URL dari **Connect → Transaction pooler** di proyek Supabase (port `6543`, username dengan akhiran project ref). Pakai `?sslmode=verify-full`, dan *URL-encode* karakter khusus dalam kata sandi. Direct connection bisa dipakai dari jaringan yang mendukung IPv6. Pergunakan akun Postgres khusus dengan izin terbatas ke skema `photo_portal` jika memungkinkan.
+3. Isi variabel server sesuai [`.env.example`](.env.example) di Vercel → Project Settings → Environment Variables; untuk lokal, gunakan `.env.local`. Buat `PHOTO_SESSION_KEY` dengan `openssl rand -hex 32`. Untuk `PHOTO_SCOPE_SECRETS`, simpan satu objek JSON berisi kode acak berbeda (minimal 12 karakter) untuk setiap slug kampus dan `panitia`, misalnya `{"unair":"<kode-acak>","panitia":"<kode-acak-lain>"}`. Gunakan `itdev` sebagai username dan tetapkan kata sandi admin sendiri. Tetapkan `PHOTO_PORTAL_ORIGIN` ke domain HTTPS yang benar **tanpa** garis miring belakang. Gunakan database dan kredensial terpisah untuk Preview jika diperlukan, lalu deploy ulang.
+4. Opsional: atur `PHOTO_PORTAL_CLOSES_AT` ke timestamp ISO 8601 dengan zona waktu. Peserta tidak bisa membuka akses baru atau mengunggah setelah waktu itu; dashboard tetap bisa dipakai. Untuk mencabut sesi yang sudah aktif, ganti kode terkait atau rotasi `PHOTO_SESSION_KEY`.
+
+### Google Drive
+
+1. Aktifkan Google Drive API di Google Cloud, buat OAuth client, lalu lakukan persetujuan secara langsung dengan akun Google yang memiliki akses tulis ke folder tujuan. Gunakan akses offline untuk mendapat refresh token (client ID dan client secret harus dari client yang sama). Coba cakupan `drive.file` jika folder diberikan ke aplikasi, misalnya lewat Google Picker; bila OAuth tidak dapat mengakses folder yang sudah ada, gunakan akun khusus dan cakupan `https://www.googleapis.com/auth/drive`. Untuk penggunaan berkelanjutan, jangan biarkan aplikasi OAuth eksternal dalam mode *Testing*, karena refresh token dengan cakupan Drive dapat kedaluwarsa dalam tujuh hari.
+2. Isi `GOOGLE_DRIVE_FOLDER_ID` (bagian setelah `/folders/`), `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, dan `GOOGLE_DRIVE_REFRESH_TOKEN` di environment server. Jangan ubah folder menjadi publik: bagikan folder hanya kepada pengelola foto.
+3. Uji dengan Soji Contoh: siapkan JPEG persegi, unggah, pastikan lampiran ada di folder Drive dan status berubah di admin, lalu gunakan **Hapus foto** dan cek bahwa file masuk ke Sampah Drive dan nama kembali berstatus belum unggah. Uji juga satu PNG transparan. Jangan mulai pengumpulan hingga kedua alur berhasil dengan Drive asli.
+
+Postgres menyimpan nama, peran, jurusan/jabatan, waktu unggah, dan ID Drive, bukan berkas gambar. Satu nama punya satu foto. Jika perlu diganti, admin memasukkan file lama ke Sampah Drive melalui dashboard, lalu peserta bisa mengunggah kembali. Bagikan kode per kampus secara pribadi, serta tentukan kapan foto dan data dikosongkan setelah acara.
 
 ## Countdown
 

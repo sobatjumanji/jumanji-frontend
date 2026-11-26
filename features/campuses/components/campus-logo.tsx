@@ -7,9 +7,11 @@ import { cn } from '@/lib/utils'
 export function CampusLogo({
   campus,
   size = 'md',
+  className,
 }: {
   campus: Campus
   size?: 'md' | 'lg'
+  className?: string
 }) {
   const [failed, setFailed] = useState(false)
   const showImage = Boolean(campus.logo) && !failed
@@ -20,6 +22,7 @@ export function CampusLogo({
         'logo-plate',
         !showImage && 'logo-plate--mono',
         size === 'lg' && 'logo-plate--lg',
+        className,
       )}
     >
       {showImage ? (
