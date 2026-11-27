@@ -160,7 +160,7 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 - Navigasi memakai `<Link>` tanpa reload atau fade halaman. Tautan detail kampus
   melakukan prefetch per slug. Dengan React `<ViewTransition>`, bingkai kartu
   melebar menjadi panel utama halaman detail tanpa meregangkan logo atau teks.
-- Semua teks utama berbahasa Indonesia; `lang="id"` sudah diset.
+- Semua teks utama berbahasa Indonesia; `lang="id"` sudah diset
 
 ## Ide aktivitas hari-H
 
