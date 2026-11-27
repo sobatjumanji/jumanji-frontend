@@ -28,7 +28,7 @@ export function campusSecret(scope: string): string | null {
     throw new Error('PHOTO_SCOPE_SECRETS must be a JSON object')
   }
   const secret = (secrets as Record<string, unknown>)[scope]
-  return typeof secret === 'string' && secret.trim().length >= 12 ? secret.trim() : null
+  return typeof secret === 'string' ? secret.trim() || null : null
 }
 
 function credential(kind: Kind, scope: string) {
