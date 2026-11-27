@@ -1,4 +1,5 @@
 import postgres from 'postgres'
+import { supabasePoolerCa } from './supabase-ca'
 
 let db: ReturnType<typeof postgres> | undefined
 
@@ -6,12 +7,16 @@ export function database() {
   if (!db) {
     const url = process.env.DATABASE_URL
     if (!url) throw new Error('DATABASE_URL is not configured')
+    const host = new URL(url).hostname
+    const isSupabasePooler = /^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(host)
     db = postgres(url, {
       max: 2,
       prepare: false,
       connect_timeout: 8,
       idle_timeout: 20,
-      ...(process.env.VERCEL ? { ssl: 'verify-full' as const } : {}),
+      ...(isSupabasePooler
+        ? { ssl: { ca: supabasePoolerCa, rejectUnauthorized: true } }
+        : process.env.VERCEL ? { ssl: 'verify-full' as const } : {}),
       connection: { application_name: 'jumanji-photo-portal', statement_timeout: 12_000 },
     })
   }
