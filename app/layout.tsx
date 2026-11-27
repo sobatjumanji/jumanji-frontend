@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google'
-import { SiteFooter } from '@/components/layout/site-footer'
-import { SiteHeader } from '@/components/layout/site-header'
 import { site } from '@/lib/site'
 import './globals.css'
 
@@ -59,9 +57,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </a>
         <div className="paper-bg" aria-hidden="true" />
         <div className="nova-sky" aria-hidden="true" />
-        <SiteHeader />
-        <main id="konten">{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   )

@@ -26,13 +26,15 @@ pnpm start       # jalankan hasil build
 
 ```
 app/
-  layout.tsx                 font, metadata, header/footer, latar ungu + kaca buram
-  page.tsx                   beranda
+  layout.tsx                 font, metadata, latar ungu + kaca buram
   template.tsx               batas transisi kartu kampus
-  kampus/page.tsx            daftar kampus
-  kampus/[slug]/page.tsx     halaman detail kampus (static params)
-  webinar/page.tsx           pratinjau formulir pendaftaran webinar
-  organisator/page.tsx       halaman panitia
+  (site)/                    halaman dengan header dan footer biasa
+    page.tsx                 beranda
+    kampus/page.tsx          daftar kampus
+    kampus/[slug]/page.tsx   halaman detail kampus (static params)
+    webinar/page.tsx         pratinjau formulir pendaftaran webinar
+    organisator/page.tsx     halaman panitia
+  segera-hadir/page.tsx       teaser tanpa navigasi situs
   globals.css                token warna, kaca buram, motion, layer components
   icon.svg                   favicon
 components/
@@ -88,6 +90,14 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 3. Uji dengan Soji Contoh: siapkan JPEG persegi, unggah, pastikan lampiran ada di folder Drive dan status berubah di admin, lalu gunakan **Hapus foto** dan cek bahwa file masuk ke Sampah Drive dan nama kembali berstatus belum unggah. Uji juga satu PNG transparan. Jangan mulai pengumpulan hingga kedua alur berhasil dengan Drive asli.
 
 Postgres menyimpan nama, peran, jurusan/jabatan, waktu unggah, dan ID Drive, bukan berkas gambar. Satu nama punya satu foto. Jika perlu diganti, admin memasukkan file lama ke Sampah Drive melalui dashboard, lalu peserta bisa mengunggah kembali. Bagikan kode per kampus secara pribadi, serta tentukan kapan foto dan data dikosongkan setelah acara.
+
+## Mode segera hadir
+
+Set `SITE_COMING_SOON=true` di Vercel → Project Settings → Environment Variables (Production),
+lalu deploy ulang. Situs publik, termasuk tautan langsung ke halaman kampus, akan diarahkan ke
+`/segera-hadir`. `/upload-foto`, `/admin-foto`, dan API portal foto tetap berfungsi seperti biasa.
+Set `SITE_COMING_SOON=false` atau hapus variabel, lalu deploy ulang untuk membuka kembali situs.
+Untuk pengujian lokal, set variabel yang sama di `.env.local` dan restart server.
 
 ## Countdown
 
