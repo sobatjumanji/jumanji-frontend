@@ -26,7 +26,7 @@ These values live in `lib/site.ts` (`site`). Change them there, not in component
 
 ```bash
 pnpm dev        # http://localhost:3000
-pnpm build      # must stay at 30 static pages
+pnpm build      # builds the public site and photo portal
 pnpm typecheck  # tsc --noEmit
 ```
 
@@ -209,7 +209,7 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 ## Verification loop
 
 1. `pnpm typecheck`
-2. `pnpm build` — expect **30/30** static pages
+2. `pnpm build` — currently generates **35/35** pages; route changes can alter this count
 3. Run `pnpm dev` and inspect real pages in a browser. Builds stop the dev server;
    restart it after a build.
 4. Check 360, 390, 768, 1024, 1280×640, and 1440 widths: no horizontal scroll, no
@@ -220,11 +220,16 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 
 ## Git
 
-Local repo only, no remote. Commits so far:
-
-- `842bb4f` scaffold
-- `fbb123c` paper-sticker rebuild
-- `33cc642` purple frosted-glass retheme
+- GitHub: `https://github.com/sobatjumanji/jumanji-frontend` (`origin`, public).
+- Vercel project: `sobatjumanji/jumanji-frontend`, connected to the GitHub repo.
+- Production: `https://jumanji-frontend-pied.vercel.app` (Vercel-provided domain).
+- Production and Preview environment variables are configured as normal, non-sensitive
+  variables, per the project owner's preference. Never put their values in source,
+  documentation, logs, or commits; `.env.example` lists the supported names.
+- `PHOTO_PORTAL_ORIGIN` currently points to the production URL in both environments;
+  preview deployments therefore fail the portal's same-origin check. Revisit this
+  setting when configuring a custom domain or enabling the portal on previews.
+- Vercel deployments pick up environment changes only after a redeploy.
 
 **Do not commit or push without explicit permission.** Keep unrelated files untouched.
 
