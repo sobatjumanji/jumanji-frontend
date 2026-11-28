@@ -14,6 +14,7 @@ export const site = {
   city: 'Jember, Jawa Timur',
   campusCount: 24,
   instagram: 'https://www.instagram.com/jumanji.3.0/',
+  webinarWhatsApp: 'https://chat.whatsapp.com/DP643JR5RIfCmoQ0Qk38ub?s=qt&p=a&iam=2',
   email: null,
 } as const
 

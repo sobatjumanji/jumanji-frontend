@@ -32,7 +32,7 @@ app/
     page.tsx                 beranda
     kampus/page.tsx          daftar kampus
     kampus/[slug]/page.tsx   halaman detail kampus (static params)
-    webinar/page.tsx         pratinjau formulir pendaftaran webinar
+    webinar/page.tsx         formulir pendaftaran webinar
     organisator/page.tsx     halaman panitia
   segera-hadir/page.tsx       teaser tanpa navigasi situs
   globals.css                token warna, kaca buram, motion, layer components
@@ -93,6 +93,22 @@ Untuk database yang sudah ada, jalankan aplikasi versi baru terlebih dahulu, lal
 
 Postgres menyimpan nama, peran, jurusan/jabatan, waktu unggah, dan ID Drive, bukan berkas gambar. Satu nama punya satu foto. Jika perlu diganti, admin memasukkan file lama ke Sampah Drive melalui dashboard, lalu peserta bisa mengunggah kembali. Bagikan kode per kampus secara pribadi, serta tentukan kapan foto dan data dikosongkan setelah acara.
 
+## Pendaftaran webinar
+
+Formulir `/webinar` meminta Nama, Instansi, dan tangkapan layar bukti mengikuti
+Instagram Jumanji. Gambar hanya ditampilkan di perangkat peserta, tidak dikirim
+atau diverifikasi. Google Sheets hanya menerima nama dan instansi. Setelah data
+berhasil disimpan, peserta mendapat tautan untuk bergabung ke grup WhatsApp webinar
+(`webinarWhatsApp` di `lib/site.ts`).
+
+1. Buat spreadsheet privat dengan tab **Pendaftaran**. Isi `A1` dengan `Nama` dan `B1` dengan `Instansi`.
+2. Aktifkan **Google Sheets API** di Google Cloud. Buat service account dan kunci JSON khusus untuk webinar. Bagikan spreadsheet ke `client_email` service account dengan akses **Editor**. Spreadsheet tidak perlu dipublikasikan.
+3. Isi variabel berikut di Vercel → Project Settings → Environment Variables, atau di `.env.local` untuk pengembangan:
+   - `WEBINAR_SPREADSHEET_ID`: bagian URL setelah `/spreadsheets/d/` dan sebelum `/edit`.
+   - `WEBINAR_SHEET_TAB`: nama tab; default `Pendaftaran`.
+   - `WEBINAR_GOOGLE_CLIENT_EMAIL` dan `WEBINAR_GOOGLE_PRIVATE_KEY`: nilai `client_email` dan `private_key` dari JSON. Jangan kirim kunci lewat chat atau commit ke Git. Kunci bisa memakai baris baru asli atau `\n`.
+4. Deploy ulang (atau restart server lokal), kirim satu pendaftaran uji, dan pastikan satu baris baru muncul. Gunakan spreadsheet terpisah untuk Preview jika ingin menguji tanpa mencampur data peserta.
+
 ## Mode segera hadir
 
 Set `SITE_COMING_SOON=true` di Vercel → Project Settings → Environment Variables (Production),
@@ -122,7 +138,6 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 - **Program studi** — array `programs` masih kosong; halaman detail menampilkan catatan
   bahwa daftar akan dilengkapi delegasi.
 - **Rundown** — 6 slot contoh 07.00–13.00, ditandai draf.
-- **Webinar** — formulir bisa diisi, tetapi belum mengirim atau menyimpan data.
 - **Dokumentasi** — 4 slot polaroid kosong.
 - **Kontak/Instagram** — belum diisi di `lib/site.ts` dan data kampus.
 - **Narasumber talkshow** — belum ada section; tambahkan saat nama sudah pasti.
