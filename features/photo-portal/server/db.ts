@@ -32,7 +32,6 @@ export type PersonRow = {
   name: string
   detail: string
   uploaded_at: Date | null
-  is_mock: boolean
   drive_file_id: string | null
 }
 
@@ -44,7 +43,6 @@ export function personJson(row: PersonRow, admin = false) {
     name: row.name,
     detail: row.detail,
     uploadedAt: row.uploaded_at?.toISOString() ?? null,
-    isMock: row.is_mock,
     ...(admin ? { driveFileId: row.drive_file_id } : {}),
   }
 }
@@ -52,10 +50,10 @@ export function personJson(row: PersonRow, admin = false) {
 export async function roster(scope?: string) {
   const sql = database()
   const rows = await sql<PersonRow[]>`
-    SELECT id, scope, role, name, detail, uploaded_at, is_mock, drive_file_id
+    SELECT id, scope, role, name, detail, uploaded_at, drive_file_id
     FROM photo_portal.people
     ${scope ? sql`WHERE scope = ${scope}` : sql``}
-    ORDER BY scope, is_mock, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
+    ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
   `
   return rows.map((row) => personJson(row, !scope))
 }

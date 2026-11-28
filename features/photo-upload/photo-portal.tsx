@@ -220,7 +220,7 @@ export function PhotoPortal() {
           </fieldset>
         </Step>
 
-        <PlacementPreview role={role} campus={campus} name={person?.name} detail={person && detail.trim()} url={draft.outputUrl} />
+        <PlacementPreview role={role} campus={campus} name={person?.name} detail={person && detail.trim()} draft={draft} />
 
         <div className={styles.workflow}>
           <Step number="02" title={accessTitle} id="akses">

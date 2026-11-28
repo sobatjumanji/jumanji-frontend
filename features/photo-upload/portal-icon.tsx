@@ -11,6 +11,8 @@ const art = {
   help: <><circle cx="12" cy="11" r="8.5" /><path d="m8.5 18.8-5 1.8 1.5-4.7M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5m0 3h.01" /></>,
   exit: <><path d="M11 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6m0 8h10m-4-4 4 4-4 4" /></>,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  expand: <path d="m6 15 6-6 6 6" />,
+  minimize: <path d="m6 9 6 6 6-6" />,
 }
 
 export function PortalIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof art }) {

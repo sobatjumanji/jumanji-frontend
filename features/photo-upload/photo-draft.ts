@@ -16,6 +16,16 @@ export function getCropRect(image: HTMLImageElement, crop: Crop) {
   return { size, x: ((width - size) * (1 - crop.x)) / 2, y: ((height - size) * (1 - crop.y)) / 2 }
 }
 
+export function getCropImageStyle(image: HTMLImageElement, crop: Crop) {
+  const rect = getCropRect(image, crop)
+  return {
+    width: `${(image.naturalWidth / rect.size) * 100}%`,
+    height: `${(image.naturalHeight / rect.size) * 100}%`,
+    left: `${(-rect.x / rect.size) * 100}%`,
+    top: `${(-rect.y / rect.size) * 100}%`,
+  }
+}
+
 function checkPng(image: HTMLImageElement) {
   const { naturalWidth: width, naturalHeight: height } = image
   if (width * height > 12_000_000) {

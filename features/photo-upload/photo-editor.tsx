@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
-import { type Crop, getCropRect, initialCrop, type PhotoDraft } from './photo-draft'
+import { type Crop, getCropImageStyle, getCropRect, initialCrop, type PhotoDraft } from './photo-draft'
 import { PortalIcon } from './portal-icon'
 import type { Role } from './portal-data'
 import styles from './photo-portal.module.css'
@@ -94,7 +94,7 @@ function SquareCrop({ draft, disabled }: { draft: PhotoDraft; disabled: boolean 
           {sourceUrl && (
             <img
               src={sourceUrl} alt="" draggable={false}
-              style={{ width: `${(width / rect.size) * 100}%`, height: `${(height / rect.size) * 100}%`, left: `${(-rect.x / rect.size) * 100}%`, top: `${(-rect.y / rect.size) * 100}%` }}
+              style={getCropImageStyle(source.image, crop)}
             />
           )}
         </div>

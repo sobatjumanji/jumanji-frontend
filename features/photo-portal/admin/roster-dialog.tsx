@@ -76,10 +76,10 @@ export function ActionDialog({ action, campuses, busy, error, onCancel, onSave, 
         </div>
       </div>
       <p id="roster-action-context" className="photo-admin-dialog-context">
-        {action.kind === 'add' && 'Peserta baru akan masuk hitungan resmi untuk kelompok yang dipilih.'}
-        {action.kind === 'edit' && person && <>{scopeName(person.scope, campuses)} · {roleLabels[person.role]}{person.isMock && ' · Dummy'}</>}
+        {action.kind === 'add' && 'Peserta baru akan masuk hitungan unggahan untuk kelompok yang dipilih.'}
+        {action.kind === 'edit' && person && <>{scopeName(person.scope, campuses)} · {roleLabels[person.role]}</>}
         {action.kind === 'photo' && <><strong>{action.person.name}</strong> tetap ada di daftar peserta dan bisa mengunggah ulang. Foto yang dihapus tidak bisa dikembalikan dari dasbor.</>}
-        {action.kind === 'remove' && <><strong>{action.person.name}</strong> akan dihapus dari daftar {scopeName(action.person.scope, campuses)}{action.person.isMock ? '.' : ' dan tidak lagi masuk hitungan resmi.'}</>}
+        {action.kind === 'remove' && <><strong>{action.person.name}</strong> akan dihapus dari daftar {scopeName(action.person.scope, campuses)} dan tidak lagi masuk hitungan unggahan.</>}
       </p>
       <form className="photo-admin-dialog-form" method="post" onSubmit={submit}>
         {isForm && (

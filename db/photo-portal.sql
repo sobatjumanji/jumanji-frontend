@@ -19,7 +19,6 @@ CREATE TABLE IF NOT EXISTS photo_portal.people (
   role text NOT NULL CHECK (role IN ('soji', 'koji', 'minji', 'panji', 'pacil', 'koorwil')),
   name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
   detail text NOT NULL DEFAULT '' CHECK (char_length(detail) <= 120),
-  is_mock boolean NOT NULL DEFAULT false CHECK (NOT is_mock OR role = 'soji'),
   uploaded_at timestamptz,
   drive_file_id text UNIQUE,
   CHECK ((uploaded_at IS NULL) = (drive_file_id IS NULL)),
@@ -28,8 +27,6 @@ CREATE TABLE IF NOT EXISTS photo_portal.people (
 
 CREATE UNIQUE INDEX IF NOT EXISTS photo_portal_one_koji_per_campus
   ON photo_portal.people (scope) WHERE role = 'koji';
-CREATE UNIQUE INDEX IF NOT EXISTS photo_portal_one_mock_per_campus
-  ON photo_portal.people (scope) WHERE is_mock;
 CREATE INDEX IF NOT EXISTS photo_portal_people_scope ON photo_portal.people (scope);
 
 CREATE TABLE IF NOT EXISTS photo_portal.access_limits (
@@ -97,10 +94,5 @@ INSERT INTO photo_portal.people (scope, role, name) VALUES
   ('ipb', 'koji', 'Abdullah Salman'),
   ('tel-u', 'koji', 'Alfi Hazimul F')
 ON CONFLICT (scope) WHERE role = 'koji' DO NOTHING;
-
-INSERT INTO photo_portal.people (scope, role, name, detail, is_mock)
-SELECT slug, 'soji', 'Soji Contoh', 'Jurusan Contoh', true
-FROM photo_portal.scopes WHERE kind = 'campus'
-ON CONFLICT (scope) WHERE is_mock DO NOTHING;
 
 COMMIT;

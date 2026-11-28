@@ -10,7 +10,6 @@ const art = {
   check: <path d="m5 12 4 4L19 6"/>,
   trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></>,
   edit: <><path d="m14 6 4 4M4 20l5-1L20 8a1.4 1.4 0 0 0 0-2l-2-2a1.4 1.4 0 0 0-2 0L5 15l-1 5Z"/></>,
-  flask: <><path d="M10 4h4m-3 0v6L5 18a1.3 1.3 0 0 0 1 2h12a1.3 1.3 0 0 0 1-2l-6-8V4M8 15h8"/></>,
   people: <><circle cx="10" cy="8" r="3"/><path d="M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m2 3a4 4 0 0 1 2 4v2"/></>,
 } satisfies Record<string, ReactNode>
 

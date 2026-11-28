@@ -5,7 +5,6 @@ export type AdminPerson = {
   name: string
   detail: string
   uploadedAt: string | null
-  isMock: boolean
   driveFileId: string | null
 }
 
@@ -27,13 +26,11 @@ export const roleLabels: Record<AdminPerson['role'], string> = {
 export const hasPhoto = (person: AdminPerson) => Boolean(person.uploadedAt || person.driveFileId)
 
 export function getCoverage(people: AdminPerson[]) {
-  let total = 0
+  const total = people.length
   let uploaded = 0
   let hasKoji = false
   let hasSoji = false
   for (const person of people) {
-    if (person.isMock) continue
-    total++
     if (hasPhoto(person)) uploaded++
     if (person.role === 'koji') hasKoji = true
     if (person.role === 'soji') hasSoji = true

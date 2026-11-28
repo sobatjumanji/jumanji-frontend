@@ -16,7 +16,6 @@ export type Person = {
   name: string
   detail: string
   uploadedAt: string | null
-  isMock: boolean
 }
 
 export type PortalSession = { scope: string | null; people: Person[] }

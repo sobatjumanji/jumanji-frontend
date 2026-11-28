@@ -31,7 +31,6 @@ type DashboardProps = {
 
 export function Dashboard({ campuses, people, setPeople, onEndSession }: DashboardProps) {
   const [scope, setScope] = useState('all')
-  const [audience, setAudience] = useState<'official' | 'mock'>('official')
   const [status, setStatus] = useState<(typeof statuses)[number]['value']>('all')
   const [query, setQuery] = useState('')
   const [working, setWorking] = useState<'refresh' | 'logout' | 'change' | null>(null)
@@ -63,10 +62,8 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
   const campusesNeedPhotos = campusesRegistered - campusesNeedRoster - campusesComplete
   const campusMissing = campuses.length - campusesRegistered
   const scopeRoster = people.filter((person) => scope === 'all' || scope === person.scope)
-  const scopeMockCount = scopeRoster.filter(({ isMock }) => isMock).length
   const search = query.trim().toLocaleLowerCase('id')
   const results = scopeRoster.filter((person) => {
-    if (person.isMock !== (audience === 'mock')) return false
     if (status !== 'all' && hasPhoto(person) !== (status === 'uploaded')) return false
     const label = [person.name, person.detail, roleLabels[person.role], scopeTitle(person.scope, campuses), scopeName(person.scope, campuses)].join(' ')
     return label.toLocaleLowerCase('id').includes(search)
@@ -76,7 +73,6 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
     setScope(next)
     setStatus('all')
     setQuery('')
-    setAudience('official')
     rosterHeading.current?.focus({ preventScroll: true })
     rosterHeading.current?.scrollIntoView({ block: 'start' })
   }
@@ -138,7 +134,6 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
         )
         setPeople((current) => current ? [...current, person] : null)
         setScope(person.scope)
-        setAudience(person.isMock ? 'mock' : 'official')
         setQuery('')
         setStatus('all')
         text = `${person.name} ditambahkan ke daftar ${scopeTitle(person.scope, campuses)}.`
@@ -194,14 +189,14 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
       </section>
 
       <section className="photo-admin-overview" aria-labelledby="coverage-title">
-        <h2 id="coverage-title" className="sr-only">Ringkasan unggahan resmi</h2>
+        <h2 id="coverage-title" className="sr-only">Ringkasan unggahan</h2>
         <div className="photo-admin-metrics">
           <Metric icon="campus" tone="purple" title="Kampus lengkap" value={campusesComplete} of={campusesRegistered}
-            description={`${campusesRegistered} dari ${campuses.length} kampus punya peserta resmi`} />
-          <Metric icon="camera" tone="green" title="Foto resmi masuk" value={coverage.uploaded} of={coverage.total}
+            description={`${campusesRegistered} dari ${campuses.length} kampus punya peserta terdaftar`} />
+          <Metric icon="camera" tone="green" title="Foto masuk" value={coverage.uploaded} of={coverage.total}
             description="Delegasi kampus dan panitia" />
           <Metric icon="clock" tone="pink" title="Belum unggah" value={coverage.pending}
-            description={coverage.total ? 'Peserta resmi masih menunggu foto' : 'Belum ada peserta resmi terdaftar'} />
+            description={coverage.total ? 'Peserta yang belum mengunggah foto' : 'Belum ada peserta terdaftar'} />
         </div>
         <details className={cn('paper-sm', 'photo-admin-coverage-panel')}>
           <summary className="photo-admin-coverage-summary">
@@ -214,7 +209,7 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
             <ChevronRight className="photo-admin-coverage-chevron" />
           </summary>
           <div className="photo-admin-coverage-body">
-            <p className="photo-admin-note"><Info /> Kampus lengkap jika daftarnya berisi minimal satu Koji dan satu Soji resmi, dan seluruh peserta resmi yang terdaftar sudah unggah. Tambahkan semua peserta yang diharapkan agar angka ini akurat. Dummy tidak masuk hitungan, dan Panitia dipantau terpisah dari capaian kampus.</p>
+            <p className="photo-admin-note"><Info /> Kampus lengkap jika minimal satu Koji dan satu Soji terdaftar, dan semua peserta di kampus itu sudah mengunggah foto. Tambahkan semua peserta yang diharapkan agar angka ini akurat. Unggahan panitia dipantau terpisah.</p>
             <div className="photo-admin-scope-grid">
               <ScopeCard title="Panitia" progress={staffCoverage} onChoose={() => chooseScope(staffScope)} />
               {campusCoverage.map((campus) => (
@@ -230,7 +225,7 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
           <div>
             <span className="photo-admin-eyebrow">Daftar unggahan</span>
             <h2 id="roster-title" ref={rosterHeading} tabIndex={-1}>Daftar peserta</h2>
-            <p>Cari peserta, lihat status foto, atau perbarui daftar resmi.</p>
+            <p>Cari peserta, lihat status foto, atau perbarui daftar.</p>
           </div>
           <button type="button" className="btn btn-violet" onClick={() => openAction({ kind: 'add', scope })} disabled={!!working}>
             <Plus className="photo-admin-icon" /> Tambah peserta
@@ -257,36 +252,23 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
               </select>
             </label>
           </div>
-          <div className="photo-admin-view-bar">
-            <div className="photo-admin-view-picker" role="group" aria-label="Jenis peserta">
-              <button type="button" aria-pressed={audience === 'official'} onClick={() => setAudience('official')}>
-                <AdminIcon name="people" /> Peserta resmi
-              </button>
-              <button type="button" aria-pressed={audience === 'mock'} onClick={() => setAudience('mock')}>
-                <AdminIcon name="flask" /> Dummy <span>{scopeMockCount}</span>
-              </button>
-            </div>
-            <p className="photo-admin-result-count" role="status">{results.length} peserta ditampilkan</p>
-          </div>
-          {audience === 'mock' && (
-            <p className="photo-admin-note"><Info /> Dummy Soji dipakai untuk menguji unggahan dan tidak memengaruhi total resmi atau status kelengkapan kampus.</p>
-          )}
+          <p className="photo-admin-result-count" role="status">{results.length} peserta ditampilkan</p>
         </div>
 
         <div className="photo-admin-notice-area" aria-live="polite" aria-atomic="true">
           {notice && <p className={cn('photo-admin-feedback', notice.tone === 'success' && 'photo-admin-feedback-success')}><AdminIcon name={notice.tone === 'success' ? 'check' : 'clock'} />{notice.text}</p>}
         </div>
         {results.length ? (
-          <ul className="photo-admin-people-list" aria-label={audience === 'official' ? 'Peserta resmi' : 'Peserta dummy'}>
+          <ul className="photo-admin-people-list" aria-label="Peserta">
             {results.map((person) => (
               <PersonRow key={person.id} person={person} campuses={campuses} disabled={!!working} onAction={openAction} />
             ))}
           </ul>
         ) : (
           <div className="photo-admin-empty">
-            <span className="photo-admin-small-medallion"><AdminIcon name={audience === 'mock' ? 'flask' : 'people'} /></span>
-            <h3>{search || status !== 'all' ? 'Tidak ada hasil' : audience === 'mock' ? 'Tidak ada dummy di kelompok ini' : 'Belum ada daftar peserta resmi'}</h3>
-            <p>{search || status !== 'all' ? 'Coba kata kunci lain atau ubah filter status.' : audience === 'mock' ? 'Coba pilih kelompok kampus lain atau lihat semua kelompok.' : 'Tambahkan peserta yang diharapkan agar kelengkapan unggahan bisa dihitung.'}</p>
+            <span className="photo-admin-small-medallion"><AdminIcon name="people" /></span>
+            <h3>{search || status !== 'all' ? 'Tidak ada hasil' : 'Belum ada peserta terdaftar'}</h3>
+            <p>{search || status !== 'all' ? 'Coba kata kunci lain atau ubah filter status.' : 'Tambahkan peserta yang diharapkan agar kelengkapan unggahan bisa dihitung.'}</p>
           </div>
         )}
       </section>
@@ -326,9 +308,9 @@ function ScopeCard({ title, progress, rosterReady = true, onChoose }: {
     <button type="button" className="photo-admin-scope-card" onClick={onChoose}>
       <span><strong>{title}</strong><ChevronRight /></span>
       <span className={cn('photo-admin-scope-label', complete && 'photo-admin-complete')}>
-        {progress.total ? `${progress.uploaded}/${progress.total} · ${stage}` : 'Belum ada daftar resmi'}
+        {progress.total ? `${progress.uploaded}/${progress.total} · ${stage}` : 'Belum ada peserta terdaftar'}
       </span>
-      {progress.total ? <progress max={progress.total} value={progress.uploaded} aria-label={`Foto resmi ${title}`} /> : <span className="photo-admin-no-progress" />}
+      {progress.total ? <progress max={progress.total} value={progress.uploaded} aria-label={`Unggahan foto ${title}`} /> : <span className="photo-admin-no-progress" />}
     </button>
   )
 }
@@ -345,7 +327,6 @@ function PersonRow({ person, campuses, disabled, onAction }: {
         <div>
           <h3>{person.name}</h3>
           <p>{scopeTitle(person.scope, campuses)} · {roleLabels[person.role]}{person.detail && <> · {person.detail}</>}</p>
-          {person.isMock && <span className="photo-admin-mock-badge">Dummy · uji unggah</span>}
         </div>
       </div>
       <div className="photo-admin-person-status">

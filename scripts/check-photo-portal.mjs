@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-// Run against a disposable, seeded database and Drive folder or a local Drive mock.
+// Run against a freshly seeded, disposable database and Drive folder or a local Drive stub.
 const origin = process.env.PHOTO_TEST_ORIGIN
 const adminPassword = process.env.PHOTO_ADMIN_PASSWORD
 const secrets = JSON.parse(process.env.PHOTO_SCOPE_SECRETS || '{}')
@@ -40,8 +40,9 @@ assert(unair.people.every((person) => person.scope === 'unair' && !Object.hasOwn
 const admin = await request('admin-access', 200, {
   method: 'POST', data: { username: process.env.PHOTO_ADMIN_USERNAME || 'itdev', password: adminPassword },
 })
-assert.equal(admin.people.filter((person) => person.role === 'koji').length, 24)
-assert.equal(admin.people.filter((person) => person.isMock).length, 24)
+assert.equal(admin.people.length, 24)
+assert(admin.people.every((person) => person.role === 'koji'))
+assert.equal(unair.people.length, 1)
 await request('roster', 400, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'panji', name: 'Test' } })
 await request('roster', 409, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'koji', name: 'Test' } })
 const { person } = await request('roster', 201, {

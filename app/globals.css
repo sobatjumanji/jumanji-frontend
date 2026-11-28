@@ -1245,13 +1245,6 @@ html:has(.lightbox[open]) {
 .photo-admin-search-box { position: relative; display: block; min-width: 0; }
 .photo-admin-search-box svg { position: absolute; width: 1.1rem; height: 1.1rem; inset: 0.9rem auto auto 0.75rem; color: var(--muted); pointer-events: none; }
 .photo-admin-search-box input { padding-inline-start: 2.15rem; }
-.photo-admin-view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.75rem; }
-.photo-admin-view-picker { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.photo-admin-view-picker button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 0.28rem; padding: 0.3rem 0.62rem; border: 1px solid transparent; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: var(--ink-soft); }
-.photo-admin-view-picker button:hover:not([aria-pressed='true']) { background: #fff8; }
-.photo-admin-view-picker button[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); background: var(--paper-2); box-shadow: 2px 2px 0 var(--ink); }
-.photo-admin-view-picker svg { width: 1rem; height: 1rem; flex: none; }
-.photo-admin-view-picker button span { font-size: 0.65rem; background: var(--violet-soft); border-radius: 1rem; padding-inline: 0.3rem; }
 .photo-admin-result-count { color: var(--ink-soft); font-size: 0.74rem; font-weight: 700; }
 .photo-admin-notice-area:not(:empty) { margin: 0.75rem var(--inset) 0; }
 
@@ -1261,7 +1254,6 @@ html:has(.lightbox[open]) {
 .photo-admin-person-name h3 { font-size: 1rem; line-height: 1.14; font-weight: 850; }
 .photo-admin-person-name p { margin-top: 0.2rem; font-size: 0.75rem; color: var(--ink-soft); }
 .photo-admin-avatar { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 11px; border: 1px solid #5837a479; background: linear-gradient(145deg, #f4ebff, var(--pearl)); color: var(--violet-deep); font-family: var(--font-display), sans-serif; font-weight: 850; }
-.photo-admin-mock-badge { display: inline-block; margin-top: 0.23rem; padding: 0.15rem 0.4rem; color: #632460; background: #f7e1f6; border-radius: 999px; font-size: 0.66rem; font-weight: 750; }
 .photo-admin-person-status { display: grid; justify-items: start; gap: 0.18rem; }
 .photo-admin-status-badge { display: inline-flex; align-items: center; gap: 0.24rem; padding: 0.23rem 0.5rem; border-radius: 999px; background: var(--violet-soft); color: var(--ink-soft); font-size: 0.66rem; font-weight: 850; text-wrap: nowrap; }
 .photo-admin-complete { color: #12503b; background: #d4f7e8; }

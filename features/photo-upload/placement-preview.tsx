@@ -1,21 +1,43 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Info } from '@/components/ui/icons'
 import { Sparkle } from '@/components/ui/stickers'
 import { CampusLogo } from '@/features/campuses/components/campus-logo'
 import { campusToneColor, type Campus } from '@/features/campuses/data'
 import { cn } from '@/lib/utils'
+import { getCropImageStyle, type PhotoDraft } from './photo-draft'
 import type { Role } from './portal-data'
 import { PortalIcon } from './portal-icon'
 import styles from './photo-portal.module.css'
 
-type PreviewProps = { role: Role; campus: Campus; name?: string; detail?: string; url: string | null }
+type PreviewProps = { role: Role; campus: Campus; name?: string; detail?: string; draft: PhotoDraft }
 
-export function PlacementPreview({ role, campus, name, detail, url }: PreviewProps) {
+export function PlacementPreview({ role, campus, name, detail, draft }: PreviewProps) {
+  const sourceId = draft.source?.image.src ?? null
+  const [visibility, setVisibility] = useState<{ sourceId: string | null; open: boolean }>()
+  const mobileOpen = visibility?.sourceId === sourceId ? visibility.open : sourceId !== null
+
   return (
-    <aside className={cn('paper', styles.preview)} aria-labelledby="preview-heading">
+    <aside className={cn('paper', styles.preview, !mobileOpen && styles.previewCollapsed)} aria-label="Pratinjau foto">
+      <button
+        className={styles.previewToggle} type="button" aria-controls="preview-content"
+        aria-expanded={mobileOpen} onClick={() => setVisibility({ sourceId, open: !mobileOpen })}
+      >
+        <PortalIcon name="photo" />
+        <span>Pratinjau foto</span>
+        <PortalIcon name={mobileOpen ? 'minimize' : 'expand'} />
+      </button>
+      <PreviewContent role={role} campus={campus} name={name} detail={detail} draft={draft} />
+    </aside>
+  )
+}
+
+function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
+  const url = draft.outputUrl
+  return (
+    <div id="preview-content" className={styles.previewContent}>
       <div className={styles.previewHeader}>
         <span className={styles.eyebrow}><i aria-hidden="true" /> SIMULASI TAMPILAN</span>
-        <h2 id="preview-heading">Pratinjau foto</h2>
+        <h2>Pratinjau foto</h2>
         <p>{role.placement} · {role.group === 'kampus' ? 'Halaman kampus' : 'Halaman organisator'}</p>
       </div>
       <div className={styles.previewWindow}>
@@ -33,7 +55,11 @@ export function PlacementPreview({ role, campus, name, detail, url }: PreviewPro
               </div>
               <div className={styles.sojiRow}>
                 <div className={styles.sojiPhoto}>
-                  {url ? <img draggable={false} src={url} alt="Hasil potong foto Soji" /> : <PortalIcon name="person" />}
+                  {url ? (
+                    <img draggable={false} src={url} alt="Hasil potong foto Soji" />
+                  ) : draft.source && draft.sourceUrl ? (
+                    <img className={styles.sojiCrop} style={getCropImageStyle(draft.source.image, draft.crop)} draggable={false} src={draft.sourceUrl} alt="Hasil potong foto Soji" />
+                  ) : <PortalIcon name="person" />}
                 </div>
                 <div><strong>{name || 'Nama kamu'}</strong><p>{detail || 'Jurusan kamu'}</p></div>
               </div>
@@ -72,7 +98,7 @@ export function PlacementPreview({ role, campus, name, detail, url }: PreviewPro
         <Info />
         <p>Tampilan akhir bisa berbeda. Ezar akan menyesuaikan posisi dan ukuran foto agar pas di website.</p>
       </div>
-    </aside>
+    </div>
   )
 }
 
