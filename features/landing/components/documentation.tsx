@@ -14,7 +14,7 @@ const slots = [
   },
   {
     title: 'Booth',
-    caption: 'Jelajah 24 kampus',
+    caption: 'Jelajah booth kampus',
     bg: 'bg-[radial-gradient(circle_at_70%_30%,#FFD9EF,#F7F0FF_72%)]',
     rotate: '1.8deg',
   },
@@ -34,7 +34,20 @@ const slots = [
 
 export function Documentation() {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
   const [active, setActive] = useState(0)
+
+  const scrollTrack = (direction: number) => {
+    const track = trackRef.current
+    const card = track?.firstElementChild
+    if (!track || !card) return
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.scrollBy({
+      left: direction * (card.clientWidth + gap),
+      behavior: reduceMotion ? 'instant' : 'smooth',
+    })
+  }
 
   const open = (index: number) => {
     setActive(index)
@@ -52,9 +65,13 @@ export function Documentation() {
         />
 
         <Reveal className="mt-8">
-          <ul className="grid grid-cols-1 gap-6 px-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-3 flex justify-end gap-2">
+            <button type="button" className="btn btn-paper btn-sm" onClick={() => scrollTrack(-1)} aria-label="Geser dokumentasi ke kiri">←</button>
+            <button type="button" className="btn btn-paper btn-sm" onClick={() => scrollTrack(1)} aria-label="Geser dokumentasi ke kanan">→</button>
+          </div>
+          <ul ref={trackRef} className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-3 pt-5 pb-5">
             {slots.map((slot, index) => (
-              <li key={slot.title} className="relative">
+              <li key={slot.title} className="relative w-[min(82vw,18rem)] shrink-0 snap-start lg:w-auto">
                 <button
                   type="button"
                   onClick={() => open(index)}

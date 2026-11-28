@@ -58,13 +58,11 @@ INSERT INTO photo_portal.scopes (slug, name, kind) VALUES
   ('ugm', 'Universitas Gadjah Mada', 'campus'),
   ('um', 'Universitas Negeri Malang', 'campus'),
   ('uinsa', 'UIN Sunan Ampel Surabaya', 'campus'),
-  ('uii', 'Universitas Islam Indonesia', 'campus'),
-  ('uinwasongo', 'UIN Walisongo Semarang', 'campus'),
-  ('uinsyarif', 'UIN Syarif Hidayatullah Jakarta', 'campus'),
   ('uny', 'Universitas Negeri Yogyakarta', 'campus'),
-  ('umm', 'Universitas Muhammadiyah Malang', 'campus'),
   ('ipb', 'Institut Pertanian Bogor', 'campus'),
   ('tel-u', 'Universitas Telkom', 'campus'),
+  ('poltekkes', 'Poltekkes Kemenkes Malang', 'campus'),
+  ('uns', 'Universitas Sebelas Maret', 'campus'),
   ('panitia', 'Panitia Jumanji', 'committee')
 ON CONFLICT (slug) DO NOTHING;
 
@@ -86,11 +84,7 @@ INSERT INTO photo_portal.people (scope, role, name) VALUES
   ('ugm', 'koji', 'Fakhruddin Ahmad'),
   ('um', 'koji', 'Syifa Naura Zahro'),
   ('uinsa', 'koji', 'Anisa Nadifatul Qolbi'),
-  ('uii', 'koji', 'Haikal Faiz'),
-  ('uinwasongo', 'koji', 'Arsyadanias'),
-  ('uinsyarif', 'koji', 'Naila Puteri Yukiko S'),
   ('uny', 'koji', 'Habibi Ahmad Rafy'),
-  ('umm', 'koji', 'Vidra Alfian Rizal Alqaisy'),
   ('ipb', 'koji', 'Abdullah Salman'),
   ('tel-u', 'koji', 'Alfi Hazimul F')
 ON CONFLICT (scope) WHERE role = 'koji' DO NOTHING;

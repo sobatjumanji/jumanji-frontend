@@ -15,8 +15,7 @@ export function SiteFooter() {
               </span>
             </div>
             <p className="mt-4 max-w-[24rem] text-sm leading-relaxed font-medium text-muted">
-              Campus expo tahunan {site.school}. {site.campusCount} delegasi kampus, satu
-              lapangan, satu hari.
+              Campus expo tahunan {site.school}.
             </p>
           </div>
 

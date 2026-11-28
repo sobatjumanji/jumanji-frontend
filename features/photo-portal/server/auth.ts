@@ -1,11 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
-import { campuses } from '@/features/campuses/data'
 import { database } from './db'
 import { PortalError, requiredEnv } from './http'
-
-const campusSlugs = new Set(campuses.map(({ slug }) => slug))
-export const validScope = (scope: string) => scope === 'panitia' || campusSlugs.has(scope)
+import { validScope } from './scopes'
 
 type Kind = 'participant' | 'admin'
 const cookieNames = { participant: 'jumanji_photo_scope', admin: 'jumanji_photo_admin' }

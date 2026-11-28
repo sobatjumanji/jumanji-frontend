@@ -22,7 +22,7 @@ export default function OrganizerPage() {
           Panitia {site.school} yang menyiapkan booth, panggung, delegasi, dan detail kecilnya.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <span className="label label--pearl">24 delegasi</span>
+          <span className="label label--pearl">{site.campusCount} delegasi</span>
           <span className="label">7 divisi</span>
           <span className="label label--magenta">1 hari</span>
         </div>
@@ -108,7 +108,7 @@ export default function OrganizerPage() {
             Kenali kampusnya dulu, temui panitianya di lapangan.
           </p>
           <Link href="/kampus" className="btn btn-violet mt-4 sm:mt-0">
-            Lihat 24 kampus
+            Lihat {site.campusCount} kampus
             <ArrowDoodle className="h-4 w-8" />
           </Link>
         </div>

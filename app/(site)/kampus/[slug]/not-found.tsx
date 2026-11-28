@@ -13,7 +13,7 @@ export default function CampusNotFound() {
       </h1>
       <p className="mt-4 max-w-[34rem] text-sm leading-relaxed font-medium text-muted">
         Alamat yang kamu buka tidak cocok dengan delegasi mana pun. Kembali ke daftar untuk
-        melihat 24 kampus yang hadir.
+        melihat semua kampus yang hadir.
       </p>
       <Link href="/kampus" className="btn btn-violet mt-6">
         Lihat semua kampus

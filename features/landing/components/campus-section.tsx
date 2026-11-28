@@ -1,3 +1,4 @@
+import { site } from '@/lib/site'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { CampusGrid } from '@/features/campuses/components/campus-grid'
 
@@ -15,7 +16,7 @@ export function CampusSection() {
               kampusmu.
             </>
           }
-          note="24 delegasi. Satu lapangan. Klik kartu untuk buka dossier delegasinya."
+          note={`${site.campusCount} delegasi. Satu lapangan. Klik kartu untuk buka dossier delegasinya.`}
         />
         <CampusGrid />
       </div>

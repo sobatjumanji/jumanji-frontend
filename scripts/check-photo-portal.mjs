@@ -40,7 +40,9 @@ assert(unair.people.every((person) => person.scope === 'unair' && !Object.hasOwn
 const admin = await request('admin-access', 200, {
   method: 'POST', data: { username: process.env.PHOTO_ADMIN_USERNAME || 'itdev', password: adminPassword },
 })
-assert.equal(admin.people.length, 24)
+assert.equal(admin.people.length, 20) // Only continuing campuses have seeded Koji.
+assert(admin.people.every(({ scope }) => !['umm', 'uii', 'uinwasongo', 'uinsyarif'].includes(scope)))
+await request('access', 400, { method: 'POST', data: { scope: 'umm', secret: 'retired' } })
 assert(admin.people.every((person) => person.role === 'koji'))
 assert.equal(unair.people.length, 1)
 await request('roster', 400, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'panji', name: 'Test' } })

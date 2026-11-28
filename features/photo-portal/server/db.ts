@@ -1,4 +1,5 @@
 import postgres from 'postgres'
+import { photoScopeSlugs } from './scopes'
 import { supabasePoolerCa } from './supabase-ca'
 
 let db: ReturnType<typeof postgres> | undefined
@@ -52,7 +53,7 @@ export async function roster(scope?: string) {
   const rows = await sql<PersonRow[]>`
     SELECT id, scope, role, name, detail, uploaded_at, drive_file_id
     FROM photo_portal.people
-    ${scope ? sql`WHERE scope = ${scope}` : sql``}
+    ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
     ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
   `
   return rows.map((row) => personJson(row, !scope))

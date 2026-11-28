@@ -12,7 +12,7 @@ export const divisions = [
   },
   {
     name: 'Hubungan Masyarakat & Delegasi',
-    description: 'Menjaga komunikasi dengan 24 delegasi kampus, sekolah, dan tamu undangan.',
+    description: 'Menjaga komunikasi dengan delegasi kampus, sekolah, dan tamu undangan.',
   },
   {
     name: 'Media & Desain',

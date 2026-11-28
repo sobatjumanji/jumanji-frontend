@@ -1,5 +1,6 @@
 'use client'
 
+import { site } from '@/lib/site'
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Sparkle } from '@/components/ui/stickers'
@@ -8,7 +9,7 @@ import { cn } from '@/lib/utils'
 const faqs = [
   {
     q: 'Apa itu Jumanji?',
-    a: 'Campus expo tahunan MAN 1 Jember. 24 delegasi alumni, satu lapangan, satu hari.',
+    a: 'Campus expo tahunan MAN 1 Jember yang mempertemukan siswa dengan delegasi alumni dari berbagai kampus.',
   },
   {
     q: 'Kapan dan di mana?',
@@ -24,7 +25,7 @@ const faqs = [
   },
   {
     q: 'Kampus apa saja?',
-    a: '24 kampus dari Surabaya, Malang, Jember, Bandung, Yogyakarta, dan lainnya. Daftar lengkap ada di halaman Jelajahi Kampus.',
+    a: `${site.campusCount} kampus dari Surabaya, Malang, Jember, Bandung, Yogyakarta, dan lainnya. Daftar lengkap ada di halaman Jelajahi Kampus.`,
   },
   {
     q: 'Boleh datang selain kelas XII?',

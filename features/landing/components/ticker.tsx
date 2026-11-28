@@ -3,14 +3,9 @@
 import { useState } from 'react'
 import { Sparkle } from '@/components/ui/stickers'
 
-const items = [
-  '24 Kampus',
-  '16 Januari 2027',
-  'Raih Bintang',
-  'Taklukkan Tantangan',
-  'Gratis',
-  'MAN 1 Jember',
-]
+import { campuses } from '@/features/campuses/data'
+
+const items = campuses.map(({ name }) => name)
 
 function TickerRow({ duplicate = false }: { duplicate?: boolean }) {
   return (

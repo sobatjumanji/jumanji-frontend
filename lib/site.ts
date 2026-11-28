@@ -1,3 +1,5 @@
+import { campuses } from '@/features/campuses/data'
+
 export const site = {
   name: 'Jumanji',
   edition: '2027',
@@ -12,7 +14,7 @@ export const site = {
   eventTimeLabel: '07.00 WIB — selesai',
   venue: 'Lapangan Basket MAN 1 Jember',
   city: 'Jember, Jawa Timur',
-  campusCount: 24,
+  campusCount: campuses.length,
   instagram: 'https://www.instagram.com/jumanji.3.0/',
   webinarWhatsApp: 'https://chat.whatsapp.com/DP643JR5RIfCmoQ0Qk38ub?s=qt&p=a&iam=2',
   email: null,

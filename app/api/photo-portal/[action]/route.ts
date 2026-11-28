@@ -1,7 +1,8 @@
 import {
   campusSecret, clearSession, equals, limitAccess, requireAdmin, requireParticipant,
-  requireUploadsOpen, sessionScope, setSession, validScope,
+  requireUploadsOpen, sessionScope, setSession,
 } from '@/features/photo-portal/server/auth'
+import { validScope } from '@/features/photo-portal/server/scopes'
 import { database, personJson, roster, type PersonRow, type Role } from '@/features/photo-portal/server/db'
 import { driveFileId, driveTrash, driveUpload } from '@/features/photo-portal/server/drive'
 import { checkOrigin, input, personId, PortalError, reply, requiredEnv, text } from '@/features/photo-portal/server/http'

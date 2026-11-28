@@ -1,3 +1,16 @@
+import ipb from './program-data/ipb'
+import itb from './program-data/itb'
+import polije from './program-data/polije'
+import poltekkes from './program-data/poltekkes'
+import telU from './program-data/tel-u'
+import ugm from './program-data/ugm'
+import ui from './program-data/ui'
+import uinsuka from './program-data/uinsuka'
+import unej from './program-data/unej'
+import unpad from './program-data/unpad'
+import uns from './program-data/uns'
+import uny from './program-data/uny'
+
 type ProgramGroup = { faculty: string; programs: readonly string[] }
 type Source = { label: string; href: string }
 type ResearchedDossier = {
@@ -19,6 +32,18 @@ const combine = (faculty: string, ...groups: ProgramGroup[]): ProgramGroup => ({
 })
 
 export const researchedDossiers: Readonly<Record<string, ResearchedDossier | undefined>> = {
+  ipb,
+  itb,
+  polije,
+  poltekkes,
+  'tel-u': telU,
+  ugm,
+  ui,
+  uinsuka,
+  unej,
+  unpad,
+  uns,
+  uny,
   unesa: {
     summary: 'Universitas Negeri Surabaya (UNESA) berawal dari kursus pendidikan guru pada 1950-an, menjadi IKIP Surabaya pada 1964, dan berstatus universitas sejak 1999. Kini UNESA menawarkan program S1 kependidikan dan nonkependidikan serta Sarjana Terapan (D4). Selain di Surabaya, UNESA membuka pilihan S1 di Kampus Magetan, antara lain Pendidikan Guru Sekolah Dasar, Ilmu Hukum, dan Manajemen.',
     note: 'Rujukan penerimaan 2026. Pilihan di Kampus Magetan ditampilkan terpisah dari Surabaya. Cek laman admisi untuk pembaruan.',
@@ -215,33 +240,6 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
       group('Fakultas Psikologi', 'S1', 'Psikologi'),
       group('Fakultas Vokasi', 'D4', 'Teknologi Rekayasa Otomotif | Teknologi Rekayasa Manufaktur | Teknologi Rekayasa dan Pemeliharaan Bangunan Sipil | Teknologi Rekayasa Pembangkit Energi | Teknologi Rekayasa Sistem Elektronika | Akuntansi | Manajemen Pemasaran | Desain Mode | Tata Boga | Animasi | Perpustakaan Digital'),
       group('Fakultas Kedokteran', 'S1', 'Kedokteran | Keperawatan | Kebidanan'),
-    ],
-  },
-  umm: {
-    summary: 'Universitas Muhammadiyah Malang (UMM) berdiri pada 1964 dengan tiga fakultas awal: Hukum, Ekonomi, serta Keguruan dan Ilmu Pendidikan. Berpusat di Tlogomas, Kota Malang, kampus yang dikenal sebagai Kampus Putih ini kini menawarkan program sarjana dan vokasi, termasuk Sarjana Terapan Bisnis Properti dan Agribisnis Unggas.',
-    note: 'Rujukan penerimaan 2026 dan katalog akademik. Pendidikan Kepelatihan Olahraga adalah prodi baru; jadwal penerimaannya belum terkonfirmasi. D3 Keperawatan tercantum di katalog, tetapi tidak tercantum di buklet penerimaan 2026.',
-    sources: [
-      profile('https://umm.ac.id/profil/sejarah/sejarah-singkat/'),
-      source('Buklet penerimaan UMM 2026', 'https://drive.google.com/file/d/1Ut3DOuC3pUHnKMtZYlIhKLAZ2wmh45Rv/view'),
-      source('Program studi Fakultas Vokasi', 'https://vokasi.umm.ac.id/program-studi/'),
-      source('Daftar akreditasi UMM', 'https://bpp.umm.ac.id/akreditasi/'),
-      source('Jadwal penerimaan UMM', 'https://pmb.umm.ac.id/informasi-pmb/jadwal-pmb/'),
-    ],
-    groups: [
-      group('Fakultas Agama Islam', 'S1', 'Pendidikan Agama Islam | Hukum Keluarga Islam (Ahwal Syakhshiyyah) | Ekonomi Syariah | Pendidikan Bahasa Arab'),
-      group('Fakultas Pendidikan, Sains, dan Humaniora', 'S1', 'Pendidikan Matematika | Pendidikan Biologi | Pendidikan Bahasa Indonesia | Pendidikan Pancasila dan Kewarganegaraan | Pendidikan Bahasa Inggris | Pendidikan Guru Sekolah Dasar'),
-      group('Fakultas Ilmu Sosial dan Ilmu Politik', 'S1', 'Sosiologi | Ilmu Pemerintahan | Kesejahteraan Sosial | Hubungan Internasional | Ilmu Komunikasi'),
-      group('Fakultas Hukum', 'S1', 'Hukum'),
-      group('Fakultas Ekonomi dan Bisnis', 'S1', 'Manajemen | Akuntansi | Ekonomi Pembangunan'),
-      group('Fakultas Psikologi', 'S1', 'Psikologi'),
-      group('Fakultas Pertanian–Peternakan', 'S1', 'Agribisnis | Agroteknologi | Kehutanan | Teknologi Pangan | Akuakultur | Peternakan'),
-      group('Fakultas Teknik', 'S1', 'Teknik Mesin | Teknik Elektro | Teknik Sipil | Teknik Industri | Informatika'),
-      group('Fakultas Kedokteran', 'S1', 'Pendidikan Dokter'),
-      group('Fakultas Ilmu Kesehatan', 'S1', 'Ilmu Keperawatan | Fisioterapi | Farmasi'),
-      combine('Fakultas Vokasi',
-        group('', 'D3', 'Teknologi Elektronika | Perbankan dan Keuangan'),
-        group('', 'D4', 'Bisnis Properti | Agribisnis Unggas'),
-      ),
     ],
   },
   umj: {

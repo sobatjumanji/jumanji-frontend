@@ -31,7 +31,7 @@ export function Passport() {
             Paspor bintang
           </span>
           <p className="mt-2 font-display text-lg leading-tight font-extrabold text-ink">
-            Satu kartu, 24 stempel.
+            Satu kartu, {campuses.length} stempel.
           </p>
         </div>
         <div className="text-right">

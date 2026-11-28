@@ -1,9 +1,10 @@
+import { site } from '@/lib/site'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { Reveal } from '@/components/ui/reveal'
 import { Passport } from './passport'
 
 const facts = [
-  { value: '24', label: 'booth' },
+  { value: String(site.campusCount), label: 'booth' },
   { value: '1', label: 'kartu / kelas' },
   { value: '0', label: 'butuh ponsel' },
 ]

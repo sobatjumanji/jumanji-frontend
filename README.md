@@ -1,6 +1,6 @@
 # Jumanji 2027 — Supernova
 
-Situs campus expo tahunan MAN 1 Jember. 24 kampus, satu lapangan, satu hari.
+Situs campus expo tahunan MAN 1 Jember.
 
 Dibangun dengan Next.js 16 (App Router), React 19, TypeScript, Motion, dan Tailwind CSS v4.
 Ini masih berupa **kerangka**: struktur, sistem visual, dan interaksi utama sudah jalan,
@@ -49,7 +49,7 @@ lib/
   site.ts                    konfigurasi acara + env countdown
   use-prefers-reduced-motion.ts
   utils.ts                   cn()
-public/logos/                logo 24 kampus
+public/logos/                logo kampus
 ```
 
 ## Mengubah konten
@@ -83,7 +83,9 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 3. Isi variabel server sesuai [`.env.example`](.env.example) di Vercel → Project Settings → Environment Variables; untuk lokal, gunakan `.env.local`. Buat `PHOTO_SESSION_KEY` dengan `openssl rand -hex 32`. Untuk `PHOTO_SCOPE_SECRETS`, simpan satu objek JSON berisi kode akses berbeda untuk setiap slug kampus dan `panitia`. Kode boleh pendek, tetapi tidak boleh kosong, misalnya `{"unair":"<kode-kampus>","panitia":"<kode-panitia>"}`. Gunakan `itdev` sebagai username dan tetapkan kata sandi admin sendiri. Tidak ada batas minimum 12 karakter untuk kata sandi admin, tetapi gunakan kata sandi yang kuat dan unik karena akun ini bisa mengelola semua unggahan. Tetapkan `PHOTO_PORTAL_ORIGIN` ke domain HTTPS yang benar **tanpa** garis miring belakang. Gunakan database dan kredensial terpisah untuk Preview jika diperlukan, lalu deploy ulang.
 4. Opsional: atur `PHOTO_PORTAL_CLOSES_AT` ke timestamp ISO 8601 dengan zona waktu. Peserta tidak bisa membuka akses baru atau mengunggah setelah waktu itu; dashboard tetap bisa dipakai. Untuk mencabut sesi yang sudah aktif, ganti kode terkait atau rotasi `PHOTO_SESSION_KEY`.
 
-Untuk database yang sudah ada, jalankan aplikasi versi baru terlebih dahulu, lalu jalankan [`db/migrations/001-remove-dummy-soji.sql`](db/migrations/001-remove-dummy-soji.sql) tanpa mengulang seed. Entri Soji yang sebelumnya ditandai sebagai contoh tetap ada beserta riwayat unggahannya dan dihitung seperti Soji lainnya. Versi lama aplikasi masih memerlukan kolom yang dihapus migrasi ini.
+Untuk database yang sudah ada, jalankan [`db/migrations/002-campus-roster.sql`](db/migrations/002-campus-roster.sql) sebelum deploy revisi daftar kampus. Migrasi hanya menambahkan cakupan `poltekkes` dan `uns`; data dan foto kampus lama tetap tersimpan. Perbarui `PHOTO_SCOPE_SECRETS` agar memakai slug kampus aktif dan `panitia`, lalu tambahkan Koji dan Soji untuk dua kampus baru lewat dashboard admin.
+
+Untuk migrasi data contoh lama, jalankan aplikasi versi baru terlebih dahulu, lalu jalankan [`db/migrations/001-remove-dummy-soji.sql`](db/migrations/001-remove-dummy-soji.sql) tanpa mengulang seed. Entri Soji yang sebelumnya ditandai sebagai contoh tetap ada beserta riwayat unggahannya dan dihitung seperti Soji lainnya. Versi lama aplikasi masih memerlukan kolom yang dihapus migrasi ini.
 
 ### Google Drive
 
@@ -169,7 +171,7 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 ## Catatan teknis
 
 - `next.config.ts` mengaktifkan `cacheComponents` dan `partialPrefetching` (default
-  Next 16 di repo ini). Halaman kampus memakai `generateStaticParams` untuk 24 slug.
+  Next 16 di repo ini). Halaman kampus memakai `generateStaticParams` untuk semua kampus terkonfirmasi.
 - Logo memakai `<img>` biasa (bukan `next/image`) agar SVG dari Wikimedia bisa
   dipakai tanpa konfigurasi tambahan. Logo di daftar dimuat secara lazy, sedangkan
   logo detail dimuat langsung.
@@ -182,7 +184,7 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 ## Ide aktivitas hari-H
 
 Section “Aktivitas” menampilkan konsep **paspor bintang**: satu kartu cetak per kelas
-dengan 24 slot, dicap di tiap booth, lalu kelas dengan cap terbanyak diumumkan saat
+dengan satu slot per kampus, dicap di tiap booth, lalu kelas dengan cap terbanyak diumumkan saat
 penutupan. Kartu di situs bisa diklik untuk mencoba mekanismenya. Alasannya: tidak
 butuh akun, tidak butuh ponsel per siswa, dan tetap inklusif untuk ±15% siswa tanpa
 perangkat.

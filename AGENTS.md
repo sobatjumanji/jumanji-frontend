@@ -1,7 +1,7 @@
 # Jumanji 2027 — project context
 
 The official site for **Jumanji 2027**, the annual campus expo of **MAN 1 Jember**.
-One page for the event, 24 campus dossiers, and an organizer page. Indonesian only.
+One page for the event, 22 campus dossiers, and an organizer page. Indonesian only.
 
 ## Event facts
 
@@ -51,14 +51,14 @@ components/
                              reveal, magnetic, section heading
 features/
   landing/components/        one file per home section + its local data
-  campuses/data.ts           24 campus records, helpers, tone colours
+  campuses/data.ts           Campus records, helpers, tone colours
   campuses/components/       grid, card, logo, detail
   organizers/data.ts         core team roles and divisions
 lib/
   site.ts                    event metadata, nav, countdown flag
   utils.ts                   cn()
   use-prefers-reduced-motion.ts
-public/logos/                24 campus logos (png/jpg)
+public/logos/                Campus logos (png/jpg)
 ```
 
 Path alias: `@/*`. Put feature code in `features/<feature>/`, shared primitives in
@@ -154,7 +154,7 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 ## Content model — where to edit
 
 - **Event metadata, nav, countdown flag** — `lib/site.ts`
-- **Campus list** — `features/campuses/data.ts`. 24 records with `slug`, `short`,
+- **Campus list** — `features/campuses/data.ts`. Records with `slug`, `short`,
   `name`, `city`, `type`, `logo`, `tone`, `coordinator`, `booth`, `instagram`,
   `programs`. `null` renders as "Menyusul"; `programs: []` renders the placeholder
   copy. Logos live in `public/logos/` and are referenced as `/logos/<slug>.png`.
@@ -209,7 +209,7 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 ## Verification loop
 
 1. `pnpm typecheck`
-2. `pnpm build` — currently generates **35/35** pages; route changes can alter this count
+2. `pnpm build` — check that all confirmed campus dossiers prerender
 3. Run `pnpm dev` and inspect real pages in a browser. Builds stop the dev server;
    restart it after a build.
 4. Check 360, 390, 768, 1024, 1280×640, and 1440 widths: no horizontal scroll, no
@@ -220,9 +220,9 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 
 ## Git
 
-- GitHub: `https://github.com/sobatjumanji/jumanji-frontend` (`origin`, public).
+- GitHub: `https://github.com/sobatjumanji/jumanji-frontend` (`production` di checkout ini, public).
 - Vercel project: `sobatjumanji/jumanji-frontend`, connected to the GitHub repo.
-- Production: `https://jumanji-frontend-pied.vercel.app` (Vercel-provided domain).
+- Production: `https://jumanji.id` (Vercel-provided domain).
 - Production and Preview environment variables are configured as normal, non-sensitive
   variables, per the project owner's preference. Never put their values in source,
   documentation, logs, or commits; `.env.example` lists the supported names.
