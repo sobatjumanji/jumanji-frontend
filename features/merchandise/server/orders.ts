@@ -79,8 +79,13 @@ export async function syncPayment(id: string) {
   }
   if (status.transaction_status === 'expire' || status.transaction_status === 'deny' ||
       status.transaction_status === 'cancel') {
-    await sql`UPDATE merchandise.merch_orders SET payment_status = ${status.transaction_status === 'expire' ? 'expired' : 'failed'}
-      WHERE id = ${id} AND payment_status = 'pending'`
+    const [updated] = await sql<Order[]>`
+      UPDATE merchandise.merch_orders SET payment_status = ${status.transaction_status === 'expire' ? 'expired' : 'failed'}
+      WHERE id = ${id} AND payment_status = 'pending' RETURNING *
+    `
+    if (updated) return updated
+    const [current] = await sql<Order[]>`SELECT * FROM merchandise.merch_orders WHERE id = ${id}`
+    return current
   }
   return order
 }

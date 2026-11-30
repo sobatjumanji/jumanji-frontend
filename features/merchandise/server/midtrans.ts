@@ -14,10 +14,14 @@ export type MidtransResult = {
   actions?: { name: string; method: string; url: string }[]
 }
 
+export function isMidtransSandbox() {
+  return process.env.MIDTRANS_PRODUCTION !== 'true'
+}
+
 function config() {
   const key = process.env.MIDTRANS_SERVER_KEY
   if (!key) throw new Error('Midtrans is not configured')
-  const hostname = process.env.MIDTRANS_PRODUCTION === 'true'
+  const hostname = !isMidtransSandbox()
     ? 'api.midtrans.com' : 'api.sandbox.midtrans.com'
   return { key, hostname }
 }
