@@ -2,11 +2,7 @@ import QRCode from 'qrcode'
 import { merchOrigin, orderPath, receiptSender } from './config'
 import { merchDb } from './db'
 import type { Order } from './orders'
-
-const idr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char
-))
+import { renderReceipt } from './receipt-template'
 
 export async function sendReceipt(id: string, origin?: string) {
   const sql = merchDb()
@@ -25,10 +21,7 @@ export async function sendReceipt(id: string, origin?: string) {
     const sender = receiptSender()
     const url = `${origin ?? merchOrigin()}${orderPath(order.access_token)}`
     const qr = await QRCode.toBuffer(order.pickup_code, { width: 256, margin: 4 })
-    const lines = order.items.map((item) => `${item.quantity} × ${item.name}${item.options.length ? ` (${item.options.join(', ')})` : ''}${item.contents.length ? ` — ${item.contents.join(', ')}` : ''} — ${idr.format(item.quantity * item.unitPrice)}`)
-    const intro = `Halo ${order.buyer_name}, pembayaran QRIS untuk pesanan merchandise Jumanji ${order.id} sudah diterima.`
-    const pickup = 'Saat pengambilan, tunjukkan QR ini kepada panitia. Jika gambar tidak tampil, sebutkan kode pengambilan.'
-    const help = 'Jika ada kendala dengan pesanan, hubungi panitia Jumanji.'
+    const receipt = renderReceipt({ ...order, pickup_code: order.pickup_code }, url)
     const response = await fetch('https://api.mailjet.com/v3.1/send', {
       method: 'POST',
       headers: {
@@ -43,8 +36,7 @@ export async function sendReceipt(id: string, origin?: string) {
         Subject: 'Pembayaran merchandise Jumanji berhasil',
         TrackOpens: 'disabled',
         TrackClicks: 'disabled',
-        TextPart: [intro, ...lines, `Total: ${idr.format(order.total)}`, pickup, `Kode: ${order.pickup_code}`, `Detail dan lacak pesanan: ${url}`, help].join('\n\n'),
-        HTMLPart: `<h1>Pembayaran berhasil</h1><p>${escapeHtml(intro)}</p><ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul><p><strong>Total: ${escapeHtml(idr.format(order.total))}</strong></p><p>${pickup}</p><p><img src="cid:pickup.png" width="256" height="256" alt="QR pengambilan ${order.pickup_code}"><br>Kode: <strong>${order.pickup_code}</strong></p><p><a href="${escapeHtml(url)}">Lihat detail dan lacak pesanan</a></p><p>${help}</p>`,
+        ...receipt,
         InlinedAttachments: [{ ContentType: 'image/png', Filename: 'pickup.png', ContentID: 'pickup.png', Base64Content: qr.toString('base64') }],
       }] }),
     })
