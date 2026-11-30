@@ -15,6 +15,15 @@ export function merchOrigin(request?: Request) {
   return url.origin
 }
 
+export function receiptSender(value = process.env.MERCH_RECEIPT_FROM) {
+  const sender = value?.trim() ?? ''
+  if (/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(sender)) return sender
+  if (/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(sender)) {
+    return `merchandise@${sender}`
+  }
+  throw new Error('MERCH_RECEIPT_FROM must be an email address or a verified sender domain')
+}
+
 export function orderPath(token: string) {
   return `/merchandise/order/${token}`
 }

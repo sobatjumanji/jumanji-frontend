@@ -1,5 +1,5 @@
 import { priceCart } from '@/features/merchandise/catalog'
-import { checkoutEnabled, merchOrigin, orderPath } from '@/features/merchandise/server/config'
+import { checkoutEnabled, merchOrigin, orderPath, receiptSender } from '@/features/merchandise/server/config'
 import { merchDb } from '@/features/merchandise/server/db'
 import { chargeQRIS } from '@/features/merchandise/server/midtrans'
 import { createOrder } from '@/features/merchandise/server/orders'
@@ -14,10 +14,10 @@ export async function POST(request: Request) {
   }
   try {
     if (request.headers.get('origin') !== merchOrigin(request)) return error('Permintaan tidak diizinkan.', 403)
-    if (!process.env.MIDTRANS_SERVER_KEY || !process.env.MAILJET_API_KEY ||
-        !process.env.MAILJET_SECRET_KEY || !process.env.MERCH_RECEIPT_FROM) {
+    if (!process.env.MIDTRANS_SERVER_KEY || !process.env.MAILJET_API_KEY || !process.env.MAILJET_SECRET_KEY) {
       throw new Error('Checkout configuration is incomplete')
     }
+    receiptSender()
     const raw = await request.text()
     if (raw.length > 16_384) return error('Data pesanan terlalu panjang.', 413)
     let body

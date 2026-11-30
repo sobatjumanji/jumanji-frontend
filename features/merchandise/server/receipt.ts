@@ -1,5 +1,5 @@
 import QRCode from 'qrcode'
-import { merchOrigin, orderPath } from './config'
+import { merchOrigin, orderPath, receiptSender } from './config'
 import { merchDb } from './db'
 import type { Order } from './orders'
 
@@ -8,7 +8,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char
 ))
 
-export async function sendReceipt(id: string) {
+export async function sendReceipt(id: string, origin?: string) {
   const sql = merchDb()
   const [order] = await sql<Order[]>`
     UPDATE merchandise.merch_orders SET receipt_claimed_at = now()
@@ -16,13 +16,14 @@ export async function sendReceipt(id: string) {
       AND (receipt_claimed_at IS NULL OR receipt_claimed_at < now() - interval '5 minutes')
     RETURNING *
   `
-  if (!order) return
+  if (!order) return false
   try {
-    const { MAILJET_API_KEY, MAILJET_SECRET_KEY, MERCH_RECEIPT_FROM } = process.env
-    if (!MAILJET_API_KEY || !MAILJET_SECRET_KEY || !MERCH_RECEIPT_FROM || !order.pickup_code) {
+    const { MAILJET_API_KEY, MAILJET_SECRET_KEY } = process.env
+    if (!MAILJET_API_KEY || !MAILJET_SECRET_KEY || !order.pickup_code) {
       throw new Error('Receipt delivery is not configured')
     }
-    const url = `${merchOrigin()}${orderPath(order.access_token)}`
+    const sender = receiptSender()
+    const url = `${origin ?? merchOrigin()}${orderPath(order.access_token)}`
     const qr = await QRCode.toBuffer(order.pickup_code, { width: 256, margin: 4 })
     const lines = order.items.map((item) => `${item.quantity} × ${item.name}${item.options.length ? ` (${item.options.join(', ')})` : ''}${item.contents.length ? ` — ${item.contents.join(', ')}` : ''} — ${idr.format(item.quantity * item.unitPrice)}`)
     const intro = `Halo ${order.buyer_name}, pembayaran QRIS untuk pesanan merchandise Jumanji ${order.id} sudah diterima.`
@@ -37,7 +38,7 @@ export async function sendReceipt(id: string) {
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({ Messages: [{
-        From: { Email: MERCH_RECEIPT_FROM, Name: 'Jumanji Merchandise' },
+        From: { Email: sender, Name: 'Jumanji Merchandise' },
         To: [{ Email: order.buyer_email, Name: order.buyer_name }],
         Subject: 'Pembayaran merchandise Jumanji berhasil',
         TrackOpens: 'disabled',
@@ -47,10 +48,18 @@ export async function sendReceipt(id: string) {
         InlinedAttachments: [{ ContentType: 'image/png', Filename: 'pickup.png', ContentID: 'pickup.png', Base64Content: qr.toString('base64') }],
       }] }),
     })
-    if (!response.ok) throw new Error(`Mailjet HTTP ${response.status}`)
-    const result = await response.json()
-    if (result.Messages?.[0]?.Status !== 'success') throw new Error('Mailjet did not accept receipt')
+    const result = await response.json().catch(() => null)
+    if (!response.ok || result?.Messages?.[0]?.Status !== 'success') {
+      const code: unknown = result?.Messages?.[0]?.Errors?.[0]?.ErrorCode ?? result?.ErrorCode
+      console.error('Mailjet rejected merchandise receipt', {
+        orderId: id,
+        status: response.status,
+        code: typeof code === 'string' && /^(?:mj|send)-\d{4}$/.test(code) ? code : undefined,
+      })
+      throw new Error('Mailjet did not accept receipt')
+    }
     await sql`UPDATE merchandise.merch_orders SET receipt_sent_at = now(), receipt_claimed_at = NULL WHERE id = ${id}`
+    return true
   } catch (error) {
     await sql`UPDATE merchandise.merch_orders SET receipt_claimed_at = NULL WHERE id = ${id}`
     throw error

@@ -18,6 +18,7 @@ export type Order = {
   paid_at: Date | null
   ready_at: Date | null
   collected_at: Date | null
+  receipt_sent_at: Date | null
 }
 
 export async function createOrder(name: string, email: string, items: OrderItem[], total: number) {

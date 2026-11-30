@@ -21,6 +21,8 @@ type Order = {
   ready_at: string | null
   collected_at: string | null
   sandbox: boolean
+  receiptAccepted: boolean
+  receiptFailed: boolean
 }
 
 const idr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
@@ -44,7 +46,7 @@ function OrderDetails({ token }: { token: string }) {
     if (inFlight.current) return
     const controller = new AbortController()
     inFlight.current = controller
-    const timeout = AbortSignal.timeout(15_000)
+    const timeout = AbortSignal.timeout(reconcile ? 30_000 : 15_000)
     setChecking(true)
     try {
       const response = await fetch(`/api/merchandise/orders/${encodeURIComponent(token)}`, {
@@ -91,9 +93,10 @@ function OrderDetails({ token }: { token: string }) {
     }
   }, [pending, refresh])
 
+  const retryReceipt = sandbox && order?.payment_status === 'paid' && !order.receiptAccepted
   const refreshButton = <button type="button" className="btn btn-paper" disabled={checking}
-    onClick={() => void refresh(!!sandbox && pending)}>
-    {checking ? 'Memeriksa…' : 'Perbarui status'}
+    onClick={() => void refresh(!!sandbox && (pending || !!retryReceipt))}>
+    {checking ? 'Memeriksa…' : retryReceipt ? 'Coba kirim tanda terima' : 'Perbarui status'}
   </button>
 
   if (!order) return <div className="paper p-6">
@@ -111,6 +114,11 @@ function OrderDetails({ token }: { token: string }) {
         <PaymentPanel order={order} />
         <div className="mt-5">
           {error && <p role="alert" className="mb-3 text-sm">{error}</p>}
+          {order.payment_status === 'paid' && <p role="status" className="mb-3 text-sm text-ink-soft">
+            {order.receiptAccepted ? 'Tanda terima sudah diproses oleh layanan email. Jika belum terlihat, periksa folder spam.'
+              : order.receiptFailed ? 'Tanda terima belum berhasil dikirim. Coba lagi; pembayaranmu tetap tercatat.'
+              : 'Tanda terima belum terkonfirmasi. QR pengambilan tetap bisa digunakan.'}
+          </p>}
           {refreshButton}
         </div>
       </section>
