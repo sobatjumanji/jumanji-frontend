@@ -3,6 +3,16 @@ import { NextResponse, type NextRequest } from 'next/server'
 const teaserPath = '/segera-hadir'
 
 export function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname
+  if (/^\/(?:merchandise|admin-merchandise|api\/merchandise)(?:\/|$)/.test(path)) {
+    const response = NextResponse.next()
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    if (path !== '/merchandise') {
+      response.headers.set('Cache-Control', 'private, no-store')
+      response.headers.set('Referrer-Policy', 'no-referrer')
+    }
+    return response
+  }
   const comingSoon = process.env.SITE_COMING_SOON === 'true'
   const isTeaser = request.nextUrl.pathname === teaserPath
   if (comingSoon === isTeaser) return NextResponse.next()

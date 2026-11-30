@@ -70,6 +70,21 @@ public/logos/                logo kampus
 
 Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola terpisah dari konten publik.
 
+## Preorder merchandise
+
+- `/merchandise` — katalog dan keranjang. Tidak ditampilkan di navigasi dan diberi `noindex`, tetapi bisa dibuka lewat URL langsung, termasuk saat mode Segera Hadir aktif. Ini bukan akses privat.
+- Edit [`features/merchandise/catalog.ts`](features/merchandise/catalog.ts) untuk mengganti tiga produk dan dua paket contoh dengan katalog final. Isi harga dalam rupiah, pilihan varian, dan `image` bila foto sudah ada. Paket berisi produk tetap dengan varian yang bisa dipilih. Pesanan menyimpan salinan rincian saat dibuat. Barang dibuat sesuai pesanan, tanpa penghitung stok.
+- Checkout tamu memakai **Midtrans Core API QRIS**, tanpa redirect ke Midtrans. Halaman pesanan menampilkan QRIS, ringkasan, dan lini masa hingga merchandise diambil. Setelah Midtrans mengonfirmasi pembayaran, Mailjet mengirim tanda terima berbahasa Indonesia dengan QR pengambilan, kode unik 8 karakter, dan tautan privat ke pesanan. QR pengambilan berbeda dengan QR pembayaran.
+- `/admin-merchandise` — dasbor penjualan dan pengambilan. Panitia bisa memindai QR dengan kamera (HTTPS dan izin kamera diperlukan), memasukkan kode, atau mencari berdasarkan nama/email. Panitia dapat menandai pesanan siap diambil dan sudah diambil. Tangani refund dan masalah pembayaran secara manual melalui panitia Jumanji dan dasbor Midtrans.
+
+### Penyiapan sebelum membuka preorder
+
+1. Jalankan [`db/migrations/002-merchandise.sql`](db/migrations/002-merchandise.sql) sekali pada database yang digunakan oleh `DATABASE_URL`. Pastikan role aplikasi punya akses ke tabel di skema privat `merchandise`; jangan tambahkan skema tersebut ke *Exposed Schemas* Supabase. Gunakan database sandbox terpisah dari produksi.
+2. Atur `MERCH_ORIGIN` ke origin HTTPS yang tepat tanpa slash akhir, `MERCH_ADMIN_PASSWORD` ke kata sandi kuat dan unik, dan `MERCH_SESSION_KEY` menggunakan `openssl rand -hex 32`. Aktifkan rate limiting di edge untuk checkout dan login admin sebelum rilis.
+3. Aktifkan **Core API QRIS** di Midtrans. Isi `MIDTRANS_SERVER_KEY` dan, bila perlu, ubah `MIDTRANS_QRIS_ACQUIRER` sesuai kanal QRIS yang aktif (bawaan `gopay`). Tetapkan Payment Notification URL ke `https://<domain>/api/merchandise/midtrans` di dasbor Midtrans. Endpoint harus bisa diakses Midtrans tanpa login atau redirect. Jika pengiriman email gagal, periksa log server dan kirim ulang notifikasi melalui dasbor Midtrans; transaksi tetap tercatat sudah dibayar.
+4. Verifikasi pengirim `@jumanji.id` di Mailjet. Isi `MERCH_RECEIPT_FROM`, `MAILJET_API_KEY`, dan `MAILJET_SECRET_KEY` sebagai variabel server. Jangan masukkan kunci ke kode atau chat.
+5. Uji checkout, notifikasi settlement, email, dan pengambilan dengan `MIDTRANS_PRODUCTION=false` pada deployment sandbox. Untuk rilis, ganti katalog contoh, ubah `catalogIsPlaceholder` ke `false`, gunakan kunci Midtrans produksi, dan atur `MIDTRANS_PRODUCTION=true`. `MERCH_CHECKOUT_ENABLED` tetap `false` sampai siap membuka preorder. Ubah ke `true` dan deploy ulang saat dibuka; kembalikan ke `false` dan deploy ulang saat ditutup. Tautan dan pengambilan pesanan lama tetap aktif setelah checkout ditutup.
+
 ## Portal pengumpulan foto
 
 - `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk Minji, Panji, Pacil, dan Koorwil. Tidak perlu akun pribadi. Foto dan pratinjau tetap di perangkat sampai peserta menekan tombol unggah.

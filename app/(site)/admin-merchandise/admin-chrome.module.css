@@ -1,0 +1,4 @@
+:global(header):has(+ main > .workspace),
+:global(main):has(> .workspace) + footer {
+  display: none;
+}
