@@ -3,6 +3,7 @@ import { checkoutEnabled, merchOrigin, orderPath, receiptSender } from '@/featur
 import { merchDb } from '@/features/merchandise/server/db'
 import { chargeQRIS } from '@/features/merchandise/server/midtrans'
 import { createOrder } from '@/features/merchandise/server/orders'
+import { botBlockedMessage, isBlockedBot } from '@/lib/bot-id'
 
 function error(message: string, status: number) {
   return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   }
   try {
     if (request.headers.get('origin') !== merchOrigin(request)) return error('Permintaan tidak diizinkan.', 403)
+    if (await isBlockedBot()) return error(botBlockedMessage, 403)
     if (!process.env.MIDTRANS_SERVER_KEY || !process.env.MAILJET_API_KEY || !process.env.MAILJET_SECRET_KEY) {
       throw new Error('Checkout configuration is incomplete')
     }

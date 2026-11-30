@@ -14,7 +14,8 @@ export function CampusLogo({
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
-  const showImage = Boolean(campus.logo) && !failed
+  const logo = size === 'lg' ? campus.logo?.replace(/\.webp$/, '-detail.webp') : campus.logo
+  const showImage = Boolean(logo) && !failed
 
   return (
     <span
@@ -27,7 +28,7 @@ export function CampusLogo({
     >
       {showImage ? (
         <img
-          src={campus.logo ?? undefined}
+          src={logo ?? undefined}
           alt=""
           width={size === 'lg' ? 72 : 44}
           height={size === 'lg' ? 72 : 44}

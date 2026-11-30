@@ -42,7 +42,7 @@ app/
   globals.css                all tokens, materials, component classes, keyframes
   kampus/[slug]/page.tsx     static dossier per campus (generateStaticParams)
   kampus/[slug]/not-found.tsx
-  organisator/page.tsx       committee structure
+  panitia/page.tsx           committee structure
   not-found.tsx
 components/
   layout/site-header.tsx     fixed glass pill nav + mobile <dialog> menu
@@ -58,7 +58,7 @@ lib/
   site.ts                    event metadata, nav, countdown flag
   utils.ts                   cn()
   use-prefers-reduced-motion.ts
-public/logos/                Campus logos (png/jpg)
+public/logos/                Campus logos (lossless WebP)
 ```
 
 Path alias: `@/*`. Put feature code in `features/<feature>/`, shared primitives in
@@ -157,10 +157,12 @@ everywhere (`bg-pearl`, `label--pearl`, tone key `pearl`, `btn-gold` → `btn-vi
 - **Campus list** — `features/campuses/data.ts`. Records with `slug`, `short`,
   `name`, `city`, `type`, `logo`, `tone`, `coordinator`, `booth`, `instagram`,
   `programs`. `null` renders as "Menyusul"; `programs: []` renders the placeholder
-  copy. Logos live in `public/logos/` and are referenced as `/logos/<slug>.png`.
+  copy. Logos live in `public/logos/`: `/logos/<slug>.webp` for badges and
+  `/logos/<slug>-detail.webp` for larger dossier badges. Export both as lossless
+  WebP (fit within 132×132 and 288×288 respectively, without upscaling).
   Helpers: `getCampus`, `getCampusNeighbours`, `campusCities`, `campusToneColor`.
-- **Committee** — `features/organizers/data.ts` (`coreTeam`, `divisions`). Roles and
-  division descriptions only; names are not modelled yet.
+- **Committee** — `features/organizers/data.ts` (`committee`). Groups contain member
+  names, roles, badges, and optional portraits.
 - **Rundown** — inline array in `features/landing/components/rundown.tsx` (draft,
   marked with a `stamp`).
 - **FAQ** — inline array in `features/landing/components/faq.tsx` (draft answers).

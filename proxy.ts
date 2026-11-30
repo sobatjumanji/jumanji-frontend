@@ -27,6 +27,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!admin-foto(?:/|$)|upload-foto(?:/|$)|api/photo-portal(?:/|$)|_next(?:/|$)|brand(?:/|$)|logos(?:/|$)|delegations(?:/|$)|icon\\.svg$|favicon\\.ico$).*)',
+    '/((?!admin-foto(?:/|$)|upload-foto(?:/|$)|api/photo-portal(?:/|$)|_next(?:/|$)|149e9513-01fa-4fb0-aad4-566afd725d1b(?:/|$)|brand(?:/|$)|logos(?:/|$)|delegations(?:/|$)|icon\\.svg$|favicon\\.ico$).*)',
   ],
 }

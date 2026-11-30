@@ -33,7 +33,7 @@ app/
     kampus/page.tsx          daftar kampus
     kampus/[slug]/page.tsx   halaman detail kampus (static params)
     webinar/page.tsx         formulir pendaftaran webinar
-    organisator/page.tsx     halaman panitia
+    panitia/page.tsx         halaman panitia
   segera-hadir/page.tsx       teaser tanpa navigasi situs
   globals.css                token warna, kaca buram, motion, layer components
   icon.svg                   favicon
@@ -90,7 +90,15 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 
 - `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk Minji, Panji, Pacil, dan Koorwil. Tidak perlu akun pribadi. Foto dan pratinjau tetap di perangkat sampai peserta menekan tombol unggah.
 - `/admin-foto` — lacak foto per kampus, kelola daftar nama, buka file Drive, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
-- Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode. Nama dan foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau organisator.
+- Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode. Nama dan foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau panitia.
+
+### BotID di Vercel
+
+BotID memeriksa permintaan masuk ke portal foto (peserta dan admin), checkout merchandise,
+dan login admin merchandise. Notifikasi Midtrans tidak memakai BotID karena berasal dari
+server Midtrans, bukan browser. Pertahankan OIDC di pengaturan proyek Vercel. Uji dari
+browser pada deployment Vercel dengan origin yang sesuai; pengembangan lokal tidak
+menjalankan verifikasi BotID.
 
 ### Supabase dan Vercel
 
@@ -190,9 +198,11 @@ mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 
 - `next.config.ts` mengaktifkan `cacheComponents` dan `partialPrefetching` (default
   Next 16 di repo ini). Halaman kampus memakai `generateStaticParams` untuk semua kampus terkonfirmasi.
-- Logo memakai `<img>` biasa (bukan `next/image`) agar SVG dari Wikimedia bisa
-  dipakai tanpa konfigurasi tambahan. Logo di daftar dimuat secara lazy, sedangkan
-  logo detail dimuat langsung.
+- Logo kampus disajikan langsung sebagai WebP lossless, tanpa optimasi di server
+  saat ada permintaan pertama. Simpan dua versi di `public/logos/`: `<slug>.webp`
+  (maks. 132×132 px, untuk kartu dan header beranda) dan `<slug>-detail.webp`
+  (maks. 288×288 px, untuk halaman detail). Pertahankan rasio dan transparansi;
+  jangan perbesar gambar sumber. Logo daftar dimuat secara lazy.
 - Halaman detail kampus mengembalikan 404 untuk slug yang tidak dikenal.
 - Navigasi memakai `<Link>` tanpa reload atau fade halaman. Tautan detail kampus
   melakukan prefetch per slug. Dengan React `<ViewTransition>`, bingkai kartu

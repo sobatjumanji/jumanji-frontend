@@ -79,7 +79,10 @@ export function Hero() {
             aria-hidden="true"
           />
 
-          <DeerMascot className="anim-float absolute inset-x-0 top-[4%] z-10 mx-auto h-[92%] w-auto" />
+          <DeerMascot
+            sizes="(min-width: 1097px) 206px, (min-width: 1024px) calc(20.33vw - 21.14px), (min-width: 768px) calc(20.33vw - 17.89px), (min-width: 533px) 206px, calc(41.49vw - 15.28px)"
+            className="anim-float absolute inset-x-0 top-[4%] z-10 mx-auto h-[92%] w-auto"
+          />
 
           {floating.map((campus, index) => (
             <span

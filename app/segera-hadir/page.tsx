@@ -52,7 +52,10 @@ export default function ComingSoonPage() {
             <div className="absolute aspect-[1.45] w-[72%] max-w-82 -rotate-24 rounded-[50%] border-2 border-dashed border-violet/35" />
             <NovaBurst className="pointer-events-none absolute top-[18%] right-[10%] size-11 rotate-12 sm:size-16" />
             <Sparkle className="pointer-events-none absolute bottom-[20%] left-[14%] size-6 text-violet-deep sm:size-8" />
-            <DeerMascot className="relative h-51 w-auto object-contain drop-shadow-[0_12px_20px_#3a10a84d] sm:h-65 md:h-[clamp(17rem,32vw,29rem)]" />
+            <DeerMascot
+              sizes="(min-width: 768px) clamp(123px, 14.44vw, 210px), (min-width: 640px) 118px, 92px"
+              className="relative h-51 w-auto object-contain drop-shadow-[0_12px_20px_#3a10a84d] sm:h-65 md:h-[clamp(17rem,32vw,29rem)]"
+            />
           </div>
         </div>
       </section>

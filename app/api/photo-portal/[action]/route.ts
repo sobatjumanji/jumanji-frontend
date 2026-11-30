@@ -7,6 +7,7 @@ import { database, personJson, roster, type PersonRow, type Role } from '@/featu
 import { driveFileId, driveTrash, driveUpload } from '@/features/photo-portal/server/drive'
 import { checkOrigin, input, personId, PortalError, reply, requiredEnv, text } from '@/features/photo-portal/server/http'
 import { checkedPhoto, photoForm } from '@/features/photo-portal/server/images'
+import { botBlockedMessage, isBlockedBot } from '@/lib/bot-id'
 
 export const maxDuration = 60
 
@@ -28,6 +29,9 @@ async function handle(request: Request, context: Context) {
       return response
     }
     if (request.method !== 'GET') checkOrigin(request)
+    if ((action === 'access' || action === 'admin-access') && await isBlockedBot()) {
+      return reply({ error: botBlockedMessage }, 403)
+    }
 
     switch (action) {
       case 'session': {

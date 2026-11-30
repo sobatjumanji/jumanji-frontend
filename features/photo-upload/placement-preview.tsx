@@ -36,14 +36,13 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
   return (
     <div id="preview-content" className={styles.previewContent}>
       <div className={styles.previewHeader}>
-        <span className={styles.eyebrow}><i aria-hidden="true" /> SIMULASI TAMPILAN</span>
         <h2>Pratinjau foto</h2>
-        <p>{role.placement} · {role.group === 'kampus' ? 'Halaman kampus' : 'Halaman organisator'}</p>
+        {role.id !== 'soji' && <p>{role.placement} · {role.group === 'kampus' ? 'Halaman kampus' : 'Halaman panitia'}</p>}
       </div>
       <div className={styles.previewWindow}>
         <div className={styles.windowBar}>
           <span aria-hidden="true"><i /><i /><i /></span>
-          <span>{role.group === 'kampus' ? `/kampus/${campus.slug}` : '/organisator'}</span>
+          <span>{role.group === 'kampus' ? `/kampus/${campus.slug}` : '/panitia'}</span>
           <PortalIcon name="photo" />
         </div>
         <div className={styles.previewStage} style={{ '--campus-tone': campusToneColor[campus.tone] } as CSSProperties}>
@@ -96,7 +95,7 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
       </div>
       <div className={styles.previewFoot}>
         <Info />
-        <p>Tampilan akhir bisa berbeda. Ezar akan menyesuaikan posisi dan ukuran foto agar pas di website.</p>
+        <p>Tampilan akhir bisa berbeda. Tim IT akan menyesuaikan posisi dan ukuran foto agar pas di website.</p>
       </div>
     </div>
   )

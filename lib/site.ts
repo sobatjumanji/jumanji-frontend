@@ -27,5 +27,5 @@ export const navItems = [
   { href: '/#dokumentasi', label: 'Dokumentasi', section: 'dokumentasi' },
   { href: '/#rundown', label: 'Rundown', section: 'rundown' },
   { href: '/#faq', label: 'FAQ', section: 'faq' },
-  { href: '/organisator', label: 'Organizator' },
+  { href: '/panitia', label: 'Panitia' },
 ] as const

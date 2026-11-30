@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { Reveal } from '@/components/ui/reveal'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { Sparkle, NovaBurst } from '@/components/ui/stickers'
@@ -32,22 +32,111 @@ const slots = [
   },
 ]
 
-export function Documentation() {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+function DocumentationCarousel({ open }: { open: (index: number) => void }) {
   const trackRef = useRef<HTMLUListElement>(null)
-  const [active, setActive] = useState(0)
+  const trackId = useId()
+  const [edges, setEdges] = useState({ start: true, end: true })
 
-  const scrollTrack = (direction: number) => {
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+
+    const syncEdges = () => {
+      const start = track.scrollLeft <= 1
+      const end = track.scrollWidth - track.clientWidth - track.scrollLeft <= 1
+      setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
+    }
+
+    const resize = new ResizeObserver(syncEdges)
+    resize.observe(track)
+    track.addEventListener('scroll', syncEdges, { passive: true })
+    syncEdges()
+    return () => {
+      resize.disconnect()
+      track.removeEventListener('scroll', syncEdges)
+    }
+  }, [])
+
+  const scrollTrack = (direction: -1 | 1) => {
     const track = trackRef.current
     const card = track?.firstElementChild
-    if (!track || !card) return
+    if (!track || !card || (direction === -1 ? edges.start : edges.end)) return
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     track.scrollBy({
-      left: direction * (card.clientWidth + gap),
+      left: direction * (card.getBoundingClientRect().width + gap),
       behavior: reduceMotion ? 'instant' : 'smooth',
     })
   }
+
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-1.5">
+      <button
+        type="button"
+        className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
+        aria-label="Geser dokumentasi ke kiri"
+        aria-controls={trackId}
+        aria-disabled={edges.start}
+        tabIndex={edges.start ? -1 : 0}
+        onClick={() => scrollTrack(-1)}
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+      <ul
+        id={trackId}
+        ref={trackRef}
+        className="grid min-w-0 snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-6 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3rem)/4)]"
+      >
+        {slots.map((slot, index) => (
+          <li key={slot.title} className="min-w-0 snap-start">
+            <button
+              type="button"
+              onClick={() => open(index)}
+              style={{ '--doc-tilt': slot.rotate } as CSSProperties}
+              className="polaroid group relative block h-full w-full rotate-(--doc-tilt) pb-5 text-left motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:rotate-0 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:rotate-0"
+              aria-label={`Buka dokumentasi ${slot.title}`}
+            >
+              <span className="tape top-[-11px] left-1/2 -translate-x-1/2" aria-hidden="true" />
+              <span
+                className={`relative grid aspect-[4/3] w-full place-items-center overflow-hidden border-2 border-ink ${slot.bg}`}
+              >
+                <span className="absolute inset-3 border border-dashed border-ink/20" />
+                <NovaBurst
+                  className="h-11 w-11 opacity-80 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110"
+                  color="#B48CFF"
+                />
+                <span className="absolute bottom-2 left-2 text-[0.5rem] font-extrabold tracking-[0.14em] text-ink/50 uppercase">
+                  Slot {String(index + 1).padStart(2, '0')}
+                </span>
+              </span>
+              <span className="mt-3 block font-display text-base font-extrabold text-ink">
+                {slot.title}
+              </span>
+              <span className="mt-0.5 block text-xs font-semibold text-muted">
+                {slot.caption}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
+        aria-label="Geser dokumentasi ke kanan"
+        aria-controls={trackId}
+        aria-disabled={edges.end}
+        tabIndex={edges.end ? -1 : 0}
+        onClick={() => scrollTrack(1)}
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  )
+}
+
+export function Documentation() {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [active, setActive] = useState(0)
 
   const open = (index: number) => {
     setActive(index)
@@ -65,43 +154,7 @@ export function Documentation() {
         />
 
         <Reveal className="mt-8">
-          <div className="mb-3 flex justify-end gap-2">
-            <button type="button" className="btn btn-paper btn-sm" onClick={() => scrollTrack(-1)} aria-label="Geser dokumentasi ke kiri">←</button>
-            <button type="button" className="btn btn-paper btn-sm" onClick={() => scrollTrack(1)} aria-label="Geser dokumentasi ke kanan">→</button>
-          </div>
-          <ul ref={trackRef} className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-3 pt-5 pb-5">
-            {slots.map((slot, index) => (
-              <li key={slot.title} className="relative w-[min(82vw,18rem)] shrink-0 snap-start lg:w-auto">
-                <button
-                  type="button"
-                  onClick={() => open(index)}
-                  style={{ transform: `rotate(${slot.rotate})` }}
-                  className="polaroid group relative block w-full text-left transition-transform duration-200 hover:-translate-y-2 hover:rotate-0 focus-visible:-translate-y-2 focus-visible:rotate-0"
-                  aria-label={`Buka dokumentasi ${slot.title}`}
-                >
-                  <span className="tape top-[-11px] left-1/2 -translate-x-1/2" aria-hidden="true" />
-                  <span
-                    className={`relative grid aspect-[4/3] w-full place-items-center overflow-hidden border-2 border-ink ${slot.bg}`}
-                  >
-                    <span className="absolute inset-3 border border-dashed border-ink/20" />
-                    <NovaBurst
-                      className="h-11 w-11 opacity-80 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
-                      color="#B48CFF"
-                    />
-                    <span className="absolute bottom-2 left-2 text-[0.5rem] font-extrabold tracking-[0.14em] text-ink/50 uppercase">
-                      Slot {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </span>
-                  <span className="mt-3 block font-display text-sm font-extrabold text-ink">
-                    {slot.title}
-                  </span>
-                  <span className="mt-0.5 block text-[0.62rem] font-semibold text-muted">
-                    {slot.caption}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <DocumentationCarousel open={open} />
         </Reveal>
       </div>
 

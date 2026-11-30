@@ -139,7 +139,7 @@ export function PhotoPortal() {
   function selectPerson(id: string) {
     if (personId && personId !== id) draft.clear()
     setPersonId(id)
-    setDetail(people.find((entry) => entry.id === id)?.detail ?? '')
+    setDetail(campusRole ? '' : people.find((entry) => entry.id === id)?.detail ?? '')
     setUploadError('')
     setMessage('')
   }
@@ -157,7 +157,7 @@ export function PhotoPortal() {
     try {
       const { person: saved } = await portalRequest<{ person: Person }>('upload', { method: 'POST', body: data })
       setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
-      setDetail(saved.detail)
+      setDetail(campusRole ? '' : saved.detail)
     } catch (error) {
       if (error instanceof PortalError && error.status === 409) {
         setUploadError(`Foto untuk nama ini sudah pernah diunggah. ${replacement}`)
@@ -165,6 +165,7 @@ export function PhotoPortal() {
           const next = await portalRequest<PortalSession>('session')
           setSession(next)
           if (next.people.find((entry) => entry.id === person.id)?.uploadedAt) {
+            if (campusRole) setDetail('')
             draft.clear()
             setUploadError('')
           }
@@ -188,7 +189,6 @@ export function PhotoPortal() {
           <span className="label label--violet"><PortalIcon name="photo" className="size-3.5" /> Portal foto · Jumanji {site.edition}</span>
           <h1>Unggah <em>foto.</em></h1>
           <p>Siapkan foto profil untuk website Jumanji. Pilih peranmu, cek pratinjau, lalu unggah dengan akses dari Panitia.</p>
-          <span className={styles.heroHint}><PortalIcon name="lock" /> Tanpa akun pribadi</span>
         </div>
         <div aria-hidden="true" className={styles.heroArt}>
           <div className={styles.heroOrbit} />
@@ -201,7 +201,6 @@ export function PhotoPortal() {
 
       <div className={styles.workspace}>
         <Step number="01" title="Pilih peran" id="pilih-peran" className={styles.roleStep}>
-          <p className={styles.copy}>Pratinjau bisa dicoba tanpa membuka akses.</p>
           <fieldset disabled={disabled} className={styles.roleFieldset}>
             <legend className="sr-only">Peran di Jumanji</legend>
             {(['kampus', 'panitia'] as const).map((group) => (
@@ -266,7 +265,7 @@ export function PhotoPortal() {
                   </label>
                   {person && (
                     <label>{detailLabel}
-                      <input className={cn('input-paper', styles.input)} value={detail} required maxLength={120} disabled={disabled || Boolean(person.uploadedAt)} placeholder={campusRole ? 'Tulis jurusan lengkap' : 'Tulis jabatanmu'} onChange={(event) => setDetail(event.target.value)} />
+                      <input className={cn('input-paper', styles.input)} value={detail} autoComplete={campusRole ? 'off' : undefined} required maxLength={120} disabled={disabled || Boolean(person.uploadedAt)} placeholder={campusRole ? 'Tulis jurusan lengkap' : 'Tulis jabatanmu'} onChange={(event) => setDetail(event.target.value)} />
                     </label>
                   )}
                   {!person && <p className={styles.copy}>Nama tidak ada di daftar? Hubungi Panitia.</p>}
@@ -287,7 +286,7 @@ export function PhotoPortal() {
                     <button type="submit" className="btn btn-violet" disabled={!uploadReady}>
                       <PortalIcon name="upload" className="size-5" /> {busy === 'upload' ? 'Mengunggah…' : 'Unggah foto'}
                     </button>
-                    <p>{!open ? 'Buka akses untuk mengunggah.' : !person ? 'Pilih nama terdaftar untuk mengunggah.' : 'Cek pratinjau sebelum mengunggah.'}</p>
+                    {(!open || !person) && <p>{!open ? 'Buka akses untuk mengunggah.' : 'Pilih nama terdaftar untuk mengunggah.'}</p>}
                   </div>
                 </>
               )}

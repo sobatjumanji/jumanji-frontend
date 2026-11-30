@@ -3,6 +3,7 @@ import {
 } from '@/features/merchandise/admin/auth'
 import { adminSearchLimit, type AdminMetrics, type AdminOrder } from '@/features/merchandise/admin/model'
 import { merchDb } from '@/features/merchandise/server/db'
+import { botBlockedMessage, isBlockedBot } from '@/lib/bot-id'
 
 function reply(body: object, status = 200) {
   return Response.json(body, {
@@ -83,6 +84,7 @@ export async function POST(request: Request) {
     checkAdminOrigin(request)
     const data = await input(request)
     if (data.action === 'login') {
+      if (await isBlockedBot()) return reply({ error: botBlockedMessage }, 403)
       await loginAdmin(data.password)
       return reply({ ok: true })
     }

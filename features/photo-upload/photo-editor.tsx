@@ -42,7 +42,7 @@ export function PhotoEditor({ role, draft, disabled }: { role: Role; draft: Phot
       <div role="status" className={styles.fileStatus}>
         {draft.pending ? 'Menyiapkan pratinjau…' : draft.output && draft.outputUrl ? (
           <><PortalIcon name="check" /> {square ? 'JPEG' : 'PNG'} · {draft.output.width} × {draft.output.height} piksel · {Math.ceil(draft.output.blob.size / 1024)} KiB</>
-        ) : !draft.error ? 'Foto belum dipilih. Berkas tetap di perangkat sampai kamu menekan tombol unggah.' : null}
+        ) : null}
       </div>
     </>
   )

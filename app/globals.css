@@ -576,6 +576,57 @@
   color: var(--ink);
 }
 
+.committee-card {
+  --portrait-overlap: 2.5rem;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.committee-card__picture {
+  position: relative;
+  z-index: 1;
+  height: clamp(8.5rem, 22vw, 12.5rem);
+  margin: 0 .75rem calc(-1 * var(--portrait-overlap));
+  pointer-events: none;
+  mask-image: linear-gradient(#000 76%, transparent);
+}
+
+.committee-card__picture > :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.committee-card__caption {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: calc(var(--portrait-overlap) + .25rem) .75rem .95rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, var(--paper-2), var(--paper));
+  box-shadow: 4px 5px 0 var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.committee-card__badge {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--portrait-overlap) - 1.75rem);
+}
+
+.committee-card__badge--gold {
+  background: linear-gradient(150deg, #ffe8a1, #f5c458);
+}
+
 /* ------------------------------------------------------------------ */
 /* Buttons + inputs                                                    */
 /* ------------------------------------------------------------------ */

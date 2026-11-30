@@ -38,17 +38,7 @@
   line-height: 1.6;
 }
 
-.heroHint {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  margin-top: .9rem;
-  color: var(--violet-deep);
-  font-size: .69rem;
-  font-weight: 850;
-}
-
-.heroHint svg, .textButton svg { width: 1rem; height: 1rem; }
+.textButton svg { width: 1rem; height: 1rem; }
 .heroArt { position: relative; display: grid; height: 100%; min-height: 10rem; place-items: center; pointer-events: none; }
 
 .heroOrbit {
@@ -219,8 +209,6 @@
 .preview { position: sticky; top: calc(var(--nav-height) + 1rem); grid-column: 2; grid-row: 1 / 3; }
 .previewToggle { display: none; }
 .previewHeader { padding-bottom: .8rem; }
-.eyebrow { display: inline-flex; align-items: center; gap: .38rem; margin-bottom: .44rem; color: var(--violet-deep); font-size: .65rem; font-weight: 850; letter-spacing: .13em; }
-.eyebrow i { width: .55rem; aspect-ratio: 1; border: 1px solid var(--ink); border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 2px #9df0d455; }
 .previewHeader > p { margin-top: .35rem; color: var(--muted); font-size: .76rem; font-weight: 700; line-height: 1.5; }
 .previewWindow { overflow: hidden; border: 2px solid var(--ink); border-radius: 1rem; box-shadow: 3px 3px 0 var(--ink); }
 
