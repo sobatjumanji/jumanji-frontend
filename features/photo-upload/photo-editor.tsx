@@ -5,16 +5,23 @@ import { PortalIcon } from './portal-icon'
 import type { Role } from './portal-data'
 import styles from './photo-portal.module.css'
 
-export function PhotoEditor({ role, draft, disabled }: { role: Role; draft: PhotoDraft; disabled: boolean }) {
+export function PhotoEditor({ role, profileName, draft, disabled }: {
+  role: Role; profileName?: string; draft: PhotoDraft; disabled: boolean
+}) {
   const square = role.id === 'soji'
   const picker = useRef<HTMLInputElement>(null)
   const label = draft.source ? 'Pilih foto lain' : 'Pilih foto'
+  const formatHint = square
+    ? 'Foto dipotong persegi dan diperkecil otomatis hingga maks. 800 × 800 piksel dan 500 KiB.'
+    : role.id === 'koji' && profileName?.includes('Oryza')
+      ? 'Hay yis! Pilih foto paling cakep paling cantik paling lucu paling imut paling... woppp, janlup hapus background, pake jas + madep kiri dikit ^-^'
+      : `Hapus latar belakang sebelum memilih foto. Gunakan potret menghadap kiri, maks. 3 MiB. ${role.id === 'koji' ? 'Wajib memakai jas.' : 'Jas opsional.'}`
 
   return (
     <>
       <div className={styles.formatHint}>
         <span>{square ? 'JPEG · 1:1' : 'PNG · TRANSPARAN'}</span>
-        <p>{square ? 'Foto dipotong persegi dan diperkecil otomatis hingga maks. 800 × 800 piksel dan 500 KiB.' : `Hapus latar belakang sebelum memilih foto. Gunakan potret menghadap kiri, maks. 3 MiB. ${role.id === 'koji' ? 'Wajib memakai jas.' : 'Jas opsional.'}`}</p>
+        <p>{formatHint}</p>
       </div>
       <div className={styles.fileActions}>
         <input

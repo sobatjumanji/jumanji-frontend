@@ -281,7 +281,7 @@ export function PhotoPortal() {
                 </div>
               ) : (
                 <>
-                  <PhotoEditor role={role} draft={draft} disabled={disabled} />
+                  <PhotoEditor role={role} profileName={person?.name} draft={draft} disabled={disabled} />
                   <div className={styles.submitRow}>
                     <button type="submit" className="btn btn-violet" disabled={!uploadReady}>
                       <PortalIcon name="upload" className="size-5" /> {busy === 'upload' ? 'Mengunggah…' : 'Unggah foto'}
