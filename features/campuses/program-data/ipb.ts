@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type ProgramData = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -15,10 +14,8 @@ const group = (faculty: string, level: 'S1' | 'D4', names: string): ProgramGroup
 })
 
 export const ipbProgramData: ProgramData = {
-  summary:
-    'Institut Pertanian Bogor (IPB University) berawal dari Fakultas Ilmu Pengetahuan Pertanian Universitas Indonesia di Bogor, cikal bakal pendidikan tinggi pertanian pertama di tanah air pada 1940. IPB dibentuk resmi pada 1 September 1963 dan disahkan dengan Keputusan Presiden RI No. 279 Tahun 1965. Kampus utamanya berada di Dramaga, Bogor, dengan kampus Baranangsiang, Taman Kencana, Gunung Gede, dan Cilibende, serta kampus Sukabumi sebagai PSDKU. Sejak 2005 IPB menerapkan kurikulum mayor-minor dengan lebih dari 500 kombinasi kompetensi, sehingga mahasiswa dapat memperdalam bidang pertanian, perikanan, kelautan, peternakan, kehutanan, kesehatan, ekonomi, sains data, dan rekayasa. Pada penerimaan 2026 IPB membuka 63 program studi, yaitu 46 program sarjana dan 17 program sarjana terapan di Sekolah Vokasi.',
   note:
-    'Rujukan penerimaan 2026. Pengelompokan mengikuti tabel daya tampung resmi IPB 2026. Ilmu Gizi berada di Fakultas Kedokteran dan Gizi pada tabel tersebut, sementara halaman program studi sarjana masih menampilkannya di bawah Fakultas Ilmu Sosial dan Ekologi Manusia. Teknik Mesin dan Teknik Kimia adalah prodi baru yang dibuka pada 2026, bersama Pemuliaan Tanaman dan Teknologi Benih di Sekolah Vokasi. Kelas internasional hanya dibuka untuk 13 prodi, dan lima prodi Sekolah Vokasi juga ditawarkan di Kampus Sukabumi.',
+    'Jelajahi program S1 dan D4 berdasarkan fakultas atau sekolah. Cek lokasi kuliah sebelum memilih.',
   groups: [
     group(
       'Fakultas Pertanian',

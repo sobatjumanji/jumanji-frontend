@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type UnsDossier = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -14,21 +13,8 @@ const group = (faculty: string, names: string): ProgramGroup => ({
 })
 
 const unsDossier: UnsDossier = {
-  summary:
-    'Universitas Sebelas Maret (UNS) adalah perguruan tinggi negeri yang berpusat di Surakarta. ' +
-    'Kampus ini lahir dari Universitas Gabungan Surakarta yang didirikan pada 1 Juni 1975 dan resmi ' +
-    'diresmikan sebagai Universitas Negeri Surakarta Sebelas Maret pada 11 Maret 1976, lalu berganti ' +
-    'nama menjadi Universitas Sebelas Maret melalui Keputusan Presiden RI No. 55 Tahun 1982. Kampus ' +
-    'induknya berada di Kentingan, Jebres, Surakarta. UNS kini menaungi 14 fakultas, Sekolah Pascasarjana, ' +
-    'dan Sekolah Vokasi, dengan program sarjana, sarjana terapan, diploma, hingga program profesi. ' +
-    'Selain kampus induk, UNS menyelenggarakan program di Kampus Kabupaten Kebumen, ' +
-    'Kampus Kabupaten Magetan, dan Kampus Kabupaten Madiun.',
   note:
-    'Rujukan penerimaan mahasiswa baru UNS (SPMB) untuk jenjang Sarjana dan Vokasi, serta katalog resmi ' +
-    'Daftar Program Studi UNS. Pengelompokan fakultas mengikuti katalog resmi, sedangkan nama prodi ' +
-    'mengikuti tabel program studi dan daya tampung SPMB UNS. Beberapa prodi hanya tersedia di jalur ' +
-    'tertentu (SNBP, SNBT, atau Seleksi Mandiri), dan ketersediaan tiap prodi per jalur dapat berbeda ' +
-    'setiap tahun. Cek daftar terbaru di SPMB UNS.',
+    'Jelajahi program sarjana dan vokasi berdasarkan fakultas atau sekolah.',
   groups: [
     group(
       'Fakultas Ekonomi dan Bisnis',

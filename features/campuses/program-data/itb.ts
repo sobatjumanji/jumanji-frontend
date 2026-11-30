@@ -9,17 +9,14 @@ export type ItbSource = {
 }
 
 export type ItbProgramData = {
-  summary: string
   note: string
   groups: ItbProgramGroup[]
   sources: ItbSource[]
 }
 
 const data: ItbProgramData = {
-  summary:
-    'Institut Teknologi Bandung (ITB) adalah perguruan tinggi negeri teknik paling lama di Indonesia, berakar dari sekolah teknik pada 1820 dan menjadi ITB pada 1959. Kampus utamanya berada di Ganesha, Bandung, dengan kampus tambahan di Jatinangor (Sumedang) dan Cirebon. Program sarjana di ITB dikelompokkan dalam 12 fakultas/sekolah: FITB, FMIPA, FSRD, FTMD, FTTM, FTSL, FTI, SAPPK, SBM, SF, SITH, dan STEI.',
   note:
-    'Penerimaan di ITB tidak selalu langsung ke program studi. Berdasarkan SK Rektor ITB No. 071/SK/K01/PP/2006, mahasiswa baru diterima menjadi mahasiswa fakultas/sekolah dan wajib mengikuti Tahap Persiapan Bersama (TPB) pada semester pertama. Penempatan ke program studi serumpun dilakukan sebelum tahun kedua, sesuai minat, kapasitas, dan prestasi semester pertama. Jalur yang bisa memilih program studi secara langsung sejak awal hanya SNBP-Peminatan (dan program internasional IUP untuk program tertentu), sehingga daftar di bawah ini adalah pilihan program studi yang tersedia, bukan jaminan setiap program studi dibuka di setiap jalur dan setiap tahun. Pada SNBP dan SNBT, seleksi berlangsung di tingkat fakultas/sekolah. Lokasi kampus: sebagian program di Jatinangor (DKV Peminatan NVD, Teknik Pangan, Teknik Bioenergi dan Kemurgi, Teknik dan Pengelolaan Sumber Daya Air, Rekayasa Infrastruktur Lingkungan, Kewirausahaan, Rekayasa Hayati, Rekayasa Pertanian, Rekayasa Kehutanan, Teknologi Pascapanen, Informatika kelas Jatinangor, Sistem dan Teknologi Informasi kelas Jatinangor) dan Cirebon (Oseanografi, Kriya, Desain Produk, Teknik Industri, Teknik Pertambangan, Teknik Perminyakan, Teknik Geofisika, Perencanaan Wilayah dan Kota, Kewirausahaan, Biologi). Jalur SSU ITB menggantikan Seleksi Mandiri mulai PMB 2026/2027.',
+    'Jelajahi program S1 berdasarkan fakultas atau sekolah. Pada sebagian jalur, pemilihan prodi dilakukan setelah diterima.',
   groups: [
     {
       faculty: 'Fakultas Ilmu dan Teknologi Kebumian (FITB)',

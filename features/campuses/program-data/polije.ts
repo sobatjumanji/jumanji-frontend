@@ -2,17 +2,14 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type PolijeProgramDossier = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
 }
 
 const polijeDossier: PolijeProgramDossier = {
-  summary:
-    'Politeknik Negeri Jember (POLIJE) berdiri pada 1988 sebagai Politeknik Pertanian Universitas Jember, kemudian menjadi mandiri pada 1998 dan resmi berganti nama menjadi POLIJE pada 2002. Kampus vokasi di Jember ini menaungi 9 jurusan dengan jenjang D3, D4 (Sarjana Terapan), dan S2 Magister Terapan. Selain kampus pusat dan Kampus 2 Bondowoso, POLIJE menjalankan PSDKU di Nganjuk, Sidoarjo, Ngawi, dan Sabu Raijua (NTT).',
   note:
-    'Rujukan program studi diambil dari halaman resmi Jurusan & Program Studi POLIJE dan halaman Penerimaan Mahasiswa Baru 2026. Beberapa prodi berstatus "Prodi Baru" atau hanya dibuka untuk jalur alih program dan kelas internasional, sehingga jumlah prodi yang dibuka tiap tahun bisa berbeda. Cek PMB POLIJE untuk daya tampung, jalur masuk, dan biaya UKT terbaru.',
+    'Jelajahi program D3 dan D4 berdasarkan jurusan. Cek lokasi kuliah dan jalur masuk di laman PMB.',
   groups: [
     {
       faculty: 'Jurusan Produksi Pertanian',

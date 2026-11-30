@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type UiProgramData = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -19,10 +18,8 @@ const combine = (faculty: string, ...groups: ProgramGroup[]): ProgramGroup => ({
 })
 
 const uiProgramData: UiProgramData = {
-  summary:
-    'Universitas Indonesia (UI) berawal dari Sekolah Dokter-Djawa yang didirikan pada 1849 di Batavia, kemudian berkembang menjadi STOVIA, dan resmi bernama Universitas Indonesia pada 2 Februari 1950. Kampus utamanya berada di Depok dengan lahan 320 hektar, sedangkan Fakultas Kedokteran, Kedokteran Gigi, dan program Pascasarjana tetap berada di Salemba, Jakarta. Kini UI menaungi 14 fakultas sarjana, Sekolah Pascasarjana Pembangunan Berkelanjutan, dan Sekolah Vokasi yang menyediakan pendidikan terapan jenjang D3 dan D4.',
   note:
-    'Rujukan program sarjana dan vokasi UI serta tabel daya tampung penerimaan 2026. Program Sarjana Reguler, Program Sarjana Kelas Khusus Internasional, dan Program Vokasi punya daftar pilihan serta jalur masuk yang berbeda; jalur masuk sarjana reguler adalah SNBP, SNBT, PPKB, dan SIMAK UI, sedangkan kelas internasional dibuka lewat Talent Scouting dan SIMAK KKI. Daftar prodi di bawah mengikuti pengelompokan fakultas pada laman resmi UI, bukan urutan tabel daya tampung. Perhatikan bahwa Teknik Komputer (Fakultas Teknik) berbeda dari Ilmu Komputer (Fakultas Ilmu Komputer), dan Ilmu Aktuaria berada di Fakultas MIPA.',
+    'Jelajahi program S1, D4, dan D3 berdasarkan fakultas atau program vokasi.',
   sources: [
     {
       label: 'Sejarah Universitas Indonesia',

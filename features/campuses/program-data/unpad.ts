@@ -7,10 +7,8 @@ const group = (faculty: string, level: 'S1' | 'D4', names: string): ProgramGroup
 })
 
 const unpadDossier = {
-  summary:
-    'Universitas Padjadjaran (Unpad) berdiri pada 11 September 1957 di Bandung dan kini berstatus Perguruan Tinggi Negeri Badan Hukum. Kampus utamanya berada di Jatinangor, Sumedang, dengan kampus tambahan di Pangandaran dan Jakarta. Unpad administers program Sarjana melalui 16 fakultas dan program Sarjana Terapan melalui Sekolah Vokasi yang resmi diresmikan pada 2024.',
   note:
-    'Rujukan daftar program studi pada halaman akademik Unpad dan katalog Sekolah Vokasi. Beberapa program hosted tersedia di Kampus Pangandaran (PSDKU) dan ditampilkan terpisah. Kuota SMUP 2026: 8.257 untuk Sarjana (2.109 SNBP, 2.775 SNBT, 3.373 Mandiri) dan 1.186 untuk Sarjana Terapan. Cek SMUP Unpad untuk jalur, syarat, dan daya tampung terbaru.',
+    'Jelajahi program S1 dan D4 berdasarkan fakultas atau sekolah. Pilihan di Pangandaran ditampilkan terpisah.',
   groups: [
     group(
       'Fakultas Ilmu Sosial dan Ilmu Politik',

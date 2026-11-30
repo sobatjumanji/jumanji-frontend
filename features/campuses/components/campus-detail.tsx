@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ViewTransition, type CSSProperties } from 'react'
 import { ChevronLeft } from '@/components/ui/icons'
+import { campusIntros } from '@/features/campuses/campus-intros'
 import { campusToneColor, campusWebsites, type Campus } from '@/features/campuses/data'
 import { researchedDossiers } from '@/features/campuses/researched-dossiers'
 import { unairDelegation } from '@/features/campuses/unair-delegation'
@@ -21,6 +22,8 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
   const delegation = isUnair ? unairDelegation : campus.dossier?.delegation
   const website = campusWebsites[campus.slug]
   const research = researchedDossiers[campus.slug]
+  const intro = campusIntros[campus.slug]
+  const introName = campus.name.startsWith(campus.short) ? campus.name : `${campus.name} (${campus.short})`
 
   return (
     <article key={campus.slug} className="campus-detail pb-16">
@@ -66,18 +69,17 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
               </div>
             </div>
             <div className="col-start-1 row-start-2 min-w-0 self-center px-4 py-4 sm:px-7 sm:py-5 md:self-start">
-              {isUnair ? (
-                <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
-                  <strong className="text-ink">Universitas Airlangga (UNAIR)</strong> diresmikan di
-                  Surabaya pada <strong className="text-ink">10 November 1954</strong>. Pilihan
-                  studinya mencakup kesehatan, sains dan teknologi, ilmu sosial, humaniora, serta
-                  vokasi. Di luar Surabaya, UNAIR juga memiliki fakultas di <em>Banyuwangi</em>.
-                </p>
-              ) : (
-                <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
-                  {research?.summary ?? campus.dossier?.summary ?? `${campus.name} · ${campus.city}`}
-                </p>
-              )}
+              <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
+                {intro ? (
+                  <>
+                    <strong className="text-ink">{introName}</strong> {intro.history}{' '}
+                    <strong className="text-ink">{intro.milestone}</strong>. {intro.studies}
+                    {intro.location && <> <em>{intro.location}</em></>}.
+                  </>
+                ) : (
+                  campus.dossier?.summary ?? `${campus.name} · ${campus.city}`
+                )}
+              </p>
               {website && (
                 <a
                   href={website}

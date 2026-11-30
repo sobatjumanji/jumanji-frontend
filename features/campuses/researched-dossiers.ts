@@ -14,7 +14,6 @@ import uny from './program-data/uny'
 type ProgramGroup = { faculty: string; programs: readonly string[] }
 type Source = { label: string; href: string }
 type ResearchedDossier = {
-  summary: string
   note: string
   groups: readonly ProgramGroup[]
   sources: readonly Source[]
@@ -45,8 +44,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
   uns,
   uny,
   unesa: {
-    summary: 'Universitas Negeri Surabaya (UNESA) berawal dari kursus pendidikan guru pada 1950-an, menjadi IKIP Surabaya pada 1964, dan berstatus universitas sejak 1999. Kini UNESA menawarkan program S1 kependidikan dan nonkependidikan serta Sarjana Terapan (D4). Selain di Surabaya, UNESA membuka pilihan S1 di Kampus Magetan, antara lain Pendidikan Guru Sekolah Dasar, Ilmu Hukum, dan Manajemen.',
-    note: 'Rujukan penerimaan 2026. Pilihan di Kampus Magetan ditampilkan terpisah dari Surabaya. Cek laman admisi untuk pembaruan.',
+    note:
+      'Jelajahi program S1 dan D4 berdasarkan fakultas. Pilihan di Magetan ditampilkan terpisah.',
     sources: [
       profile('https://unesa.ac.id/page/tentang-unesa/sejarah'),
       source('Daya tampung UNESA 2026', 'https://admisi.unesa.ac.id/page/daya-tampung-unesa-2026'),
@@ -69,8 +68,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   its: {
-    summary: 'Institut Teknologi Sepuluh Nopember (ITS) berawal dari Perguruan Teknik 10 Nopember Surabaya, yang piagam pendiriannya ditandatangani Presiden Soekarno pada 10 November 1957. Berpusat di Sukolilo, Surabaya, ITS kini menawarkan program sarjana dan sarjana terapan. Bidang kelautan sudah menjadi bagian dari kampus sejak pembentukan Fakultas Teknik Perkapalan pada 1961.',
-    note: 'Rujukan penerimaan 2026. Pilihan kelas internasional dan joint degree dapat berbeda menurut jalur masuk.',
+    note:
+      'Jelajahi program S1 dan D4 berdasarkan fakultas. Pilihan kelas internasional bergantung pada jalur masuk.',
     sources: [
       profile('https://its.ac.id/sejarah'),
       source('Program studi SNBP ITS', 'https://www.its.ac.id/admission/snbp/'),
@@ -88,8 +87,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   uinsa: {
-    summary: 'Universitas Islam Negeri Sunan Ampel Surabaya (UINSA) berawal dari IAIN Cabang Surabaya pada 1961, menjadi IAIN Sunan Ampel pada 1965, dan beralih status menjadi universitas pada 2013. UINSA memiliki Kampus Ahmad Yani dan Kampus Gunung Anyar. Melalui pendekatan Integrated Twin Towers, kampus ini mengembangkan studi keislaman dan disiplin lain, dengan pilihan seperti Ilmu Falak, Teknik Lingkungan, dan Kedokteran.',
-    note: 'Rujukan brosur penerimaan 2026 dan katalog PTKIN 2027. Pilihan prodi berbeda antara jalur SPAN/UM-PTKIN dan SNBP/SNBT; cek jalur yang sesuai di laman PMB.',
+    note:
+      'Jelajahi program S1 berdasarkan fakultas. Pilihan prodi bergantung pada jalur masuk.',
     sources: [
       profile('https://uinsa.ac.id/sejarah'),
       source('Penerimaan mahasiswa baru UINSA', 'https://pmb.uinsa.ac.id/'),
@@ -114,8 +113,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   ub: {
-    summary: 'Universitas Brawijaya (UB) berawal dari universitas kotapraja di Malang pada 1957 dan resmi menjadi perguruan tinggi negeri pada 5 Januari 1963. Selain program sarjana di Malang, UB menyelenggarakan program D3 dan D4 melalui Fakultas Vokasi serta membuka pilihan S1 di Kampus Kota Kediri, antara lain Agribisnis, Peternakan, dan Akuakultur.',
-    note: 'Rujukan katalog akademik dan penerimaan 2026/2027. Tidak semua prodi tersedia di setiap jalur, termasuk beberapa D4 baru yang dibuka melalui Seleksi Mandiri UB.',
+    note:
+      'Jelajahi program S1, D4, dan D3 berdasarkan fakultas. Pilihan di Kediri ditampilkan terpisah.',
     sources: [
       profile('https://www.ub.ac.id/id/about/history'),
       source('Peraturan Rektor UB No. 91 Tahun 2026 (PDF)', 'https://divisihukum.ub.ac.id/storage/file/mQ265tEPyTkSVIZNdFhf.pdf'),
@@ -147,8 +146,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   polinema: {
-    summary: 'Politeknik Negeri Malang (Polinema) berawal dari program diploma teknik Universitas Brawijaya pada 1979 dan berdiri sebagai politeknik mandiri pada 2004. Kampus ini berfokus pada pendidikan vokasi, dengan sekitar 60 persen pembelajaran praktik pada program Sarjana Terapan. Selain kampus utama di Malang, Polinema menyelenggarakan program studi di Kediri, Lumajang, dan Pamekasan.',
-    note: 'Rujukan penerimaan 2026 dan katalog jurusan. D2 Pengembangan Piranti Lunak Situs merupakan jalur cepat berbasis kemitraan SMK. D3 Manajemen Informatika dan D3 Bahasa Inggris di kampus utama tercantum di katalog, tetapi belum terkonfirmasi di daftar penerimaan 2026 yang dirujuk.',
+    note:
+      'Jelajahi program D2, D3, dan D4 berdasarkan jurusan dan lokasi kampus.',
     sources: [
       profile('https://www.polinema.ac.id/profil/sejarah-singkat/'),
       source('Pendidikan Sarjana Terapan', 'https://www.polinema.ac.id/akademik/mahasiswa/program-sarjana/'),
@@ -200,8 +199,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   uinma: {
-    summary: 'Universitas Islam Negeri Maulana Malik Ibrahim Malang bermula dari Fakultas Tarbiyah yang diresmikan pada 1961, kemudian menjadi STAIN Malang pada 1997 dan berstatus universitas sejak 2004. Kampus ini mengintegrasikan ilmu pengetahuan dan studi Islam, serta mewajibkan mahasiswa baru mengikuti program ma’had selama satu tahun.',
-    note: 'Rujukan penerimaan 2026 dan katalog PMB. Ekonomi Syariah serta Manajemen Haji dan Umrah tercantum sebagai prodi baru; jadwal penerimaannya belum terkonfirmasi. Pengelompokan fakultas mengikuti katalog PMB.',
+    note:
+      'Jelajahi program S1 berdasarkan fakultas. Cek laman PMB untuk ketersediaan prodi baru.',
     sources: [
       profile('https://pmb.uin-malang.ac.id/sejarah-universitas-islam-negeri-maulana-malik-ibrahim-malang'),
       source('Profil UIN Malang', 'https://io.uin-malang.ac.id/about-maliki-islamic-university-malang-2'),
@@ -221,8 +220,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   um: {
-    summary: 'Universitas Negeri Malang (UM) berawal dari Perguruan Tinggi Pendidikan Guru (PTPG) Malang yang diresmikan pada 18 Oktober 1954. Setelah berkembang menjadi IKIP Malang, kampus ini berstatus universitas sejak 1999. Kini UM menawarkan program kependidikan dan nonkependidikan, serta Sarjana Terapan di bidang seperti teknologi rekayasa, animasi, dan tata boga.',
-    note: 'Rujukan penerimaan 2026. S1 Pendidikan Guru Sekolah Dasar juga diselenggarakan di Kampus III Blitar. Pendidikan Agama Islam dan Pendidikan Bahasa Mandarin Joint Degree tercantum di katalog, tetapi tidak tercantum di tabel daya tampung 2026.',
+    note:
+      'Jelajahi program S1 dan D4 berdasarkan fakultas. PGSD juga tersedia di Kampus III Blitar.',
     sources: [
       profile('https://um.ac.id/profil/sejarah/'),
       source('Daftar penerimaan Sarjana dan Sarjana Terapan', 'https://seleksi.um.ac.id/sarjana-dan-terapan'),
@@ -243,8 +242,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   umj: {
-    summary: 'Universitas Muhammadiyah Jember (Unmuh Jember) didirikan atas prakarsa warga Muhammadiyah Jember pada 1981 dan memperoleh izin pemerintah pada 1982. Kampus utamanya berada di Sumbersari, Jember, dengan kampus kedua di Genteng, Banyuwangi.',
-    note: 'Rujukan pendaftaran 2027/2028 dan PDDikti. D3 Perhotelan tidak ditampilkan karena tercantum di formulir pendaftaran, tetapi berstatus tutup di PDDikti. Cek portal PMB untuk pilihan kelas dan lokasi.',
+    note:
+      'Jelajahi program studi berdasarkan fakultas. Cek laman PMB untuk pilihan kelas dan lokasi.',
     sources: [
       profile('https://unmuhjember.ac.id/index.php/tentang/selayang-pandang/sejarah-universitas.html'),
       source('Fakultas dan prodi Unmuh Jember', 'https://pmb.unmuhjember.ac.id/fakultas-prodi'),
@@ -270,8 +269,8 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
     ],
   },
   uinkhas: {
-    summary: 'Universitas Islam Negeri Kiai Haji Achmad Siddiq (UIN KHAS) Jember berawal dari Fakultas Tarbiyah yang berdiri pada 1965. Kampus ini berkembang menjadi STAIN Jember pada 1997, IAIN Jember pada 2014, dan UIN KHAS Jember pada 2021. Pilihan studinya mencakup bidang keislaman, pendidikan, hukum, dan ekonomi, serta prodi seperti Tadris Biologi dan Psikologi Islam.',
-    note: 'Rujukan penerimaan kampus 2026/2027 serta katalog SPAN-PTKIN dan UM-PTKIN 2027. Cek laman jalur masuk untuk jadwal dan daya tampung.',
+    note:
+      'Jelajahi program S1 berdasarkan fakultas. Cek laman admisi untuk pilihan di tiap jalur masuk.',
     sources: [
       profile('https://uinkhas.ac.id/sejarah-uin-khas-jember'),
       source('Katalog Sarjana UIN KHAS Jember', 'https://pmb.uinkhas.ac.id/page/detail/sarjana'),

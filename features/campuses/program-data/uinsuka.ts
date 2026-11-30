@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type UinSukaProgramData = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -15,10 +14,8 @@ const group = (faculty: string, level: 'S1' | 'D4', names: string): ProgramGroup
 })
 
 const data: UinSukaProgramData = {
-  summary:
-    'Universitas Islam Negeri Sunan Kalijaga Yogyakarta (UIN Suka) berawal dari Perguruan Tinggi Agama Islam Negeri (PTAIN) Yogyakarta yang diresmikan pada 26 September 1951 berdasarkan Peraturan Presiden Nomor 34 Tahun 1950, dengan Prof. K.H.R. Mohammad Adnan sebagai rektor pertama. Pada 24 Agustus 1960 PTAIN digabungkan dengan Akademi Dinas Ilmu Agama (ADIA) Jakarta menjadi Institut Agama Islam Negeri (IAIN) Sunan Kalijaga, dan pada 14 Oktober 2004 berstatus universitas melalui Keputusan Presiden Nomor 50 Tahun 2004. Kampusnya berada di Jalan Laksda Adisucipto, Papringan, Depok, Sleman, Yogyakarta. UIN Suka adalah PTKIN pertama yang meraih akreditasi institusi Unggul, serta membuka jalur pendidikan vokasi pertama melalui program Sarjana Terapan (D4) Teknologi Produksi Halal pada 2026. Dalam penerimaan 2026, kampus membuka program sarjana di sembilan fakultas, termasuk Fakultas Ilmu Kedokteran dan Kesehatan yang baru, serta satu program Sarjana Terapan.',
   note:
-    'Rujukan tabel daya tampung penerimaan 2026 pada portal Admisi UIN Suka. Jalur masuk yang dilayani: SNBP, SNBT/UTBK, SPAN-PTKIN, UM-PTKIN, dan jalur Mandiri (CBT Online, Portofolio Skor UTBK/UM-PTKIN, Prestasi, CBT Kedokteran, Afirmasi Difabel dan 3T, Keberagaman, IUP, serta mahasiswa asing melalui CDCIA), ditambah jalur Kerjasama dan Fast Track S1 ke S2. Tabel resmi memuat 49 baris program studi (48 S1 dan 1 D4), sementara teks pengantar halaman menyebut total 46 pilihan program studi; alokasi kuota Kedokteran, Gizi, Keselamatan dan Kesehatan Kerja (K3), dan Fisioterapi ditandai masih estimasi. Sembilan prodi menawarkan kelas internasional (IUP) dengan bahasa pengantar bahasa asing. Program Studi Informatika pada tabel 2025 kini tampil sebagai Teknik Informatika, dan Sains Biomedis serta prodi kesehatan baru sudah tercantum pada tabel 2026.',
+    'Jelajahi program S1 dan D4 berdasarkan fakultas. Pilihan prodi bergantung pada jalur masuk.',
   groups: [
     group(
       'Fakultas Adab dan Ilmu Budaya',

@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 type ProgramDossier = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -19,24 +18,8 @@ const source = (label: string, href: string): Source => ({ label, href })
  * program studi serta dokumen pengumuman SPMB 2026/2027.
  */
 const poltekkesDossier: ProgramDossier = {
-  summary:
-    'Politeknik Kesehatan Kemenkes Malang (Polkesma) berdiri pada 12 November 2001 sebagai ' +
-    'gabungan tujuh akademi kesehatan di Jawa Timur, dengan kantor pusat di Jalan Ijen No. 77 C, ' +
-    'Malang. Sebagai sekolah tinggi vokasi kesehatan milik Kementerian Kesehatan, Polkesma ' +
-    'menyelenggarakan program Diploma III, Sarjana Terapan, dan Pendidikan Profesi di bidang ' +
-    'kesehatan, dengan kampus di Malang, Lawang, Blitar, Trenggalek, Ponorogo, Kediri, dan Jember. ' +
-    'Kampus 1 Jember di Jalan Srikoyo No. 106 menyelenggarakan Program Studi Diploma Tiga ' +
-    'Kebidanan Jember dan Program Studi Sarjana Terapan Kebidanan Jember dengan fokus promotif ' +
-    'dan preventif kesehatan ibu dan anak berbasis keluarga, serta menjadi lahan praktik klinik ' +
-    'bersama RSD dr. Soebandi Jember.',
   note:
-    'Rujukan penerimaan 2026/2027 dan katalog resmi Polkesma. Daftar prodi di bawah mengikuti ' +
-    'memoandum "Program Studi" dan "Sejarah" Polkesma yang menyebut 6 jurusan dengan 20 program ' +
-    'studi per Tahun 2022, sehingga status ini masih dapat berubah. Dalam pengumuman SPMB ' +
-    '2026/2027 yang dirujuk, yang terbuka antara lain Sarjana Terapan Kebidanan Jember, ' +
-    'Sarjana Terapan Kebidanan Malang dan Kediri, serta D3 Keperawatan, Gizi, Rekam Medis, ' +
-    'Asuransi Kesehatan, Analisis Farmasi, dan Teknologi Bank Darah. Cek portal SPMB untuk jalur, ' +
-    'jadwal, dan biaya pendaftaran terbaru.',
+    'Jelajahi program vokasi dan profesi berdasarkan jurusan. Cek portal SPMB untuk prodi yang dibuka di tiap kampus.',
   groups: [
     {
       faculty: 'Jurusan Kebidanan',

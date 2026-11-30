@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type UnyProgramDossier = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -14,10 +13,8 @@ const group = (faculty: string, level: 'S1' | 'D4', names: string): ProgramGroup
 })
 
 const unyDossier: UnyProgramDossier = {
-  summary:
-    'Universitas Negeri Yogyakarta (UNY) berawal dari Fakultas Pedagogik Universitas Gadjah Mada yang dibentuk pada 1955, lalu dilebur bersama Institut Pendidikan Guru Surakarta menjadi IKIP Yogyakarta pada 3 Januari 1963. IKIP Yogyakarta diresmikan berdiri mandiri pada 21 Mei 1964 dan menjadi universitas melalui Keputusan Presiden RI No. 93 Tahun 1999. Pada 20 Oktober 2022 UNY resmi menjadi Perguruan Tinggi Negeri Berbadan Hukum ke-17. Kini UNY menaungi 11 fakultas dan Sekolah Pascasarjana di Campus Karangmalang, Sleman, dengan program sarjana, sarjana terapan, magister, doktor, hingga program profesi guru dan insinyur.',
   note:
-    'Rujukan utama adalah tabel daya tampung penerimaan mahasiswa baru UNY 2026 untuk jenjang S1 (68 prodi) dan D4 (14 prodi), ditambah daftar fakultas resmi UNY. Pengelompokan mengikuti tabel daya tampung PMB, bukan urutan lama: sejak 2023 berdiri Fakultas Kedokteran, sejak 2025 Psikologi dipisah menjadi Fakultas Psikologi, dan Ilmu Politik serta Hukum kini berada di fakultas masing-masing. Program D4 di Fakultas Vokasi dibagi dua lokasi, Kampus Semanu (Gunungkidul) dan Kampus Wates (Kulon Progo), dan beberapa prodi hanya dibuka di satu lokasi. Sebagian prodi juga wajib mengikuti tes khusus, misalnya prodi seni, prodi olahraga, dan prodi kedokteran. Cek kembali lamannya untuk daftar dan daya tampung terbaru.',
+    'Jelajahi program S1 dan D4 berdasarkan fakultas. Program D4 dikelompokkan menurut lokasi kampus.',
   groups: [
     group(
       'Fakultas Ilmu Pendidikan',

@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: string[] }
 type Source = { label: string; href: string }
 
 export type TelkomUniversityDossier = {
-  summary: string
   note: string
   groups: ProgramGroup[]
   sources: Source[]
@@ -11,10 +10,8 @@ export type TelkomUniversityDossier = {
 const source = (label: string, href: string): Source => ({ label, href })
 
 const telkomUniversityDossier: TelkomUniversityDossier = {
-  summary:
-    'Telkom University (Tel-U) adalah perguruan tinggi swasta di Bandung yang berawal dari Institut Teknologi Telkom, dan kini menjalankan program Telkom University National Campus (TUNC) yang menyatukan IT Telkom Jakarta (2023), IT Telkom Surabaya (2023), serta IT Telkom Purwokerto (2024) ke dalam satu entitas. Kampus utama Bandung di Terusan Buah Batu menjadi pusat Sigma Labs dan Bandung Techno Park, dengan fokus pada bidang telekomunikasi, informatika, rekayasa industri, ekonomi digital, komunikasi, dan industri kreatif.',
   note:
-    'Daftar berikut mencakup program sarjana dan vokasi yang berpusat pada Kampus utama Bandung sesuai lokasi yang diwakili di daftar booth Jumanji. Program di Kampus Jakarta, Surabaya, dan Purwokerto dipisahkan pada grup tersendiri dengan label lokasi agar tidak tercampur dengan offerings Bandung. Program PJJ (Pembelajaran Jarak Jauh) dan kelas internasional tersedia pada sebagian prodi; cek kanal admisi resmi untuk jalur, kuota, dan biaya terbaru.',
+    'Jelajahi program sarjana dan vokasi berdasarkan fakultas dan lokasi kampus.',
   groups: [
     {
       faculty: 'Fakultas Teknik Elektro (Kampus Utama Bandung)',

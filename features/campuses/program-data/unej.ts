@@ -2,7 +2,6 @@ type ProgramGroup = { faculty: string; programs: readonly string[] }
 type Source = { label: string; href: string }
 
 export type UnejDossier = {
-  summary: string
   note: string
   groups: readonly ProgramGroup[]
   sources: readonly Source[]
@@ -14,9 +13,8 @@ const group = (faculty: string, names: string): ProgramGroup => ({
 })
 
 export const unejDossier: UnejDossier = {
-  summary:
-    'Universitas Jember (UNEJ) berawal dari gagasan dr. R. Achmad, R. Th. Soengedi, dan R. M. Soerachman yang membentuk Panitia Triumviraat pada 1 April 1957, lalu mendirikan Yayasan Universitas Tawang Alun yang melahirkan Universitas Tawang Alun (UNITA). Berdasarkan Keputusan Menteri PTIP No. 151 Tahun 1964, kampus ini resmi menjadi Universitas Negeri Djember dan kini mengurus 15 fakultas, Program Pascasarjana, serta Kampus Vokasi Jubung. Selain program sarjana di Kampus Tegalboto, UNEJ membuka beberapa prodi di Kampus 2 Bondowoso, Kampus 3 Lumajang, dan Kampus 4 Kota Pasuruan, serta program diploma dan sarjana terapan vokasi.',
-  note: 'Rujukan penerimaan mahasiswa baru 2026 (SNBP dan SNBT) dan katalog Kampus Vokasi. Pengelompokan prodi S1 dan D3 mengikuti tabel UKT resmi UNEJ, sedangkan tiga prodi D4 dikelompokkan di Kampus Vokasi Jubung sesuai katalog vokasi. Sebagian prodi hanya dibuka di jalur tertentu, dan ketersediaan tiap prodi per jalur dapat berbeda setiap tahun. Cek kembali pada lamannya untuk daftar terbaru.',
+  note:
+    'Jelajahi program S1, D4, dan D3 berdasarkan fakultas atau kampus.',
   groups: [
     group('Fakultas Hukum', 'S1 Ilmu Hukum'),
     group(
