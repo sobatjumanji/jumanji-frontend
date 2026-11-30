@@ -119,12 +119,6 @@ export const campusIntros: Readonly<Record<string, CampusIntro | undefined>> = {
     studies: 'Polinema menawarkan pendidikan vokasi di bidang teknik, informatika, akuntansi, dan bisnis. Selain di Malang, programnya juga tersedia di Kediri, Lumajang, dan',
     location: 'Pamekasan',
   },
-  'tel-u': {
-    history: 'berdiri dari penggabungan empat perguruan tinggi di Bandung pada',
-    milestone: '2013',
-    studies: 'Pilihan studinya mencakup telekomunikasi, informatika, bisnis, komunikasi, dan desain. Selain di Bandung, Tel-U juga memiliki kampus di Jakarta, Surabaya, dan',
-    location: 'Purwokerto',
-  },
   uns: {
     history: 'diresmikan di Surakarta pada',
     milestone: '11 Maret 1976',

@@ -60,33 +60,10 @@ INSERT INTO photo_portal.scopes (slug, name, kind) VALUES
   ('uinsa', 'UIN Sunan Ampel Surabaya', 'campus'),
   ('uny', 'Universitas Negeri Yogyakarta', 'campus'),
   ('ipb', 'Institut Pertanian Bogor', 'campus'),
-  ('tel-u', 'Universitas Telkom', 'campus'),
   ('poltekkes', 'Poltekkes Kemenkes Malang', 'campus'),
   ('uns', 'Universitas Sebelas Maret', 'campus'),
+  ('pens', 'Politeknik Elektronika Negeri Surabaya', 'campus'),
   ('panitia', 'Panitia Jumanji', 'committee')
 ON CONFLICT (slug) DO NOTHING;
-
-INSERT INTO photo_portal.people (scope, role, name) VALUES
-  ('unesa', 'koji', 'Mochamad Ijlal Dzilfakhri'),
-  ('unair', 'koji', 'Daniswara Wahyu Prasetya'),
-  ('its', 'koji', 'Adi Kurnia Nugroho'),
-  ('ub', 'koji', 'Dawam Alfarabbi'),
-  ('polinema', 'koji', 'Aldisyah Chaidar Rahman'),
-  ('umj', 'koji', 'Juan Amir'),
-  ('uinkhas', 'koji', 'Saifana Nuril'),
-  ('uinsuka', 'koji', 'Alisa Talita Rafa M'),
-  ('ui', 'koji', 'Daffa Akbar Pradana'),
-  ('polije', 'koji', 'Sonya Aliya'),
-  ('unpad', 'koji', 'Muhammad Ilfan Enggal W'),
-  ('itb', 'koji', 'Oryza Adiwidia'),
-  ('unej', 'koji', 'Muhammad Irfan Abdillah'),
-  ('uinma', 'koji', 'Ferdyan Fauzi Al Hafidzi'),
-  ('ugm', 'koji', 'Fakhruddin Ahmad'),
-  ('um', 'koji', 'Syifa Naura Zahro'),
-  ('uinsa', 'koji', 'Anisa Nadifatul Qolbi'),
-  ('uny', 'koji', 'Habibi Ahmad Rafy'),
-  ('ipb', 'koji', 'Abdullah Salman'),
-  ('tel-u', 'koji', 'Alfi Hazimul F')
-ON CONFLICT (scope) WHERE role = 'koji' DO NOTHING;
 
 COMMIT;

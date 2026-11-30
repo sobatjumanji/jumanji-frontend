@@ -372,20 +372,21 @@ export const campuses: Campus[] = [
     },
   },
   {
-    slug: 'tel-u',
-    short: 'TEL-U',
-    name: 'Telkom University',
-    city: 'Bandung',
-    type: 'Swasta',
-    logo: '/logos/telu.png',
-    tone: 'magenta',
+    slug: 'pens',
+    short: 'PENS',
+    name: 'Politeknik Elektronika Negeri Surabaya',
+    city: 'Surabaya',
+    type: 'Negeri',
+    logo: '/logos/pens.png',
+    tone: 'cyan',
     coordinator: null,
     booth: null,
     instagram: null,
     programs: [],
     dossier: {
       summary:
-        'Telkom University berada di Bandung. Mampir ke booth TEL-U untuk berbagi bidang yang kamu minati dan bertanya kepada delegasi tentang cara mencari program studi yang sesuai.',
+        'Kenali pilihan studi vokasi di PENS, dari elektronika dan informatika hingga multimedia. ' +
+        'Bandingkan jenjang D3 dan Sarjana Terapan untuk menemukan program yang sesuai minatmu.',
     },
   },
   {
@@ -418,13 +419,13 @@ export const campusWebsites: Readonly<Record<string, string | undefined>> = {
   unej: 'https://unej.ac.id/',
   unpad: 'https://www.unpad.ac.id/',
   itb: 'https://www.itb.ac.id/',
-  'tel-u': 'https://telkomuniversity.ac.id/',
   ipb: 'https://www.ipb.ac.id/',
   ui: 'https://www.ui.ac.id/',
   uinsuka: 'https://uin-suka.ac.id/',
   ugm: 'https://ugm.ac.id/',
   uny: 'https://www.uny.ac.id/',
   poltekkes: 'https://www.poltekkes-malang.ac.id/',
+  pens: 'https://www.pens.ac.id/',
   uns: 'https://uns.ac.id/',
 }
 

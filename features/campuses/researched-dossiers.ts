@@ -2,7 +2,6 @@ import ipb from './program-data/ipb'
 import itb from './program-data/itb'
 import polije from './program-data/polije'
 import poltekkes from './program-data/poltekkes'
-import telU from './program-data/tel-u'
 import ugm from './program-data/ugm'
 import ui from './program-data/ui'
 import uinsuka from './program-data/uinsuka'
@@ -35,7 +34,6 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
   itb,
   polije,
   poltekkes,
-  'tel-u': telU,
   ugm,
   ui,
   uinsuka,
@@ -43,6 +41,17 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
   unpad,
   uns,
   uny,
+  pens: {
+    note: 'Bandingkan program D3 dan Sarjana Terapan (D4) di kampus utama PENS, Surabaya.',
+    sources: [
+      source('Penerimaan Mahasiswa Baru PENS', 'https://pmb.pens.ac.id/'),
+      source('Program studi dan daya tampung PENS', 'https://pmb.pens.ac.id/index.php/dayatampung/'),
+    ],
+    groups: [
+      group('Diploma Tiga (D3)', 'D3', 'Teknik Elektronika | Teknik Telekomunikasi | Teknik Elektro Industri | Teknik Informatika | Teknologi Multimedia dan Broadcasting'),
+      group('Sarjana Terapan (D4)', 'D4', 'Teknik Elektronika | Teknik Telekomunikasi | Teknik Elektro Industri | Teknik Informatika | Teknik Mekatronika | Teknik Komputer | Sistem Pembangkit Energi | Teknologi Game | Teknologi Rekayasa Internet | Sains Data Terapan | Teknologi Rekayasa Multimedia | Bisnis Digital | Teknologi Rekayasa Perancangan Manufaktur | Teknologi Rekayasa Keselamatan (K3)'),
+    ],
+  },
   unesa: {
     note:
       'Jelajahi program S1 dan D4 berdasarkan fakultas. Pilihan di Magetan ditampilkan terpisah.',
