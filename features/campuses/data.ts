@@ -344,7 +344,7 @@ export const campuses: Campus[] = [
     slug: 'poltekkes',
     short: 'POLTEKKES',
     name: 'Poltekkes Kemenkes Malang',
-    city: 'Jember',
+    city: 'Malang',
     type: 'Negeri',
     logo: '/logos/poltekkes.png',
     tone: 'mint',
