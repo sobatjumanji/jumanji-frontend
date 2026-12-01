@@ -24,7 +24,7 @@ export function database() {
   return db
 }
 
-export type Role = 'soji' | 'koji' | 'minji' | 'panji' | 'pacil' | 'koorwil'
+export type Role = 'soji' | 'koji' | 'panitia'
 
 export type PersonRow = {
   id: string

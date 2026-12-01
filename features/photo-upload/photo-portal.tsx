@@ -46,8 +46,8 @@ export function PhotoPortal() {
   const person = people.find((person) => person.id === personId)
   const disabled = busy !== null
   const accessTitle = campusRole ? 'Akses kampus' : 'Akses Panitia'
-  const detailLabel = campusRole ? 'Jurusan' : 'Jabatan'
-  const uploadReady = Boolean(person && !person.uploadedAt && draft.output && draft.outputUrl && detail.trim() && !disabled)
+  const profileDetail = campusRole ? detail.trim() : person?.detail
+  const uploadReady = Boolean(person && !person.uploadedAt && draft.output && draft.outputUrl && (!campusRole || profileDetail) && !disabled)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,7 +56,7 @@ export function PhotoPortal() {
       setSession(next)
       if (!campusChanged.current && next.scope && next.scope !== panitiaScope) setCampusSlug(next.scope)
       if (!roleChanged.current) {
-        const firstRole = next.people[0]?.role ?? (next.scope === panitiaScope ? 'minji' : 'soji')
+        const firstRole = next.people[0]?.role ?? (next.scope === panitiaScope ? 'panitia' : 'soji')
         setRole(roles.find((option) => option.id === firstRole) ?? roles[0])
       }
     }).catch(() => {
@@ -139,7 +139,7 @@ export function PhotoPortal() {
   function selectPerson(id: string) {
     if (personId && personId !== id) draft.clear()
     setPersonId(id)
-    setDetail(campusRole ? '' : people.find((entry) => entry.id === id)?.detail ?? '')
+    setDetail('')
     setUploadError('')
     setMessage('')
   }
@@ -152,12 +152,12 @@ export function PhotoPortal() {
     setMessage('')
     const data = new FormData()
     data.set('personId', person.id)
-    data.set('detail', detail.trim())
+    if (campusRole) data.set('detail', detail.trim())
     data.set('photo', draft.output.blob, role.id === 'soji' ? 'foto-soji.jpg' : `foto-${role.id}.png`)
     try {
       const { person: saved } = await portalRequest<{ person: Person }>('upload', { method: 'POST', body: data })
       setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
-      setDetail(campusRole ? '' : saved.detail)
+      setDetail('')
     } catch (error) {
       if (error instanceof PortalError && error.status === 409) {
         setUploadError(`Foto untuk nama ini sudah pernah diunggah. ${replacement}`)
@@ -165,7 +165,7 @@ export function PhotoPortal() {
           const next = await portalRequest<PortalSession>('session')
           setSession(next)
           if (next.people.find((entry) => entry.id === person.id)?.uploadedAt) {
-            if (campusRole) setDetail('')
+            setDetail('')
             draft.clear()
             setUploadError('')
           }
@@ -205,7 +205,7 @@ export function PhotoPortal() {
             <legend className="sr-only">Peran di Jumanji</legend>
             {(['kampus', 'panitia'] as const).map((group) => (
               <div key={group} className={styles.roleGroup}>
-                <span><PortalIcon name={group === 'kampus' ? 'campus' : 'team'} /> {group === 'kampus' ? 'Delegasi kampus' : 'Tim Jumanji'}</span>
+                <span><PortalIcon name={group === 'kampus' ? 'campus' : 'team'} /> {group === 'kampus' ? 'Delegasi kampus' : 'Panitia'}</span>
                 <div>
                   {roles.filter((option) => option.group === group).map((option) => (
                     <label key={option.id} className={styles.roleControl}>
@@ -219,11 +219,11 @@ export function PhotoPortal() {
           </fieldset>
         </Step>
 
-        <PlacementPreview role={role} campus={campus} name={person?.name} detail={person && detail.trim()} draft={draft} />
+        <PlacementPreview role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} />
 
         <div className={styles.workflow}>
           <Step number="02" title={accessTitle} id="akses">
-            <p className={styles.copy}>{campusRole ? 'Pilih kampus dan gunakan kata sandi khusus kampusmu.' : 'Minji, Panji, Pacil, dan Koorwil menggunakan kata sandi Panitia, bukan kata sandi kampus.'}</p>
+            <p className={styles.copy}>{campusRole ? 'Pilih kampus dan gunakan kata sandi khusus kampusmu.' : 'Semua anggota Panitia menggunakan kata sandi Panitia, bukan kata sandi kampus.'}</p>
             {open ? (
               <div className={styles.accessStatus}>
                 <span><PortalIcon name="check" /> Akses {scopeLabel} terbuka</span>
@@ -263,10 +263,13 @@ export function PhotoPortal() {
                       {people.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.uploadedAt ? ' — sudah unggah' : ''}</option>)}
                     </select>
                   </label>
-                  {person && (
-                    <label>{detailLabel}
-                      <input className={cn('input-paper', styles.input)} value={detail} autoComplete={campusRole ? 'off' : undefined} required maxLength={120} disabled={disabled || Boolean(person.uploadedAt)} placeholder={campusRole ? 'Tulis jurusan lengkap' : 'Tulis jabatanmu'} onChange={(event) => setDetail(event.target.value)} />
+                  {person && campusRole && (
+                    <label>Jurusan
+                      <input className={cn('input-paper', styles.input)} value={detail} autoComplete="off" required maxLength={120} disabled={disabled || Boolean(person.uploadedAt)} placeholder="Tulis jurusan lengkap" onChange={(event) => setDetail(event.target.value)} />
                     </label>
+                  )}
+                  {person && !campusRole && (
+                    <p className={styles.copy}><strong>Jabatan:</strong> {person.detail || 'Belum ditetapkan. Hubungi Panitia.'}</p>
                   )}
                   {!person && <p className={styles.copy}>Nama tidak ada di daftar? Hubungi Panitia.</p>}
                 </div>

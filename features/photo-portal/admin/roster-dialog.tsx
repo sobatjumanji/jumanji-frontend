@@ -3,7 +3,7 @@ import { Info } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 import { AdminIcon } from './admin-icons'
 import {
-  campusRoles, roleLabels, scopeName, staffRoles, staffScope,
+  campusRoles, roleLabels, scopeName, staffScope,
   type AdminPerson, type CampusScope, type RosterEdit,
 } from './model'
 
@@ -22,7 +22,7 @@ export function ActionDialog({ action, campuses, busy, error, onCancel, onSave, 
   const [role, setRole] = useState<AdminPerson['role'] | ''>(() => person?.role ?? '')
   const isStaff = scope === staffScope
   const isForm = action.kind === 'add' || action.kind === 'edit'
-  const roles = isStaff ? staffRoles : campusRoles
+  const selectedRole = isStaff ? staffScope : role
   const title = {
     add: 'Tambah peserta', edit: 'Ubah data peserta', photo: 'Hapus foto?', remove: 'Hapus peserta?',
   }[action.kind]
@@ -57,7 +57,7 @@ export function ActionDialog({ action, campuses, busy, error, onCancel, onSave, 
       nameField.reportValidity()
       return
     }
-    if (scope && role) onSave({ scope, role, name, detail })
+    if (scope && selectedRole) onSave({ scope, role: selectedRole, name, detail })
   }
 
   return (
@@ -99,18 +99,20 @@ export function ActionDialog({ action, campuses, busy, error, onCancel, onSave, 
                     </optgroup>
                   </select>
                 </label>
-                <label className="photo-admin-field">Peran
-                  <select className="photo-admin-input" required disabled={!scope} value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
-                    <option value="" disabled>Pilih peran</option>
-                    {roles.map((value) => <option key={value} value={value}>{roleLabels[value]}</option>)}
-                  </select>
-                </label>
+                {!isStaff && (
+                  <label className="photo-admin-field">Peran
+                    <select className="photo-admin-input" required disabled={!scope} value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
+                      <option value="" disabled>Pilih peran</option>
+                      {campusRoles.map((value) => <option key={value} value={value}>{roleLabels[value]}</option>)}
+                    </select>
+                  </label>
+                )}
               </div>
             )}
             <label className="photo-admin-field">Nama lengkap
               <input className="photo-admin-input" name="name" defaultValue={person?.name} maxLength={120} required data-initial-focus={scope ? '' : undefined} onInput={(event) => event.currentTarget.setCustomValidity('')} />
             </label>
-            <label className="photo-admin-field">Keterangan <span>(opsional)</span>
+            <label className="photo-admin-field">{isStaff ? 'Jabatan' : 'Keterangan'} <span>(opsional)</span>
               <input className="photo-admin-input" name="detail" defaultValue={person?.detail} maxLength={120} placeholder={isStaff ? 'Contoh: Divisi Dokumentasi' : 'Contoh: Teknik Informatika'} />
             </label>
           </fieldset>

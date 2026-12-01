@@ -1,10 +1,7 @@
 export const roles = [
   { id: 'soji', label: 'Soji', placement: 'Daftar Sobat Jumanji', group: 'kampus' },
   { id: 'koji', label: 'Koji', placement: 'Bagian atas halaman kampus', group: 'kampus' },
-  { id: 'minji', label: 'Minji', placement: 'Kartu Minji', group: 'panitia' },
-  { id: 'panji', label: 'Panji', placement: 'Kartu Panji', group: 'panitia' },
-  { id: 'pacil', label: 'Pacil', placement: 'Kartu Pacil', group: 'panitia' },
-  { id: 'koorwil', label: 'Koorwil', placement: 'Kartu Koorwil', group: 'panitia' },
+  { id: 'panitia', label: 'Panitia', placement: 'Kartu Panitia', group: 'panitia' },
 ] as const
 
 export type Role = (typeof roles)[number]

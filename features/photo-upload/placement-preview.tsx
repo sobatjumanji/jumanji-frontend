@@ -86,7 +86,7 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
                 <div className={styles.staffPicture}><Portrait url={url} /></div>
                 <div className={styles.staffCaption}>
                   <span className={cn('label label--pearl', styles.staffLabel)}>{role.label}</span>
-                  <strong>{name || 'Nama kamu'}</strong><p>{detail || 'Jabatan kamu'}</p>
+                  <strong>{name || 'Nama kamu'}</strong><p>{detail || (name ? 'Jabatan belum ditetapkan' : 'Jabatan sesuai daftar Panitia')}</p>
                 </div>
               </div>
             </div>

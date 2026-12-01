@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS photo_portal.people (
   scope_kind text GENERATED ALWAYS AS (
     CASE WHEN role IN ('soji', 'koji') THEN 'campus' ELSE 'committee' END
   ) STORED,
-  role text NOT NULL CHECK (role IN ('soji', 'koji', 'minji', 'panji', 'pacil', 'koorwil')),
+  role text NOT NULL CHECK (role IN ('soji', 'koji', 'panitia')),
   name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
   detail text NOT NULL DEFAULT '' CHECK (char_length(detail) <= 120),
   uploaded_at timestamptz,

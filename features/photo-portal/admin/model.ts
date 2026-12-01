@@ -1,7 +1,7 @@
 export type AdminPerson = {
   id: string
   scope: string
-  role: 'soji' | 'koji' | 'minji' | 'panji' | 'pacil' | 'koorwil'
+  role: 'soji' | 'koji' | 'panitia'
   name: string
   detail: string
   uploadedAt: string | null
@@ -13,14 +13,10 @@ export type RosterEdit = { scope: string; role: AdminPerson['role']; name: strin
 
 export const staffScope = 'panitia'
 export const campusRoles = ['soji', 'koji'] as const
-export const staffRoles = ['minji', 'panji', 'pacil', 'koorwil'] as const
 export const roleLabels: Record<AdminPerson['role'], string> = {
   soji: 'Soji',
   koji: 'Koji',
-  minji: 'Minji',
-  panji: 'Panji',
-  pacil: 'Pacil',
-  koorwil: 'Koorwil',
+  panitia: 'Panitia',
 }
 
 export const hasPhoto = (person: AdminPerson) => Boolean(person.uploadedAt || person.driveFileId)

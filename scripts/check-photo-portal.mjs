@@ -40,12 +40,14 @@ assert(unair.people.every((person) => person.scope === 'unair' && !Object.hasOwn
 const admin = await request('admin-access', 200, {
   method: 'POST', data: { username: process.env.PHOTO_ADMIN_USERNAME || 'itdev', password: adminPassword },
 })
-assert.equal(admin.people.length, 20) // Only continuing campuses have seeded Koji.
+const campusPeople = admin.people.filter(({ scope }) => scope !== 'panitia')
+assert.equal(campusPeople.length, 20) // Only continuing campuses have seeded Koji.
 assert(admin.people.every(({ scope }) => !['umm', 'uii', 'uinwasongo', 'uinsyarif'].includes(scope)))
 await request('access', 400, { method: 'POST', data: { scope: 'umm', secret: 'retired' } })
-assert(admin.people.every((person) => person.role === 'koji'))
+assert(campusPeople.every((person) => person.role === 'koji'))
+assert(admin.people.every((person) => person.scope !== 'panitia' || person.role === 'panitia'))
 assert.equal(unair.people.length, 1)
-await request('roster', 400, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'panji', name: 'Test' } })
+await request('roster', 400, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'panitia', name: 'Test' } })
 await request('roster', 409, { method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'koji', name: 'Test' } })
 const { person } = await request('roster', 201, {
   method: 'POST', cookie: admin.cookie, data: { scope: 'unair', role: 'soji', name: `Uji Soji ${Date.now()}` },

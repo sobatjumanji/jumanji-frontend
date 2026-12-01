@@ -88,7 +88,7 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 
 ## Portal pengumpulan foto
 
-- `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk Minji, Panji, Pacil, dan Koorwil. Tidak perlu akun pribadi. Foto dan pratinjau tetap di perangkat sampai peserta menekan tombol unggah.
+- `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Foto dan pratinjau tetap di perangkat sampai peserta menekan tombol unggah.
 - `/admin-foto` — lacak foto per kampus, kelola daftar nama, buka file Drive, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
 - Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode. Nama dan foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau panitia.
 
@@ -108,6 +108,8 @@ menjalankan verifikasi BotID.
 4. Opsional: atur `PHOTO_PORTAL_CLOSES_AT` ke timestamp ISO 8601 dengan zona waktu. Peserta tidak bisa membuka akses baru atau mengunggah setelah waktu itu; dashboard tetap bisa dipakai. Untuk mencabut sesi yang sudah aktif, ganti kode terkait atau rotasi `PHOTO_SESSION_KEY`.
 
 Untuk database yang sudah ada, jalankan [`db/migrations/002-campus-roster.sql`](db/migrations/002-campus-roster.sql) dan [`db/migrations/003-pens-scope.sql`](db/migrations/003-pens-scope.sql) jika belum diterapkan. Keduanya hanya menambah cakupan kampus, tanpa mengubah peserta atau status unggahan. Jalankan juga [`db/migrations/004-remove-telkom-scope.sql`](db/migrations/004-remove-telkom-scope.sql) untuk menghapus cakupan Telkom yang kosong. Sebelum deploy, tambahkan kode unik untuk `pens` dan hapus `tel-u` dari `PHOTO_SCOPE_SECRETS`.
+
+Jalankan [`db/migrations/005-panitia-roster.sql`](db/migrations/005-panitia-roster.sql) sebelum deploy versi yang memakai satu peran Panitia. Migrasi ini menggabungkan peran Minji, Panji, Pacil, dan Koorwil menjadi `panitia`, lalu menambahkan daftar Panitia beserta jabatannya tanpa menduplikasi nama yang sudah ada. Foto Panitia tetap privat dan tidak otomatis tampil di `/panitia`.
 
 Untuk menyiapkan impor roster, jalankan `python scripts/extract-campus-roster.py /path/to/roster.xlsx` dengan `openpyxl` terpasang. Skrip membaca `NAMA` dan `ANGKATAN` serta mengklasifikasikan sel nama berwarna kuning sebagai Koji. Simpan hasil JSON di luar repositori dengan izin terbatas; jangan commit workbook atau hasil ekstraksinya. Data peserta hanya disimpan di skema privat `photo_portal`.
 

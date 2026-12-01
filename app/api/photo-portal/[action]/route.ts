@@ -13,7 +13,6 @@ export const maxDuration = 60
 
 type Context = RouteContext<'/api/photo-portal/[action]'>
 const campusRoles = new Set(['soji', 'koji'])
-const staffRoles = new Set(['minji', 'panji', 'pacil', 'koorwil'])
 const methods: Record<string, string> = {
   session: 'GET', access: 'POST', leave: 'POST', upload: 'POST, DELETE',
   admin: 'GET', 'admin-access': 'POST', 'admin-leave': 'POST', roster: 'POST, PATCH, DELETE',
@@ -96,7 +95,7 @@ async function submitPhoto(request: Request) {
   requireUploadsOpen()
   const form = await photoForm(request)
   const id = personId(form.get('personId'))
-  const detail = text(form.get('detail'))
+  const campusDetail = scope === 'panitia' ? null : text(form.get('detail'))
   const sql = database()
   let driveId: string | undefined
   try {
@@ -110,7 +109,7 @@ async function submitPhoto(request: Request) {
       driveId = await driveFileId()
       await driveUpload(driveId, data, mime, scope, current.role, id)
       const [updated] = await tx<PersonRow[]>`
-        UPDATE photo_portal.people SET detail = ${detail}, uploaded_at = now(), drive_file_id = ${driveId}
+        UPDATE photo_portal.people SET detail = ${campusDetail ?? current.detail}, uploaded_at = now(), drive_file_id = ${driveId}
         WHERE id = ${id} RETURNING *
       `
       return updated
@@ -154,7 +153,7 @@ async function changeRoster(request: Request) {
   if (request.method === 'POST') {
     const scope = text(data.scope, 32)
     const role = text(data.role, 16)
-    if (!validScope(scope) || !(scope === 'panitia' ? staffRoles : campusRoles).has(role)) {
+    if (!validScope(scope) || !(scope === 'panitia' ? role === 'panitia' : campusRoles.has(role))) {
       throw new PortalError(400, 'Peran tidak sesuai dengan kelompok yang dipilih.')
     }
     const name = text(data.name)
