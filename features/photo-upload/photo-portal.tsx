@@ -47,7 +47,9 @@ export function PhotoPortal() {
   const disabled = busy !== null
   const accessTitle = campusRole ? 'Akses kampus' : 'Akses Panitia'
   const profileDetail = campusRole && !person?.uploadedAt ? detail.trim() : person?.detail
-  const savedPhotoUrl = person?.uploadedAt ? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}` : undefined
+  const savedPhotoUrl = person?.uploadedAt
+    ? person.photoUrl ?? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}`
+    : undefined
   const previewKey = person?.uploadedAt ? `${person.id}:${person.uploadedAt}` : 'draft'
   const uploadReady = Boolean(person && !person.uploadedAt && draft.output && draft.outputUrl && (!campusRole || profileDetail) && !disabled)
 
@@ -292,6 +294,7 @@ export function PhotoPortal() {
                 <>
                   <PhotoEditor role={role} profileName={person?.name} draft={draft} disabled={disabled} />
                   <div className={styles.submitRow}>
+                    <p>Jika foto dibagikan lewat tautan publik, siapa pun yang memiliki tautannya bisa membukanya tanpa masuk.</p>
                     <button type="submit" className="btn btn-violet" disabled={!uploadReady}>
                       <PortalIcon name="upload" className="size-5" /> {busy === 'upload' ? 'Mengunggah…' : 'Unggah foto'}
                     </button>

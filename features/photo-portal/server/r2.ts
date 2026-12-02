@@ -22,10 +22,23 @@ export function r2Config() {
   return config
 }
 
+function objectPath(key: string) {
+  return key.split('/').map(encodeURIComponent).join('/')
+}
+
+export function r2PublicUrl(key: string) {
+  const configured = process.env.R2_PUBLIC_ORIGIN?.trim()
+  if (!configured) return null
+  const url = new URL(configured)
+  if (url.protocol !== 'https:' || configured.replace(/\/$/, '') !== url.origin) {
+    throw new Error('R2_PUBLIC_ORIGIN must be an HTTPS origin')
+  }
+  return `${url.origin}/${objectPath(key)}`
+}
+
 async function objectRequest(key: string, init: RequestInit) {
   const { client, bucketUrl } = r2Config()
-  const path = key.split('/').map(encodeURIComponent).join('/')
-  const request = await client.sign(`${bucketUrl}/${path}`, init)
+  const request = await client.sign(`${bucketUrl}/${objectPath(key)}`, init)
   return fetch(request, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12_000) })
 }
 

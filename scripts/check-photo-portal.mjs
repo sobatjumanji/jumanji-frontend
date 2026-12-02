@@ -78,6 +78,17 @@ await upload(400, unair.cookie, koji.id, opaque, 'image/png')
 const saved = await upload(201, unair.cookie, person.id, square, 'image/jpeg')
 assert(saved.person.uploadedAt && !Object.hasOwn(saved.person, 'driveFileId'))
 assert(!Object.hasOwn(saved.person, 'r2ObjectKey'))
+if (process.env.R2_PUBLIC_ORIGIN) {
+  const url = new URL(saved.person.photoUrl)
+  assert.equal(url.origin, new URL(process.env.R2_PUBLIC_ORIGIN).origin)
+  assert.match(url.pathname, new RegExp(`^/photos/${person.id}/[a-f0-9-]+\\.jpg$`))
+  assert.equal(url.search, '')
+  const publicPhoto = await fetch(url, { credentials: 'omit', redirect: 'error' })
+  assert.equal(publicPhoto.status, 200)
+  assert.deepEqual(Buffer.from(await publicPhoto.arrayBuffer()), square)
+} else {
+  assert.equal(saved.person.photoUrl, null)
+}
 assert.equal((await request('session', 200, { cookie: unair.cookie })).people.find((p) => p.id === person.id).detail, 'Jurusan untuk uji portal')
 await preview(401, undefined, person.id)
 await preview(404, its.cookie, person.id)

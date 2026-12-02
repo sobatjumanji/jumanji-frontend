@@ -337,7 +337,7 @@ function PersonRow({ person, campuses, disabled, onAction }: {
       </div>
       <div className="photo-admin-person-actions">
         {uploaded && (
-          <a className="photo-admin-row-button" href={`/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat foto ${person.name} (tab baru)`}>Lihat foto <ArrowUpRight /></a>
+          <a className="photo-admin-row-button" href={person.photoUrl ?? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat foto ${person.name} (tab baru)`}>Lihat foto <ArrowUpRight /></a>
         )}
         <button type="button" className="photo-admin-row-button" disabled={disabled} aria-label={`Ubah data ${person.name}`} onClick={() => onAction({ kind: 'edit', person })}><AdminIcon name="edit" /> Ubah</button>
         {uploaded ? (

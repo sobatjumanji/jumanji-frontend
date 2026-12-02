@@ -88,8 +88,8 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 
 ## Portal pengumpulan foto
 
-- `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Draf tetap di perangkat sampai diunggah. Pilih nama yang sudah mengunggah untuk melihat foto tersimpan beserta jurusan atau jabatan. Akses tetap dibatasi per kampus atau Panitia, bukan per orang.
-- `/admin-foto` — lacak foto per kampus, kelola daftar nama, lihat foto privat, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
+- `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Draf tetap di perangkat sampai diunggah. Pilih nama yang sudah mengunggah untuk melihat foto tersimpan beserta jurusan atau jabatan. Akses daftar nama tetap dibatasi per kampus atau Panitia, bukan per orang. Jika foto disajikan melalui domain publik R2, siapa pun yang memiliki tautan lengkapnya bisa melihat foto tanpa masuk.
+- `/admin-foto` — lacak foto per kampus, kelola daftar nama, lihat foto tersimpan, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
 - Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode. Nama dan foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau panitia.
 
 ### BotID di Vercel
@@ -109,7 +109,7 @@ menjalankan verifikasi BotID.
 
 Untuk database yang sudah ada, jalankan [`db/migrations/002-campus-roster.sql`](db/migrations/002-campus-roster.sql) dan [`db/migrations/003-pens-scope.sql`](db/migrations/003-pens-scope.sql) jika belum diterapkan. Keduanya hanya menambah cakupan kampus, tanpa mengubah peserta atau status unggahan. Jalankan juga [`db/migrations/004-remove-telkom-scope.sql`](db/migrations/004-remove-telkom-scope.sql) untuk menghapus cakupan Telkom yang kosong. Sebelum deploy, tambahkan kode unik untuk `pens` dan hapus `tel-u` dari `PHOTO_SCOPE_SECRETS`.
 
-Jalankan [`db/migrations/005-panitia-roster.sql`](db/migrations/005-panitia-roster.sql) sebelum deploy versi yang memakai satu peran Panitia. Migrasi ini menggabungkan peran Minji, Panji, Pacil, dan Koorwil menjadi `panitia`, lalu menambahkan daftar Panitia beserta jabatannya tanpa menduplikasi nama yang sudah ada. Foto Panitia tetap privat dan tidak otomatis tampil di `/panitia`.
+Jalankan [`db/migrations/005-panitia-roster.sql`](db/migrations/005-panitia-roster.sql) sebelum deploy versi yang memakai satu peran Panitia. Migrasi ini menggabungkan peran Minji, Panji, Pacil, dan Koorwil menjadi `panitia`, lalu menambahkan daftar Panitia beserta jabatannya tanpa menduplikasi nama yang sudah ada. Foto Panitia tidak otomatis tampil di `/panitia`.
 
 Untuk menyiapkan impor roster, jalankan `python scripts/extract-campus-roster.py /path/to/roster.xlsx` dengan `openpyxl` terpasang. Skrip membaca `NAMA` dan `ANGKATAN` serta mengklasifikasikan sel nama berwarna kuning sebagai Koji. Simpan hasil JSON di luar repositori dengan izin terbatas; jangan commit workbook atau hasil ekstraksinya. Data peserta hanya disimpan di skema privat `photo_portal`.
 
@@ -117,10 +117,12 @@ Untuk migrasi data contoh lama, jalankan aplikasi versi baru terlebih dahulu, la
 
 ### Cloudflare R2 dan migrasi Google Drive
 
-1. Buat bucket privat dengan kelas penyimpanan **Standard**. Jangan aktifkan `r2.dev` atau domain publik. Buat token **Object Read & Write** khusus bucket itu. Isi `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, dan `R2_SECRET_ACCESS_KEY` di environment server Vercel dan di `.env.local` untuk menjalankan migrasi. Gunakan bucket terpisah untuk pengujian.
+1. Buat bucket khusus foto portal dengan kelas penyimpanan **Standard**. Biarkan `r2.dev` nonaktif. Buat token **Object Read & Write** khusus bucket itu. Isi `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, dan `R2_SECRET_ACCESS_KEY` di environment server Vercel dan di `.env.local` untuk menjalankan migrasi. Gunakan bucket terpisah untuk pengujian.
 2. Untuk database yang sudah ada, jalankan [`db/migrations/006-photo-storage-r2.sql`](db/migrations/006-photo-storage-r2.sql) sebelum deploy. Versi baru menyimpan unggahan baru di R2 dan masih bisa membaca foto lama di Drive. Pertahankan `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, dan `GOOGLE_DRIVE_REFRESH_TOKEN` selama masih ada referensi Drive.
 3. Setelah versi baru aktif, jalankan `pnpm photo:migrate-r2` untuk menghitung referensi Drive tanpa mengubah data. Pastikan database, bucket, dan kredensial mengarah ke lingkungan yang sama. Jalankan `pnpm photo:migrate-r2 --apply` untuk menyalin foto lama. Skrip memverifikasi isi salinan sebelum mengubah referensi database; jurusan/jabatan, waktu unggah, dan file sumber di Drive tetap utuh. Ulangi bila ada kegagalan dan periksa hingga jumlah referensi Drive tersisa nol.
 4. Uji foto lama dan unggahan baru dari `/upload-foto` dan `/admin-foto`. Pastikan admin dapat menghapus unggahan uji dan peserta dapat mengunggah ulang. Jika tidak ada lagi referensi Drive, kredensial Drive tidak diperlukan oleh portal ini. Salinan lama di Drive tetap privat; kelola retensinya secara terpisah. Jangan rollback ke versi sebelum dukungan R2 setelah ada referensi R2.
+
+Untuk menyajikan foto langsung dari Cloudflare, hubungkan domain publik ke bucket khusus portal dan atur `R2_PUBLIC_ORIGIN=https://cdn.jumanji.id` di Vercel Production, lalu deploy ulang. Tautan foto R2 tidak kedaluwarsa dan dapat dibuka tanpa sesi; daftar nama dan perubahan unggahan tetap memerlukan akses portal. Jika variabel ini kosong atau foto masih di Drive, portal menggunakan pratinjau terautentikasi. Mengosongkan variabel tidak mematikan domain publik di Cloudflare.
 
 Postgres menyimpan nama, peran, jurusan/jabatan, waktu unggah, dan referensi penyimpanan, bukan berkas gambar. Satu nama punya satu foto. Bagikan kode per kampus secara pribadi dan tentukan kapan foto dan data dikosongkan setelah acara.
 

@@ -1,4 +1,5 @@
 import postgres from 'postgres'
+import { r2PublicUrl } from './r2'
 import { photoScopeSlugs } from './scopes'
 import { supabasePoolerCa } from './supabase-ca'
 
@@ -37,7 +38,7 @@ export type PersonRow = {
   r2_object_key: string | null
 }
 
-type ProfileRow = Omit<PersonRow, 'drive_file_id' | 'r2_object_key'>
+type ProfileRow = Omit<PersonRow, 'drive_file_id'>
 
 export function personJson(row: ProfileRow) {
   return {
@@ -47,13 +48,14 @@ export function personJson(row: ProfileRow) {
     name: row.name,
     detail: row.detail,
     uploadedAt: row.uploaded_at?.toISOString() ?? null,
+    photoUrl: row.r2_object_key ? r2PublicUrl(row.r2_object_key) : null,
   }
 }
 
 export async function roster(scope?: string) {
   const sql = database()
   const rows = await sql<ProfileRow[]>`
-    SELECT id, scope, role, name, detail, uploaded_at
+    SELECT id, scope, role, name, detail, uploaded_at, r2_object_key
     FROM photo_portal.people
     ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
     ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id

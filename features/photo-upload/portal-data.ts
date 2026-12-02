@@ -13,6 +13,7 @@ export type Person = {
   name: string
   detail: string
   uploadedAt: string | null
+  photoUrl: string | null
 }
 
 export type PortalSession = { scope: string | null; people: Person[] }

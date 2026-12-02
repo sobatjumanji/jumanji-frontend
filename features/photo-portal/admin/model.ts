@@ -5,6 +5,7 @@ export type AdminPerson = {
   name: string
   detail: string
   uploadedAt: string | null
+  photoUrl: string | null
 }
 
 export type CampusScope = { slug: string; short: string; name: string }
