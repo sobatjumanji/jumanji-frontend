@@ -14,8 +14,8 @@ export function PhotoEditor({ role, profileName, draft, disabled }: {
   const formatHint = square
     ? 'Foto dipotong persegi dan diperkecil otomatis hingga maks. 800 × 800 piksel dan 500 KiB.'
     : role.id === 'koji' && profileName?.includes('Oryza')
-      ? 'Hay yis! Pilih foto paling cakep paling cantik paling lucu paling imut paling... woppp, janlup hapus background, pake jas + madep kiri dikit ^-^'
-      : `Hapus latar belakang sebelum memilih foto. Gunakan potret menghadap kiri, maks. 3 MiB. ${role.id === 'koji' ? 'Wajib memakai jas.' : 'Jas opsional.'}`
+      ? 'Hay yis! Pilih foto paling cakep paling cantik paling lucu paling imut paling... woppp, janlup hapus background, madep kiri dikit ^-^ Wajib memakai jas.'
+      : `Hapus latar belakang sebelum memilih foto. Gunakan potret ${role.id === 'panitia' ? 'sedikit ' : ''}menghadap kiri, maks. 3 MiB. Wajib memakai jas.`
 
   return (
     <>

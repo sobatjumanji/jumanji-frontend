@@ -277,6 +277,7 @@ export function PhotoPortal() {
             </Step>
 
             <Step number="04" title="Siapkan foto" id="foto">
+              <PlacementPreview inline role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} />
               {person?.uploadedAt ? (
                 <div className={styles.success} role="status">
                   <PortalIcon name="check" />

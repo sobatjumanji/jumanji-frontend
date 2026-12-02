@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { Info } from '@/components/ui/icons'
 import { Sparkle } from '@/components/ui/stickers'
 import { CampusLogo } from '@/features/campuses/components/campus-logo'
@@ -11,32 +11,15 @@ import styles from './photo-portal.module.css'
 
 type PreviewProps = { role: Role; campus: Campus; name?: string; detail?: string; draft: PhotoDraft }
 
-export function PlacementPreview({ role, campus, name, detail, draft }: PreviewProps) {
-  const sourceId = draft.source?.image.src ?? null
-  const [visibility, setVisibility] = useState<{ sourceId: string | null; open: boolean }>()
-  const mobileOpen = visibility?.sourceId === sourceId ? visibility.open : sourceId !== null
-
-  return (
-    <aside className={cn('paper', styles.preview, !mobileOpen && styles.previewCollapsed)} aria-label="Pratinjau foto">
-      <button
-        className={styles.previewToggle} type="button" aria-controls="preview-content"
-        aria-expanded={mobileOpen} onClick={() => setVisibility({ sourceId, open: !mobileOpen })}
-      >
-        <PortalIcon name="photo" />
-        <span>Pratinjau foto</span>
-        <PortalIcon name={mobileOpen ? 'minimize' : 'expand'} />
-      </button>
-      <PreviewContent role={role} campus={campus} name={name} detail={detail} draft={draft} />
-    </aside>
-  )
-}
-
-function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
+export function PlacementPreview({ role, campus, name, detail, draft, inline = false }: PreviewProps & { inline?: boolean }) {
   const url = draft.outputUrl
+  const Heading = inline ? 'h3' : 'h2'
+  const ExampleHeading = inline ? 'h4' : 'h3'
+
   return (
-    <div id="preview-content" className={styles.previewContent}>
+    <aside className={inline ? styles.inlinePreview : cn('paper', styles.preview)} aria-label="Pratinjau foto">
       <div className={styles.previewHeader}>
-        <h2>Pratinjau foto</h2>
+        <Heading>Pratinjau foto</Heading>
         {role.id !== 'soji' && <p>{role.placement} · {role.group === 'kampus' ? 'Halaman kampus' : 'Halaman panitia'}</p>}
       </div>
       <div className={styles.previewWindow}>
@@ -50,7 +33,7 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
             <div className={cn('paper-sm', styles.sojiPreview)}>
               <div className={styles.sojiHeading}>
                 <CampusLogo campus={campus} key={campus.slug} className={styles.sojiLogo} />
-                <div><h3>Soji <span>(Sobat Jumanji)</span></h3><p>{campus.short} · Delegasi kampus</p></div>
+                <div><ExampleHeading>Soji <span>(Sobat Jumanji)</span></ExampleHeading><p>{campus.short} · Delegasi kampus</p></div>
               </div>
               <div className={styles.sojiRow}>
                 <div className={styles.sojiPhoto}>
@@ -68,7 +51,7 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
             <div className={cn('paper-sm campus-hero', styles.kojiPreview)} style={{ '--tone': campusToneColor[campus.tone] } as CSSProperties}>
               <div className={styles.kojiCampus}>
                 <CampusLogo campus={campus} key={campus.slug} size="lg" className={styles.kojiLogo} />
-                <div><h3>{campus.short}</h3><p>{campus.name}</p></div>
+                <div><ExampleHeading>{campus.short}</ExampleHeading><p>{campus.name}</p></div>
                 <span>{campus.city} <span aria-hidden="true">·</span> Expo kampus</span>
               </div>
               <div className={styles.kojiFigure}>
@@ -97,7 +80,7 @@ function PreviewContent({ role, campus, name, detail, draft }: PreviewProps) {
         <Info />
         <p>Tampilan akhir bisa berbeda. Tim IT akan menyesuaikan posisi dan ukuran foto agar pas di website.</p>
       </div>
-    </div>
+    </aside>
   )
 }
 
