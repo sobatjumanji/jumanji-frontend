@@ -6,7 +6,7 @@ import {
 import { validScope } from '@/features/photo-portal/server/scopes'
 import { database, personJson, roster, type PersonRow, type Role } from '@/features/photo-portal/server/db'
 import { driveDownload, driveTrash } from '@/features/photo-portal/server/drive'
-import { r2Delete, r2Get, r2Put } from '@/features/photo-portal/server/r2'
+import { R2ResponseError, r2Delete, r2Get, r2Put } from '@/features/photo-portal/server/r2'
 import { checkOrigin, input, personId, PortalError, reply, requiredEnv, text } from '@/features/photo-portal/server/http'
 import { checkedPhoto, photoForm } from '@/features/photo-portal/server/images'
 import { botBlockedMessage, isBlockedBot } from '@/lib/bot-id'
@@ -133,6 +133,7 @@ async function submitPhoto(request: Request) {
   const campusDetail = scope === 'panitia' ? null : text(form.get('detail'))
   const sql = database()
   let objectKey: string | undefined
+  let step = 'load-roster-entry'
   try {
     const person = await sql.begin(async (tx) => {
       const [current] = await tx<PersonRow[]>`
@@ -140,24 +141,40 @@ async function submitPhoto(request: Request) {
       `
       if (!current) throw new PortalError(404, 'Nama tidak ditemukan dalam daftar ini.')
       if (current.uploaded_at) throw new PortalError(409, 'Foto sudah ada. Hubungi Panitia jika ingin menggantinya.')
+      step = 'validate-image'
       const { data, mime } = await checkedPhoto(form.get('photo'), current.role)
+      step = 'write-r2-object'
       objectKey = `photos/${id}/${randomUUID()}.${mime === 'image/jpeg' ? 'jpg' : 'png'}`
       await r2Put(objectKey, data, mime)
+      step = 'save-photo-reference'
       const [updated] = await tx<PersonRow[]>`
         UPDATE photo_portal.people SET detail = ${campusDetail ?? current.detail}, uploaded_at = now(), r2_object_key = ${objectKey}
         WHERE id = ${id} RETURNING *
       `
+      step = 'commit-photo-reference'
       return updated
     })
+    step = 'format-upload-response'
     return reply({ person: personJson(person) }, 201)
   } catch (error) {
+    if (!(error instanceof PortalError)) {
+      const cause = (error as { cause?: { code?: unknown } } | null)?.cause?.code
+      const networkCode = typeof cause === 'string' && /^(?:UND_ERR_[A-Z_]+|EAI_AGAIN|ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT)$/.test(cause)
+        ? cause : undefined
+      console.error('Photo upload failed', {
+        step,
+        r2Status: error instanceof R2ResponseError ? error.status : undefined,
+        timedOut: error instanceof Error && error.name === 'TimeoutError',
+        networkCode,
+      })
+    }
     if (objectKey) {
       try {
         // Check the row before cleanup in case PostgreSQL committed but the connection dropped.
         const [saved] = await sql`SELECT 1 FROM photo_portal.people WHERE r2_object_key = ${objectKey}`
         if (!saved) await r2Delete(objectKey)
       } catch {
-        console.error('Photo portal could not reconcile an interrupted upload', { id, objectKey })
+        console.error('Photo portal could not reconcile an interrupted upload')
       }
     }
     throw error

@@ -39,15 +39,38 @@ export function r2PublicUrl(key: string) {
 async function objectRequest(key: string, init: RequestInit) {
   const { client, bucketUrl } = r2Config()
   const request = await client.sign(`${bucketUrl}/${objectPath(key)}`, init)
-  return fetch(request, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12_000) })
+  // Keep the original byte buffer so fetch can send a known-length PUT body.
+  return fetch(request.url, {
+    ...init,
+    headers: request.headers,
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(12_000),
+  })
+}
+
+export class R2ResponseError extends Error {
+  constructor(readonly status: number) {
+    super(`R2 request failed (${status})`)
+  }
 }
 
 export async function r2Put(key: string, data: Buffer, mime: string) {
-  const response = await objectRequest(key, {
-    method: 'PUT', headers: { 'Content-Type': mime }, body: new Uint8Array(data),
+  const init = { method: 'PUT', headers: { 'Content-Type': mime }, body: new Uint8Array(data) }
+  // Retrying the same key and bytes also covers a lost response after R2 saved the object.
+  const response = await objectRequest(key, init).catch((error: unknown) => {
+    if (error instanceof TypeError && error.message === 'fetch failed') return null
+    if (error instanceof Error && error.name === 'TimeoutError') return null
+    throw error
   })
-  await response.body?.cancel()
-  if (!response.ok) throw new Error(`R2 upload failed (${response.status})`)
+  await response?.body?.cancel()
+  if (response?.ok) return
+  if (response && response.status < 500 && response.status !== 429) {
+    throw new R2ResponseError(response.status)
+  }
+  const retry = await objectRequest(key, init)
+  await retry.body?.cancel()
+  if (!retry.ok) throw new R2ResponseError(retry.status)
 }
 
 export function r2Get(key: string) {
