@@ -336,7 +336,9 @@ function PersonRow({ person, campuses, disabled, onAction }: {
         {date && !Number.isNaN(date.getTime()) && <time dateTime={person.uploadedAt!}>{timestamp.format(date)} WIB</time>}
       </div>
       <div className="photo-admin-person-actions">
-        {person.driveFileId && <a className="photo-admin-row-button" href={`https://drive.google.com/open?id=${encodeURIComponent(person.driveFileId)}`} target="_blank" rel="noopener noreferrer" aria-label={`Buka foto ${person.name} di Drive (tab baru)`}>Drive <ArrowUpRight /></a>}
+        {uploaded && (
+          <a className="photo-admin-row-button" href={`/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat foto ${person.name} (tab baru)`}>Lihat foto <ArrowUpRight /></a>
+        )}
         <button type="button" className="photo-admin-row-button" disabled={disabled} aria-label={`Ubah data ${person.name}`} onClick={() => onAction({ kind: 'edit', person })}><AdminIcon name="edit" /> Ubah</button>
         {uploaded ? (
           <button type="button" className={cn('photo-admin-row-button', 'photo-admin-row-danger')} disabled={disabled} aria-label={`Hapus foto ${person.name}`} onClick={() => onAction({ kind: 'photo', person })}><AdminIcon name="trash" /> Hapus foto</button>

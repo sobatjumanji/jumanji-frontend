@@ -5,7 +5,6 @@ export type AdminPerson = {
   name: string
   detail: string
   uploadedAt: string | null
-  driveFileId: string | null
 }
 
 export type CampusScope = { slug: string; short: string; name: string }
@@ -19,7 +18,7 @@ export const roleLabels: Record<AdminPerson['role'], string> = {
   panitia: 'Panitia',
 }
 
-export const hasPhoto = (person: AdminPerson) => Boolean(person.uploadedAt || person.driveFileId)
+export const hasPhoto = (person: AdminPerson) => Boolean(person.uploadedAt)
 
 export function getCoverage(people: AdminPerson[]) {
   const total = people.length

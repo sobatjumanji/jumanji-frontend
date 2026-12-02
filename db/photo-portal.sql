@@ -21,13 +21,18 @@ CREATE TABLE IF NOT EXISTS photo_portal.people (
   detail text NOT NULL DEFAULT '' CHECK (char_length(detail) <= 120),
   uploaded_at timestamptz,
   drive_file_id text UNIQUE,
-  CHECK ((uploaded_at IS NULL) = (drive_file_id IS NULL)),
+  r2_object_key text,
+  CONSTRAINT people_photo_storage_check CHECK (
+    num_nonnulls(drive_file_id, r2_object_key) = CASE WHEN uploaded_at IS NULL THEN 0 ELSE 1 END
+  ),
   FOREIGN KEY (scope, scope_kind) REFERENCES photo_portal.scopes (slug, kind)
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS photo_portal_one_koji_per_campus
   ON photo_portal.people (scope) WHERE role = 'koji';
 CREATE INDEX IF NOT EXISTS photo_portal_people_scope ON photo_portal.people (scope);
+CREATE UNIQUE INDEX IF NOT EXISTS photo_portal_people_r2_object_key
+  ON photo_portal.people (r2_object_key) WHERE r2_object_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS photo_portal.access_limits (
   key text PRIMARY KEY,

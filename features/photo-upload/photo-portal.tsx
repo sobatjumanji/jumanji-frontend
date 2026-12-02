@@ -46,7 +46,9 @@ export function PhotoPortal() {
   const person = people.find((person) => person.id === personId)
   const disabled = busy !== null
   const accessTitle = campusRole ? 'Akses kampus' : 'Akses Panitia'
-  const profileDetail = campusRole ? detail.trim() : person?.detail
+  const profileDetail = campusRole && !person?.uploadedAt ? detail.trim() : person?.detail
+  const savedPhotoUrl = person?.uploadedAt ? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}` : undefined
+  const previewKey = person?.uploadedAt ? `${person.id}:${person.uploadedAt}` : 'draft'
   const uploadReady = Boolean(person && !person.uploadedAt && draft.output && draft.outputUrl && (!campusRole || profileDetail) && !disabled)
 
   useEffect(() => {
@@ -158,6 +160,7 @@ export function PhotoPortal() {
       const { person: saved } = await portalRequest<{ person: Person }>('upload', { method: 'POST', body: data })
       setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
       setDetail('')
+      draft.clear()
     } catch (error) {
       if (error instanceof PortalError && error.status === 409) {
         setUploadError(`Foto untuk nama ini sudah pernah diunggah. ${replacement}`)
@@ -219,7 +222,7 @@ export function PhotoPortal() {
           </fieldset>
         </Step>
 
-        <PlacementPreview role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} />
+        <PlacementPreview key={previewKey} role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} savedPhotoUrl={savedPhotoUrl} />
 
         <div className={styles.workflow}>
           <Step number="02" title={accessTitle} id="akses">
@@ -263,11 +266,13 @@ export function PhotoPortal() {
                       {people.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.uploadedAt ? ' — sudah unggah' : ''}</option>)}
                     </select>
                   </label>
-                  {person && campusRole && (
+                  {person && campusRole && (person.uploadedAt ? (
+                    <p className={styles.copy}><strong>Jurusan:</strong> {person.detail || 'Belum tercatat.'}</p>
+                  ) : (
                     <label>Jurusan
-                      <input className={cn('input-paper', styles.input)} value={detail} autoComplete="off" required maxLength={120} disabled={disabled || Boolean(person.uploadedAt)} placeholder="Tulis jurusan lengkap" onChange={(event) => setDetail(event.target.value)} />
+                      <input className={cn('input-paper', styles.input)} value={detail} autoComplete="off" required maxLength={120} disabled={disabled} placeholder="Tulis jurusan lengkap" onChange={(event) => setDetail(event.target.value)} />
                     </label>
-                  )}
+                  ))}
                   {person && !campusRole && (
                     <p className={styles.copy}><strong>Jabatan:</strong> {person.detail || 'Belum ditetapkan. Hubungi Panitia.'}</p>
                   )}
@@ -277,7 +282,7 @@ export function PhotoPortal() {
             </Step>
 
             <Step number="04" title="Siapkan foto" id="foto">
-              <PlacementPreview inline role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} />
+              <PlacementPreview key={previewKey} inline role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} savedPhotoUrl={savedPhotoUrl} />
               {person?.uploadedAt ? (
                 <div className={styles.success} role="status">
                   <PortalIcon name="check" />

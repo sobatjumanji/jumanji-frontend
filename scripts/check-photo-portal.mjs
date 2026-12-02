@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-// Run against a freshly seeded, disposable database and Drive folder or a local Drive stub.
+// Run against a freshly seeded, disposable database and R2 bucket or a local storage stub.
 const origin = process.env.PHOTO_TEST_ORIGIN
 const adminPassword = process.env.PHOTO_ADMIN_PASSWORD
 const secrets = JSON.parse(process.env.PHOTO_SCOPE_SECRETS || '{}')
@@ -20,6 +20,16 @@ async function request(action, expected, { method = 'GET', data, cookie, from = 
   assert.equal(response.status, expected, `${method} ${action}: ${result.error || response.status}`)
   assert.match(response.headers.get('cache-control'), /no-store/)
   return { ...result, cookie: response.headers.get('set-cookie')?.split(';')[0] }
+}
+
+async function preview(expected, cookie, id, { mime, data, admin = false } = {}) {
+  const action = `preview?personId=${encodeURIComponent(id)}${admin ? '&admin=1' : ''}`
+  if (expected !== 200) return request(action, expected, { cookie })
+  const response = await fetch(`${origin}/api/photo-portal/${action}`, { headers: { Cookie: cookie } })
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), mime)
+  assert.match(response.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), data)
 }
 
 function photo(id, data, mime) {
@@ -67,13 +77,20 @@ await upload(400, unair.cookie, person.id, nonSquare, 'image/jpeg')
 await upload(400, unair.cookie, koji.id, opaque, 'image/png')
 const saved = await upload(201, unair.cookie, person.id, square, 'image/jpeg')
 assert(saved.person.uploadedAt && !Object.hasOwn(saved.person, 'driveFileId'))
+assert(!Object.hasOwn(saved.person, 'r2ObjectKey'))
+assert.equal((await request('session', 200, { cookie: unair.cookie })).people.find((p) => p.id === person.id).detail, 'Jurusan untuk uji portal')
+await preview(401, undefined, person.id)
+await preview(404, its.cookie, person.id)
+await preview(401, unair.cookie, person.id, { admin: true })
+await preview(200, unair.cookie, person.id, { mime: 'image/jpeg', data: square })
+await preview(200, admin.cookie, person.id, { admin: true, mime: 'image/jpeg', data: square })
 await upload(409, unair.cookie, person.id, square, 'image/jpeg')
 await request('roster', 409, { method: 'DELETE', cookie: admin.cookie, data: { id: person.id } })
 const tracker = await request('admin', 200, { cookie: admin.cookie })
-assert(tracker.people.find((p) => p.id === person.id).driveFileId)
+assert.equal(tracker.people.find((p) => p.id === person.id).uploadedAt, saved.person.uploadedAt)
 const cleared = await request('upload', 200, { method: 'DELETE', cookie: admin.cookie, data: { id: person.id } })
 assert.equal(cleared.person.uploadedAt, null)
-assert.equal(cleared.person.driveFileId, null)
+await preview(404, unair.cookie, person.id)
 await request('roster', 200, { method: 'DELETE', cookie: admin.cookie, data: { id: person.id } })
 await upload(201, unair.cookie, koji.id, alpha, 'image/png')
 await request('upload', 200, { method: 'DELETE', cookie: admin.cookie, data: { id: koji.id } })

@@ -34,9 +34,12 @@ export type PersonRow = {
   detail: string
   uploaded_at: Date | null
   drive_file_id: string | null
+  r2_object_key: string | null
 }
 
-export function personJson(row: PersonRow, admin = false) {
+type ProfileRow = Omit<PersonRow, 'drive_file_id' | 'r2_object_key'>
+
+export function personJson(row: ProfileRow) {
   return {
     id: row.id,
     scope: row.scope,
@@ -44,17 +47,16 @@ export function personJson(row: PersonRow, admin = false) {
     name: row.name,
     detail: row.detail,
     uploadedAt: row.uploaded_at?.toISOString() ?? null,
-    ...(admin ? { driveFileId: row.drive_file_id } : {}),
   }
 }
 
 export async function roster(scope?: string) {
   const sql = database()
-  const rows = await sql<PersonRow[]>`
-    SELECT id, scope, role, name, detail, uploaded_at, drive_file_id
+  const rows = await sql<ProfileRow[]>`
+    SELECT id, scope, role, name, detail, uploaded_at
     FROM photo_portal.people
     ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
     ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
   `
-  return rows.map((row) => personJson(row, !scope))
+  return rows.map(personJson)
 }

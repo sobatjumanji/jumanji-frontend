@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Info } from '@/components/ui/icons'
 import { Sparkle } from '@/components/ui/stickers'
 import { CampusLogo } from '@/features/campuses/components/campus-logo'
@@ -9,10 +9,13 @@ import type { Role } from './portal-data'
 import { PortalIcon } from './portal-icon'
 import styles from './photo-portal.module.css'
 
-type PreviewProps = { role: Role; campus: Campus; name?: string; detail?: string; draft: PhotoDraft }
+type PreviewProps = { role: Role; campus: Campus; name?: string; detail?: string; draft: PhotoDraft; savedPhotoUrl?: string; inline?: boolean }
+type SavedPhotoProps = { loading: 'lazy'; onError: () => void }
 
-export function PlacementPreview({ role, campus, name, detail, draft, inline = false }: PreviewProps & { inline?: boolean }) {
-  const url = draft.outputUrl
+export function PlacementPreview({ role, campus, name, detail, draft, savedPhotoUrl, inline = false }: PreviewProps) {
+  const [savedPhotoFailed, setSavedPhotoFailed] = useState(false)
+  const url = savedPhotoUrl ? (savedPhotoFailed ? null : savedPhotoUrl) : draft.outputUrl
+  const savedPhotoProps = savedPhotoUrl ? { loading: 'lazy' as const, onError: () => setSavedPhotoFailed(true) } : undefined
   const Heading = inline ? 'h3' : 'h2'
   const ExampleHeading = inline ? 'h4' : 'h3'
 
@@ -38,8 +41,8 @@ export function PlacementPreview({ role, campus, name, detail, draft, inline = f
               <div className={styles.sojiRow}>
                 <div className={styles.sojiPhoto}>
                   {url ? (
-                    <img draggable={false} src={url} alt="Hasil potong foto Soji" />
-                  ) : draft.source && draft.sourceUrl ? (
+                    <img draggable={false} src={url} alt={savedPhotoUrl ? 'Foto tersimpan' : 'Hasil potong foto Soji'} {...savedPhotoProps} />
+                  ) : !savedPhotoUrl && draft.source && draft.sourceUrl ? (
                     <img className={styles.sojiCrop} style={getCropImageStyle(draft.source.image, draft.crop)} draggable={false} src={draft.sourceUrl} alt="Hasil potong foto Soji" />
                   ) : <PortalIcon name="person" />}
                 </div>
@@ -55,7 +58,7 @@ export function PlacementPreview({ role, campus, name, detail, draft, inline = f
                 <span>{campus.city} <span aria-hidden="true">·</span> Expo kampus</span>
               </div>
               <div className={styles.kojiFigure}>
-                <Portrait url={url} />
+                <Portrait url={url} savedPhotoProps={savedPhotoProps} />
                 <div className={styles.kojiCaption}>
                   <span>KOJI</span><strong>{name || 'Nama kamu'}</strong><p>{detail || 'Jurusan kamu'}</p>
                 </div>
@@ -66,7 +69,7 @@ export function PlacementPreview({ role, campus, name, detail, draft, inline = f
               <Sparkle className={styles.staffStar} color="var(--cyan)" />
               <Sparkle className={styles.staffStarSmall} color="var(--pearl)" />
               <div className={cn('paper-sm', styles.staffCard)}>
-                <div className={styles.staffPicture}><Portrait url={url} /></div>
+                <div className={styles.staffPicture}><Portrait url={url} savedPhotoProps={savedPhotoProps} /></div>
                 <div className={styles.staffCaption}>
                   <span className={cn('label label--pearl', styles.staffLabel)}>{role.label}</span>
                   <strong>{name || 'Nama kamu'}</strong><p>{detail || (name ? 'Jabatan belum ditetapkan' : 'Jabatan sesuai daftar Panitia')}</p>
@@ -76,6 +79,7 @@ export function PlacementPreview({ role, campus, name, detail, draft, inline = f
           )}
         </div>
       </div>
+      {savedPhotoFailed && <p className={styles.error} role="status">Foto tersimpan belum bisa ditampilkan. Pilih ulang namamu untuk mencoba lagi.</p>}
       <div className={styles.previewFoot}>
         <Info />
         <p>Tampilan akhir bisa berbeda. Tim IT akan menyesuaikan posisi dan ukuran foto agar pas di website.</p>
@@ -84,8 +88,8 @@ export function PlacementPreview({ role, campus, name, detail, draft, inline = f
   )
 }
 
-function Portrait({ url }: { url: string | null }) {
-  if (url) return <img className={styles.portrait} draggable={false} src={url} alt="Pratinjau potret" />
+function Portrait({ url, savedPhotoProps }: { url: string | null; savedPhotoProps?: SavedPhotoProps }) {
+  if (url) return <img className={styles.portrait} draggable={false} src={url} alt={savedPhotoProps ? 'Foto tersimpan' : 'Pratinjau potret'} {...savedPhotoProps} />
 
   return (
     <svg className={styles.silhouette} viewBox="0 0 160 176" fill="none" aria-hidden="true">
