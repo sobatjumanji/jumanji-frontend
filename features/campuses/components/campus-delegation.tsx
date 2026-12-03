@@ -37,13 +37,15 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
   )
 }
 
-export function SojiList({ members, sampleNote }: { members?: readonly Delegate[]; sampleNote?: string }) {
+export function SojiList({ members, status = 'Daftar Soji belum diumumkan.' }: {
+  members?: readonly (Delegate & { id: string })[]
+  status?: string
+}) {
   return (
     <section aria-labelledby="soji-heading" className="paper p-5 sm:p-6">
       <h2 id="soji-heading" className="font-display text-xl leading-snug font-extrabold">
         Soji <span className="text-base font-bold text-violet-deep">(Sobat Jumanji)</span>
       </h2>
-      {sampleNote && <p className="mt-1 text-xs font-medium text-muted">{sampleNote}</p>}
       {members?.length ? (
         <div
           role="region"
@@ -52,8 +54,8 @@ export function SojiList({ members, sampleNote }: { members?: readonly Delegate[
           className="mt-3 max-h-48 overflow-y-auto border-t border-ink/15 px-1 [scrollbar-gutter:stable]"
         >
           <ul className="divide-y divide-dashed divide-ink/20">
-            {members.map(({ name, major, portrait }) => (
-              <li key={name} className="flex items-center gap-3 py-3">
+            {members.map(({ id, name, major, portrait }) => (
+              <li key={id} className="flex items-center gap-3 py-3">
                 {portrait ? (
                   <Image src={portrait} alt="" width={48} height={48} unoptimized className="size-12 shrink-0 rounded-xl border-2 border-ink object-contain" />
                 ) : (
@@ -68,7 +70,7 @@ export function SojiList({ members, sampleNote }: { members?: readonly Delegate[
           </ul>
         </div>
       ) : (
-        <p className="mt-2 text-sm font-medium text-muted">Daftar Soji belum diumumkan.</p>
+        <p className="mt-2 text-sm font-medium text-muted">{status}</p>
       )}
     </section>
   )

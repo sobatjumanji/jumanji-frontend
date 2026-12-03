@@ -1,15 +1,28 @@
 import Link from 'next/link'
-import { ViewTransition, type CSSProperties } from 'react'
+import { connection } from 'next/server'
+import { Suspense, ViewTransition, type CSSProperties } from 'react'
 import { ChevronLeft } from '@/components/ui/icons'
 import { campusIntros } from '@/features/campuses/campus-intros'
 import { campusToneColor, campusWebsites, type Campus } from '@/features/campuses/data'
 import { researchedDossiers } from '@/features/campuses/researched-dossiers'
 import { unairDelegation } from '@/features/campuses/unair-delegation'
 import { unairProgramGroups, unairProgramSources } from '@/features/campuses/unair-programs'
+import { getPublicSoji } from '@/features/photo-portal/server/public-soji'
 import { cn } from '@/lib/utils'
 import { KojiPortrait, SojiList } from './campus-delegation'
 import { CampusLogo } from './campus-logo'
 import { CampusPrograms } from './campus-programs'
+
+async function CampusSoji({ slug }: { slug: string }) {
+  await connection()
+  if (!process.env.DATABASE_URL) return <SojiList />
+  try {
+    return <SojiList members={await getPublicSoji(slug)} />
+  } catch {
+    console.error('Public Soji list could not be loaded', { slug })
+    return <SojiList status="Daftar Soji belum bisa dimuat. Coba muat ulang halaman." />
+  }
+}
 
 type Neighbours = {
   previous: Campus | null
@@ -95,7 +108,9 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
 
         <div className="campus-detail-body mt-5 grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <aside className="min-w-0 self-start md:sticky md:top-28 md:col-start-2 md:row-start-1">
-            <SojiList members={delegation?.soji} sampleNote={delegation?.sampleNote} />
+            <Suspense fallback={<SojiList status="Memuat daftar Soji…" />}>
+              <CampusSoji slug={campus.slug} />
+            </Suspense>
           </aside>
           {isUnair ? (
             <section className="paper-sm p-5 md:col-start-1 md:row-start-1">
@@ -148,7 +163,6 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.previous ? (
             <Link
               href={`/kampus/${neighbours.previous.slug}`}
-              prefetch={true}
               className="paper-sm p-4 transition-transform hover:-translate-y-1 hover:-rotate-1"
             >
               <span className="flex items-center gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">
@@ -167,7 +181,6 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.next ? (
             <Link
               href={`/kampus/${neighbours.next.slug}`}
-              prefetch={true}
               className="paper-sm p-4 text-right transition-transform hover:-translate-y-1 hover:rotate-1 sm:col-start-2"
             >
               <span className="flex items-center justify-end gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">

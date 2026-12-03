@@ -8,7 +8,6 @@ export type Delegate = {
 
 export type CampusDelegation = {
   koji?: Delegate
-  soji?: readonly Delegate[]
   sampleNote?: string
 }
 

@@ -12,7 +12,6 @@ export function CampusCard({ campus }: { campus: Campus }) {
     >
       <Link
         href={`/kampus/${campus.slug}`}
-        prefetch={true}
         transitionTypes={['campus-expand']}
         className="campus-card group"
         style={{ '--tone': campusToneColor[campus.tone] } as CSSProperties}

@@ -68,7 +68,7 @@ public/logos/                logo kampus
 | Panitia inti + divisi | `features/organizers/data.ts` |
 | Maskot | `components/ui/deer-mascot.tsx` |
 
-Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola terpisah dari konten publik.
+Konten situs publik tetap diedit lewat kode, kecuali profil Soji yang dipublikasikan dari portal foto.
 
 ## Preorder merchandise
 
@@ -90,7 +90,8 @@ Konten situs publik tetap diedit lewat kode. Daftar pengumpulan foto dikelola te
 
 - `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Draf tetap di perangkat sampai diunggah. Pilih nama yang sudah mengunggah untuk melihat foto tersimpan beserta jurusan atau jabatan. Akses daftar nama tetap dibatasi per kampus atau Panitia, bukan per orang. Jika foto disajikan melalui domain publik R2, siapa pun yang memiliki tautan lengkapnya bisa melihat foto tanpa masuk.
 - `/admin-foto` — lacak foto per kampus, kelola daftar nama, lihat foto tersimpan, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
-- Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode. Nama dan foto yang masuk tidak otomatis dipublikasikan ke halaman kampus atau panitia.
+- Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode.
+- Soji yang mencentang persetujuan saat mengunggah akan tampil di `/kampus/[slug]` dengan nama, jurusan, dan foto. Menghapus foto lewat dasbor juga menghapus profil dari halaman kampus. Unggahan tanpa persetujuan, unggahan lama, dan unggahan peran lain tidak dicantumkan di halaman kampus. Soji yang ingin memublikasikan unggahan lama dapat meminta Panitia menghapus foto lama agar bisa mengunggah ulang dengan persetujuan.
 
 ### BotID di Vercel
 
@@ -114,6 +115,8 @@ Jalankan [`db/migrations/005-panitia-roster.sql`](db/migrations/005-panitia-rost
 Untuk menyiapkan impor roster, jalankan `python scripts/extract-campus-roster.py /path/to/roster.xlsx` dengan `openpyxl` terpasang. Skrip membaca `NAMA` dan `ANGKATAN` serta mengklasifikasikan sel nama berwarna kuning sebagai Koji. Simpan hasil JSON di luar repositori dengan izin terbatas; jangan commit workbook atau hasil ekstraksinya. Data peserta hanya disimpan di skema privat `photo_portal`.
 
 Untuk migrasi data contoh lama, jalankan aplikasi versi baru terlebih dahulu, lalu jalankan [`db/migrations/001-remove-dummy-soji.sql`](db/migrations/001-remove-dummy-soji.sql) tanpa mengulang seed. Entri Soji yang sebelumnya ditandai sebagai contoh tetap ada beserta riwayat unggahannya dan dihitung seperti Soji lainnya. Versi lama aplikasi masih memerlukan kolom yang dihapus migrasi ini.
+
+Untuk database yang sudah ada, jalankan [`db/migrations/007-publish-soji.sql`](db/migrations/007-publish-soji.sql) sebelum deploy. Migrasi tidak memublikasikan unggahan yang sudah ada.
 
 ### Cloudflare R2 dan migrasi Google Drive
 

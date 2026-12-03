@@ -148,7 +148,9 @@ async function submitPhoto(request: Request) {
       await r2Put(objectKey, data, mime)
       step = 'save-photo-reference'
       const [updated] = await tx<PersonRow[]>`
-        UPDATE photo_portal.people SET detail = ${campusDetail ?? current.detail}, uploaded_at = now(), r2_object_key = ${objectKey}
+        UPDATE photo_portal.people
+        SET detail = ${campusDetail ?? current.detail}, uploaded_at = now(), r2_object_key = ${objectKey},
+          soji_public = ${current.role === 'soji' && form.get('publishSoji') === 'true'}
         WHERE id = ${id} RETURNING *
       `
       step = 'commit-photo-reference'
@@ -192,7 +194,8 @@ async function removePhoto(request: Request) {
     if (current.r2_object_key) await r2Delete(current.r2_object_key)
     else if (current.drive_file_id) await driveTrash(current.drive_file_id)
     const [updated] = await tx<PersonRow[]>`
-      UPDATE photo_portal.people SET uploaded_at = null, drive_file_id = null, r2_object_key = null
+      UPDATE photo_portal.people
+      SET uploaded_at = null, drive_file_id = null, r2_object_key = null, soji_public = false
       WHERE id = ${id} RETURNING *
     `
     return updated
