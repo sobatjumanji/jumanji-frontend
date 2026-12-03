@@ -91,7 +91,7 @@ Konten situs publik tetap diedit lewat kode, kecuali profil Soji yang dipublikas
 - `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Draf tetap di perangkat sampai diunggah. Pilih nama yang sudah mengunggah untuk melihat foto tersimpan beserta jurusan atau jabatan. Akses daftar nama tetap dibatasi per kampus atau Panitia, bukan per orang. Jika foto disajikan melalui domain publik R2, siapa pun yang memiliki tautan lengkapnya bisa melihat foto tanpa masuk.
 - `/admin-foto` — lacak foto per kampus, kelola daftar nama, lihat foto tersimpan, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
 - Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode.
-- Soji yang mencentang persetujuan saat mengunggah akan tampil di `/kampus/[slug]` dengan nama, jurusan, dan foto. Menghapus foto lewat dasbor juga menghapus profil dari halaman kampus. Unggahan tanpa persetujuan, unggahan lama, dan unggahan peran lain tidak dicantumkan di halaman kampus. Soji yang ingin memublikasikan unggahan lama dapat meminta Panitia menghapus foto lama agar bisa mengunggah ulang dengan persetujuan.
+- Semua nama Soji yang terdaftar otomatis tampil di `/kampus/[slug]`, termasuk sebelum mengunggah foto. Jika foto sudah diunggah, foto dan jurusan juga tampil. Menghapus foto lewat dasbor menghapus fotonya dari halaman kampus, tetapi nama Soji tetap tercantum selama masih terdaftar. Foto Soji lama di Google Drive maupun foto baru di R2 disajikan melalui situs.
 
 ### BotID di Vercel
 
@@ -116,7 +116,7 @@ Untuk menyiapkan impor roster, jalankan `python scripts/extract-campus-roster.py
 
 Untuk migrasi data contoh lama, jalankan aplikasi versi baru terlebih dahulu, lalu jalankan [`db/migrations/001-remove-dummy-soji.sql`](db/migrations/001-remove-dummy-soji.sql) tanpa mengulang seed. Entri Soji yang sebelumnya ditandai sebagai contoh tetap ada beserta riwayat unggahannya dan dihitung seperti Soji lainnya. Versi lama aplikasi masih memerlukan kolom yang dihapus migrasi ini.
 
-Untuk database yang sudah ada, jalankan [`db/migrations/007-publish-soji.sql`](db/migrations/007-publish-soji.sql) sebelum deploy. Migrasi tidak memublikasikan unggahan yang sudah ada.
+Kolom `soji_public` dari [`db/migrations/007-publish-soji.sql`](db/migrations/007-publish-soji.sql) tidak lagi dipakai aplikasi. Semua Soji yang terdaftar di portal otomatis tampil, dengan foto dan jurusan jika tersedia.
 
 ### Cloudflare R2 dan migrasi Google Drive
 

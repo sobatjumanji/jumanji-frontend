@@ -37,7 +37,7 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
   )
 }
 
-export function SojiList({ members, status = 'Daftar Soji belum diumumkan.' }: {
+export function SojiList({ members, status = 'Belum ada nama Soji di daftar Panitia.' }: {
   members?: readonly (Delegate & { id: string })[]
   status?: string
 }) {

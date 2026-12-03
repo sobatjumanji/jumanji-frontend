@@ -33,7 +33,6 @@ export function PhotoPortal() {
   const [secret, setSecret] = useState('')
   const [personId, setPersonId] = useState('')
   const [detail, setDetail] = useState('')
-  const [publishSoji, setPublishSoji] = useState(false)
   const roleChanged = useRef(false)
   const campusChanged = useRef(false)
   const draft = usePhotoDraft(role.id === 'soji')
@@ -75,7 +74,6 @@ export function PhotoPortal() {
   function resetProfile() {
     setPersonId('')
     setDetail('')
-    setPublishSoji(false)
     setUploadError('')
   }
 
@@ -146,7 +144,6 @@ export function PhotoPortal() {
     if (personId && personId !== id) draft.clear()
     setPersonId(id)
     setDetail('')
-    setPublishSoji(false)
     setUploadError('')
     setMessage('')
   }
@@ -160,7 +157,6 @@ export function PhotoPortal() {
     const data = new FormData()
     data.set('personId', person.id)
     if (campusRole) data.set('detail', detail.trim())
-    if (role.id === 'soji' && publishSoji) data.set('publishSoji', 'true')
     data.set('photo', draft.output.blob, role.id === 'soji' ? 'foto-soji.jpg' : `foto-${role.id}.png`)
     try {
       const { person: saved } = await portalRequest<{ person: Person }>('upload', { method: 'POST', body: data })
@@ -297,21 +293,6 @@ export function PhotoPortal() {
               ) : (
                 <>
                   <PhotoEditor role={role} profileName={person?.name} draft={draft} disabled={disabled} />
-                  {role.id === 'soji' && person && (
-                    <label className="mt-3 flex min-h-11 items-start gap-2.5 rounded-xl bg-violet-soft px-3 py-2.5 text-sm font-medium text-ink">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 shrink-0 accent-violet"
-                        checked={publishSoji}
-                        disabled={disabled}
-                        onChange={(event) => setPublishSoji(event.target.checked)}
-                      />
-                      <span>
-                        <strong className="block">Tampilkan profil Soji di halaman {campus.short}</strong>
-                        Jika dicentang, nama, jurusan, dan foto langsung terlihat oleh pengunjung website setelah diunggah.
-                      </span>
-                    </label>
-                  )}
                   <div className={styles.submitRow}>
                     <p>Jika foto dibagikan lewat tautan publik, siapa pun yang memiliki tautannya bisa membukanya tanpa masuk.</p>
                     <button type="submit" className="btn btn-violet" disabled={!uploadReady}>
