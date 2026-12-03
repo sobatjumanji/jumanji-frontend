@@ -834,6 +834,32 @@
   mask-composite: intersect;
 }
 
+.koji-portrait[data-image-loading='true']::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 38%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem 0 0 -1rem;
+  border: 3px solid color-mix(in oklab, var(--tone, var(--violet)) 25%, white);
+  border-top-color: var(--tone, var(--violet));
+  border-radius: 50%;
+  pointer-events: none;
+  animation: nova-spin 850ms linear infinite;
+}
+
+.campus-image-spinner {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 2px solid color-mix(in oklab, var(--violet) 22%, white);
+  border-top-color: var(--violet);
+  border-radius: 50%;
+  animation: nova-spin 850ms linear infinite;
+}
+
 .campus-card:hover,
 .campus-card:focus-visible {
   transform: translateY(-3px) rotate(-0.5deg);
@@ -1367,6 +1393,8 @@ html:has(.photo-admin-dialog[open]) { overflow-y: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .koji-portrait[data-image-loading='true']::before { animation: none; }
+  .campus-image-spinner { animation: none; }
   .photo-admin-scope-card, .photo-admin-coverage-chevron { transition: none; }
   .photo-admin-scope-card:hover { transform: none; }
 }

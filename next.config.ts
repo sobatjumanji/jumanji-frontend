@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
       { source: '/organizator', destination: '/panitia', permanent: true },
     ]
   },
+  async headers() {
+    return ['/logos/:path*', '/brand/:path*', '/delegations/:path*', '/icon.svg'].map((source) => ({
+      source,
+      headers: [{
+        key: 'Cache-Control',
+        value: 'public, max-age=86400, stale-while-revalidate=604800',
+      }],
+    }))
+  },
+  images: {
+    minimumCacheTTL: 3600,
+  },
   turbopack: {
     rules: {
       'globals.css': {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { CampusSojiImageWarmup } from '@/features/campuses/components/campus-image-warmup-client'
 import { CampusGrid } from '@/features/campuses/components/campus-grid'
 import { site } from '@/lib/site'
 
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 export default function CampusesPage() {
   return (
     <div className="container-page pt-[calc(var(--nav-height)+3rem)] pb-16">
+      <link rel="preload" as="image" href="/delegations/unair-koji-sample.webp" fetchPriority="low" />
+      <CampusSojiImageWarmup />
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h1 className="font-display text-[clamp(2.5rem,8vw,5rem)] leading-[0.92] font-extrabold text-ink">
           Pilih <span className="text-violet">kampusmu.</span>

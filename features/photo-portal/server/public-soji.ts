@@ -16,8 +16,19 @@ export async function getPublicSoji(scope: string) {
     id,
     name,
     major: detail || undefined,
-    portrait: uploaded_at ? `/api/soji-photo/${id}` : undefined,
+    portrait: uploaded_at ? `/api/soji-photo/${id}?v=${uploaded_at.getTime()}` : undefined,
   }))
+}
+
+export async function getCampusPhotoWarmupUrls() {
+  const sql = database()
+  const rows = await sql<{ id: string; uploaded_at: Date }[]>`
+    SELECT id, uploaded_at
+    FROM photo_portal.people
+    WHERE role = 'soji' AND uploaded_at IS NOT NULL AND (drive_file_id IS NOT NULL OR r2_object_key IS NOT NULL)
+    ORDER BY scope, lower(name), id
+  `
+  return rows.map(({ id, uploaded_at }) => `/api/soji-photo/${id}?v=${uploaded_at.getTime()}`)
 }
 
 export async function getPublicSojiPhoto(id: string) {

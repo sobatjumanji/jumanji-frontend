@@ -25,7 +25,12 @@ async function request(action, expected, { method = 'GET', data, cookie, from = 
 async function assertPhoto(response, mime, data) {
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), mime)
-  assert.match(response.headers.get('cache-control'), /no-store/)
+  if (response.url.includes('/api/soji-photo/')) {
+    assert.match(response.headers.get('cache-control'), /public/)
+    assert.match(response.headers.get('cache-control'), /max-age/)
+  } else {
+    assert.match(response.headers.get('cache-control'), /no-store/)
+  }
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), data)
 }
 
@@ -41,9 +46,14 @@ async function preview(expected, cookie, id, { mime, data, admin = false } = {})
 const photoPath = (id) => `/api/soji-photo/${id}`
 
 async function publicPhoto(id, expected) {
-  const response = await fetch(`${origin}${photoPath(id)}`, { redirect: 'manual' })
+  const response = await fetch(`${origin}${photoPath(id)}?v=${Date.now()}`, { redirect: 'manual' })
   assert.equal(response.status, expected, `GET ${photoPath(id)}`)
-  assert.match(response.headers.get('cache-control'), /no-store/)
+  if (expected === 200) {
+    assert.match(response.headers.get('cache-control'), /public/)
+    assert.match(response.headers.get('cache-control'), /max-age/)
+  } else {
+    assert.match(response.headers.get('cache-control'), /no-store/)
+  }
   assert.equal(response.headers.get('location'), null)
   return response
 }
