@@ -29,7 +29,7 @@ export class PortalError extends Error {
 }
 
 export async function portalRequest<T>(
-  action: 'session' | 'access' | 'leave' | 'upload',
+  action: 'session' | 'access' | 'leave' | 'upload' | 'remove-photo',
   init?: RequestInit,
 ): Promise<T> {
   const response = await fetch(`/api/photo-portal/${action}`, {

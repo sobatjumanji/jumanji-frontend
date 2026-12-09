@@ -17,6 +17,7 @@ type Context = RouteContext<'/api/photo-portal/[action]'>
 const campusRoles = new Set(['soji', 'koji'])
 const methods: Record<string, string> = {
   session: 'GET', access: 'POST', leave: 'POST', preview: 'GET', upload: 'POST, DELETE',
+  'remove-photo': 'DELETE',
   admin: 'GET', 'admin-access': 'POST', 'admin-leave': 'POST', roster: 'POST, PATCH, DELETE',
 }
 
@@ -81,7 +82,11 @@ async function handle(request: Request, context: Context) {
       case 'preview':
         return await previewPhoto(request)
       case 'upload':
-        return request.method === 'DELETE' ? await removePhoto(request) : await submitPhoto(request)
+        if (request.method === 'POST') return await submitPhoto(request)
+        await requireAdmin()
+        return await removePhoto(request, null)
+      case 'remove-photo':
+        return await removePhoto(request, await requireParticipant())
       default:
         throw new PortalError(404, 'Halaman tidak ditemukan.')
     }
@@ -140,7 +145,7 @@ async function submitPhoto(request: Request) {
         SELECT * FROM photo_portal.people WHERE id = ${id} AND scope = ${scope} FOR UPDATE
       `
       if (!current) throw new PortalError(404, 'Nama tidak ditemukan dalam daftar ini.')
-      if (current.uploaded_at) throw new PortalError(409, 'Foto sudah ada. Hubungi Panitia jika ingin menggantinya.')
+      if (current.uploaded_at) throw new PortalError(409, 'Foto sudah ada. Hapus foto lama sebelum mengunggah ulang.')
       step = 'validate-image'
       const { data, mime } = await checkedPhoto(form.get('photo'), current.role)
       step = 'write-r2-object'
@@ -182,14 +187,23 @@ async function submitPhoto(request: Request) {
   }
 }
 
-async function removePhoto(request: Request) {
-  await requireAdmin()
-  const id = personId((await input(request)).id)
+async function removePhoto(request: Request, scope: string | null) {
+  const data = await input(request)
+  const id = personId(data.id)
+  if (scope !== null && typeof data.uploadedAt !== 'string') {
+    throw new PortalError(400, 'Status unggahan tidak valid.')
+  }
   const sql = database()
   const person = await sql.begin(async (tx) => {
-    const [current] = await tx<PersonRow[]>`SELECT * FROM photo_portal.people WHERE id = ${id} FOR UPDATE`
+    const [current] = await tx<PersonRow[]>`
+      SELECT * FROM photo_portal.people WHERE id = ${id}
+      ${scope !== null ? tx`AND scope = ${scope}` : tx``} FOR UPDATE
+    `
     if (!current) throw new PortalError(404, 'Nama tidak ditemukan.')
     if (!current.uploaded_at) return current
+    if (scope !== null && current.uploaded_at.toISOString() !== data.uploadedAt) {
+      throw new PortalError(409, 'Foto sudah berubah. Periksa status terbaru sebelum menghapus.')
+    }
     if (current.r2_object_key) await r2Delete(current.r2_object_key)
     else if (current.drive_file_id) await driveTrash(current.drive_file_id)
     const [updated] = await tx<PersonRow[]>`

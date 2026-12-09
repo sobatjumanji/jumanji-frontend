@@ -19,16 +19,17 @@ const dates = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta',
 })
 
-const replacement = 'Ingin mengganti foto? Hubungi Panitia lewat WhatsApp. Setelah foto lama dihapus, kamu bisa unggah lagi.'
+const replacement = 'Untuk mengganti foto, hapus foto lama terlebih dahulu, lalu unggah foto baru.'
 
 export function PhotoPortal() {
   const [role, setRole] = useState<Role>(roles[0])
   const [campusSlug, setCampusSlug] = useState('')
   const [session, setSession] = useState(emptySession)
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState<'access' | 'leave' | 'upload' | null>(null)
+  const [busy, setBusy] = useState<'access' | 'leave' | 'upload' | 'delete' | null>(null)
   const [accessError, setAccessError] = useState('')
   const [uploadError, setUploadError] = useState('')
+  const [photoMessage, setPhotoMessage] = useState('')
   const [message, setMessage] = useState('')
   const [secret, setSecret] = useState('')
   const [personId, setPersonId] = useState('')
@@ -75,6 +76,13 @@ export function PhotoPortal() {
     setPersonId('')
     setDetail('')
     setUploadError('')
+    setPhotoMessage('')
+  }
+
+  function expireSession() {
+    setSession(emptySession)
+    resetProfile()
+    setAccessError('Sesi akses berakhir. Buka akses lagi untuk melanjutkan.')
   }
 
   function changeRole(next: Role) {
@@ -145,7 +153,43 @@ export function PhotoPortal() {
     setPersonId(id)
     setDetail('')
     setUploadError('')
+    setPhotoMessage('')
     setMessage('')
+  }
+
+  async function removePhoto() {
+    if (disabled || !person?.uploadedAt) return
+    const notice = role.id === 'soji' ? ' Nama dan jurusan tetap tampil di halaman kampus.' : ''
+    if (!window.confirm(`Hapus foto yang diunggah untuk ${person.name}?${notice}`)) return
+
+    setBusy('delete')
+    setUploadError('')
+    setPhotoMessage('')
+    try {
+      const { person: saved } = await portalRequest<{ person: Person }>('remove-photo', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: person.id, uploadedAt: person.uploadedAt }),
+      })
+      setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
+      setDetail(saved.detail)
+      draft.clear()
+      setPhotoMessage('Foto sudah dihapus.')
+    } catch (error) {
+      if (error instanceof PortalError && error.status === 401) {
+        expireSession()
+      } else {
+        setUploadError(portalErrorText(error))
+        if (error instanceof PortalError && error.status === 409) {
+          try {
+            const next = await portalRequest<PortalSession>('session')
+            if (!next.scope) expireSession()
+            else setSession(next)
+          } catch { /* Keep the deletion error when the status refresh fails. */ }
+        }
+      }
+    } finally {
+      setBusy(null)
+    }
   }
 
   async function upload(event: FormEvent<HTMLFormElement>) {
@@ -153,6 +197,7 @@ export function PhotoPortal() {
     if (!uploadReady || !person || !draft.output) return
     setBusy('upload')
     setUploadError('')
+    setPhotoMessage('')
     setMessage('')
     const data = new FormData()
     data.set('personId', person.id)
@@ -176,9 +221,7 @@ export function PhotoPortal() {
           }
         } catch { /* Keep the upload error when the status refresh fails. */ }
       } else if (error instanceof PortalError && error.status === 401) {
-        setSession(emptySession)
-        resetProfile()
-        setAccessError('Sesi akses berakhir. Buka akses lagi untuk melanjutkan.')
+        expireSession()
       } else {
         setUploadError(portalErrorText(error))
       }
@@ -286,10 +329,15 @@ export function PhotoPortal() {
             <Step number="04" title="Siapkan foto" id="foto">
               <PlacementPreview key={previewKey} inline role={role} campus={campus} name={person?.name} detail={profileDetail || undefined} draft={draft} savedPhotoUrl={savedPhotoUrl} />
               {person?.uploadedAt ? (
-                <div className={styles.success} role="status">
-                  <PortalIcon name="check" />
-                  <div><strong>Foto sudah diunggah</strong><p>{dates.format(new Date(person.uploadedAt))} WIB</p><p>{replacement}</p></div>
-                </div>
+                <>
+                  <div className={styles.success} role="status">
+                    <PortalIcon name="check" />
+                    <div><strong>Foto sudah diunggah</strong><p>{dates.format(new Date(person.uploadedAt))} WIB</p><p>{replacement}</p></div>
+                  </div>
+                  <button type="button" className={cn(styles.textButton, styles.dangerButton)} disabled={disabled} onClick={() => void removePhoto()}>
+                    <PortalIcon name="trash" /> {busy === 'delete' ? 'Menghapus…' : 'Hapus foto'}
+                  </button>
+                </>
               ) : (
                 <>
                   <PhotoEditor role={role} profileName={person?.name} draft={draft} disabled={disabled} />
@@ -302,6 +350,7 @@ export function PhotoPortal() {
                   </div>
                 </>
               )}
+              <p className={styles.success} role="status">{photoMessage}</p>
               {uploadError && <p className={styles.error} role="alert">{uploadError}</p>}
             </Step>
           </form>

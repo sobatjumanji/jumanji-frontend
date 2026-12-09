@@ -170,11 +170,14 @@
 .accessStatus svg { width: 1.1rem; height: 1.1rem; }
 .textButton { color: var(--violet-deep); font-size: .79rem; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .textButton:hover:not(:disabled) { color: var(--violet); }
+.textButton.dangerButton { color: #812347; }
+.textButton.dangerButton:hover:not(:disabled) { color: #a52b50; }
 
 .locked, .error, .success { display: flex; align-items: start; gap: .6rem; margin-top: .75rem; padding: .75rem; border-radius: .76rem; font-size: .83rem; font-weight: 650; line-height: 1.55; }
 .locked { border: 1px dashed #67578f75; background: #e7dbff68; color: var(--ink-soft); }
 .error { border: 1px solid #9a2b4b66; background: #fff0f4; color: #812347; }
 .success { border: 1px solid #225f4b55; background: #eafff5; color: #185344; }
+.success:empty { display: none; }
 .success strong { font-size: .95rem; font-weight: 850; }
 .success p + p { margin-top: .45rem; }
 .locked svg, .success svg { width: 1.2rem; height: 1.2rem; flex: none; margin-top: .05rem; }

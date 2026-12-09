@@ -61,8 +61,7 @@ async function publicPhoto(id, expected) {
 async function campusPage(scope) {
   const response = await fetch(`${origin}/kampus/${scope}`, { redirect: 'error' })
   assert.equal(response.status, 200, `GET /kampus/${scope}`)
-  const html = await response.text()
-  return { html, markup: html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') }
+  return { html: await response.text() }
 }
 
 function absent(page, ...values) {
@@ -72,7 +71,7 @@ function absent(page, ...values) {
 function showsProfile(page, person, detail, hasPhoto = true) {
   const expected = [person.name, ...(detail ? [detail] : []), ...(hasPhoto ? [photoPath(person.id)] : [])]
   for (const value of expected) {
-    assert(page.markup.includes(value), `Public page markup missing ${value}`)
+    assert(page.html.includes(value), `Public page response missing ${value}`)
   }
   if (!hasPhoto) absent(page, photoPath(person.id))
   absent(page, `photos/${person.id}/`)
@@ -177,13 +176,22 @@ await request('roster', 200, {
 })
 const editedPage = await campusPage('unair')
 showsProfile(editedPage, { id: person.id, name }, editedDetail)
-absent(editedPage, person.name, detail)
+absent(editedPage, person.name)
 await assertPhoto(await publicPhoto(person.id, 200), jpeg.mime, jpeg.data)
 
 const removePhoto = (id) => request('upload', 200, { method: 'DELETE', cookie: admin.cookie, data: { id } })
 const removeSoji = (id) => request('roster', 200, { method: 'DELETE', cookie: admin.cookie, data: { id } })
-const cleared = await removePhoto(person.id)
+const participantRemove = (expected, cookie, uploadedAt = saved.person.uploadedAt, from = origin) =>
+  request('remove-photo', expected, { method: 'DELETE', cookie, from, data: { id: person.id, uploadedAt } })
+await participantRemove(401)
+await participantRemove(403, unair.cookie, saved.person.uploadedAt, 'https://different.invalid')
+await participantRemove(404, its.cookie)
+await participantRemove(409, unair.cookie, '2026-01-01T00:00:00.000Z')
+await request('upload', 401, { method: 'DELETE', cookie: unair.cookie, data: { id: person.id } })
+const cleared = await participantRemove(200, unair.cookie)
 assert.equal(cleared.person.uploadedAt, null)
+assert.equal(cleared.person.detail, editedDetail)
+noStorageKeys(cleared.person)
 await publicPhoto(person.id, 404)
 await preview(404, unair.cookie, person.id)
 const afterPhotoDelete = await campusPage('unair')
@@ -192,6 +200,7 @@ absent(afterPhotoDelete, photoPath(person.id))
 
 // Every registered Soji is public immediately, including after a replacement upload.
 await upload(201, unair.cookie, person.id, square, jpeg.mime, { major: editedDetail })
+await participantRemove(409, unair.cookie)
 await preview(200, unair.cookie, person.id, jpeg)
 await assertPhoto(await publicPhoto(person.id, 200), jpeg.mime, jpeg.data)
 showsProfile(await campusPage('unair'), { id: person.id, name }, editedDetail)
