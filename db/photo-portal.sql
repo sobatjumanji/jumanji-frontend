@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS photo_portal.people (
   uploaded_at timestamptz,
   drive_file_id text UNIQUE,
   r2_object_key text,
+  soji_public boolean NOT NULL DEFAULT false,
   CONSTRAINT people_photo_storage_check CHECK (
     num_nonnulls(drive_file_id, r2_object_key) = CASE WHEN uploaded_at IS NULL THEN 0 ELSE 1 END
   ),
@@ -68,6 +69,7 @@ INSERT INTO photo_portal.scopes (slug, name, kind) VALUES
   ('poltekkes', 'Poltekkes Kemenkes Malang', 'campus'),
   ('uns', 'Universitas Sebelas Maret', 'campus'),
   ('pens', 'Politeknik Elektronika Negeri Surabaya', 'campus'),
+  ('udayana', 'Universitas Udayana', 'campus'),
   ('panitia', 'Panitia Jumanji', 'committee')
 ON CONFLICT (slug) DO NOTHING;
 

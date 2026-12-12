@@ -5,7 +5,7 @@ import { ChevronLeft } from '@/components/ui/icons'
 import { campusIntros } from '@/features/campuses/campus-intros'
 import { campusToneColor, campusWebsites, type Campus } from '@/features/campuses/data'
 import { researchedDossiers } from '@/features/campuses/researched-dossiers'
-import { unairDelegation } from '@/features/campuses/unair-delegation'
+import { campusKoji } from '@/features/campuses/koji'
 import { unairProgramGroups, unairProgramSources } from '@/features/campuses/unair-programs'
 import { getPublicSoji } from '@/features/photo-portal/server/public-soji'
 import { cn } from '@/lib/utils'
@@ -32,7 +32,7 @@ type Neighbours = {
 export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbours: Neighbours }) {
   const tone = campusToneColor[campus.tone]
   const isUnair = campus.slug === 'unair'
-  const delegation = isUnair ? unairDelegation : campus.dossier?.delegation
+  const kojiName = campusKoji[campus.slug]
   const website = campusWebsites[campus.slug]
   const research = researchedDossiers[campus.slug]
   const intro = campusIntros[campus.slug]
@@ -102,7 +102,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
                 </a>
               )}
             </div>
-            <KojiPortrait koji={delegation?.koji} sample={Boolean(delegation?.sampleNote)} />
+            <KojiPortrait koji={kojiName ? { name: kojiName } : undefined} />
           </header>
         </ViewTransition>
 

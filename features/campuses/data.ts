@@ -401,6 +401,19 @@ export const campuses: Campus[] = [
     instagram: null,
     programs: [],
   },
+  {
+    slug: 'udayana',
+    short: 'UDAYANA',
+    name: 'Universitas Udayana',
+    city: 'Badung',
+    type: 'Negeri',
+    logo: null,
+    tone: 'magenta',
+    coordinator: null,
+    booth: null,
+    instagram: null,
+    programs: [],
+  },
 ]
 
 export const campusWebsites: Readonly<Record<string, string | undefined>> = {
@@ -426,6 +439,7 @@ export const campusWebsites: Readonly<Record<string, string | undefined>> = {
   poltekkes: 'https://www.poltekkes-malang.ac.id/',
   pens: 'https://www.pens.ac.id/',
   uns: 'https://uns.ac.id/',
+  udayana: 'https://www.unud.ac.id/',
 }
 
 export const campusCities = Array.from(new Set(campuses.map((campus) => campus.city)))

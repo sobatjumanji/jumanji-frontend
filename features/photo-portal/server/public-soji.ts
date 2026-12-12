@@ -2,7 +2,8 @@ import { database } from './db'
 
 const sojiRows = () => database()`
   FROM photo_portal.people
-  WHERE role = 'soji'
+  WHERE role = 'soji' AND soji_public AND uploaded_at IS NOT NULL
+    AND (drive_file_id IS NOT NULL OR r2_object_key IS NOT NULL)
 `
 
 export async function getPublicSoji(scope: string) {
@@ -25,7 +26,8 @@ export async function getCampusPhotoWarmupUrls() {
   const rows = await sql<{ id: string; uploaded_at: Date }[]>`
     SELECT id, uploaded_at
     FROM photo_portal.people
-    WHERE role = 'soji' AND uploaded_at IS NOT NULL AND (drive_file_id IS NOT NULL OR r2_object_key IS NOT NULL)
+    WHERE role = 'soji' AND soji_public AND uploaded_at IS NOT NULL
+      AND (drive_file_id IS NOT NULL OR r2_object_key IS NOT NULL)
     ORDER BY scope, lower(name), id
   `
   return rows.map(({ id, uploaded_at }) => `/api/soji-photo/${id}?v=${uploaded_at.getTime()}`)
