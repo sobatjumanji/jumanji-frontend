@@ -131,4 +131,16 @@ export const campusIntros: Readonly<Record<string, CampusIntro | undefined>> = {
     studies: 'Pilihan studinya mencakup pendidikan, kesehatan, teknik, seni, dan vokasi. Selain kampus utama di Kentingan, beberapa program tersedia di Kebumen, Magetan, dan',
     location: 'Madiun',
   },
+  udayana: {
+    history: 'berawal dari Fakultas Sastra cabang Universitas Airlangga dan resmi berdiri di Bali pada',
+    milestone: '17 Agustus 1962',
+    studies: 'Pilihan studinya mencakup kedokteran, teknik, pertanian, ilmu budaya, pariwisata, hingga kelautan dan perikanan. Selain kampus utama di Bukit Jimbaran, kegiatan kuliah juga berlangsung di',
+    location: 'Denpasar',
+  },
+  uinwasongo: {
+    history: 'berawal dari IAIN di Semarang dan menjadi universitas pada',
+    milestone: '2014',
+    studies: 'Pilihan studinya mencakup studi Islam, pendidikan, hukum, ekonomi, sains dan teknologi, psikologi, serta kedokteran. Kegiatan kuliah terpusat di kawasan',
+    location: 'Ngaliyan',
+  },
 }

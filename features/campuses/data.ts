@@ -407,7 +407,7 @@ export const campuses: Campus[] = [
     name: 'Universitas Udayana',
     city: 'Badung',
     type: 'Negeri',
-    logo: null,
+    logo: '/logos/udayana.webp',
     tone: 'magenta',
     coordinator: null,
     booth: null,
