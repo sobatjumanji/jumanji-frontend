@@ -114,7 +114,8 @@ const detail = `${label} Jurusan Publik`
 await publicPhoto('bukan-uuid', 404)
 await publicPhoto(person.id, 404)
 const beforeUploads = await campusPage('unair')
-absent(beforeUploads, person.name, secondSoji.name)
+showsProfile(beforeUploads, person, undefined, false)
+showsProfile(beforeUploads, secondSoji, undefined, false)
 absent(await campusPage('its'), person.name, secondSoji.name)
 
 const square = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#5522aa' } }).jpeg().toBuffer()
@@ -126,11 +127,10 @@ const alpha = await sharp({ create: { width: 80, height: 80, channels: 4, backgr
     left: 8, top: 8,
   }]).png().toBuffer()
 
-function upload(expected, cookie, id, data, mime, { major = detail, publish = false } = {}) {
+function upload(expected, cookie, id, data, mime, { major = detail } = {}) {
   const form = new FormData()
   form.set('personId', id)
   form.set('detail', major)
-  if (publish) form.set('publishSoji', 'true')
   form.set('photo', new Blob([data], { type: mime }), 'photo')
   return request('upload', expected, { method: 'POST', cookie, data: form })
 }
@@ -140,7 +140,7 @@ await upload(404, its.cookie, person.id, square, jpeg.mime)
 await upload(400, unair.cookie, person.id, nonSquare, jpeg.mime)
 await upload(400, unair.cookie, koji.id, opaque, 'image/png')
 await publicPhoto(person.id, 404)
-const saved = await upload(201, unair.cookie, person.id, square, jpeg.mime, { publish: true })
+const saved = await upload(201, unair.cookie, person.id, square, jpeg.mime)
 assert(saved.person.uploadedAt)
 noStorageKeys(saved.person)
 await upload(201, unair.cookie, secondSoji.id, square, jpeg.mime)
@@ -161,11 +161,11 @@ tracker.people.forEach(noStorageKeys)
 
 const publicPage = await campusPage('unair')
 showsProfile(publicPage, person, detail)
-absent(publicPage, secondSoji.name, photoPath(secondSoji.id))
+showsProfile(publicPage, secondSoji, detail)
 absent(publicPage, photoPath(koji.id), `photos/${person.id}/`, `photos/${secondSoji.id}/`, `photos/${koji.id}/`)
 const itsPage = await campusPage('its')
 absent(itsPage, person.name, secondSoji.name, detail, photoPath(person.id), `photos/${person.id}/`)
-await publicPhoto(secondSoji.id, 404)
+await assertPhoto(await publicPhoto(secondSoji.id, 200), jpeg.mime, jpeg.data)
 await publicPhoto(koji.id, 404)
 await assertPhoto(await publicPhoto(person.id, 200), jpeg.mime, jpeg.data)
 
@@ -195,14 +195,15 @@ noStorageKeys(cleared.person)
 await publicPhoto(person.id, 404)
 await preview(404, unair.cookie, person.id)
 const afterPhotoDelete = await campusPage('unair')
-absent(afterPhotoDelete, name, editedDetail, photoPath(person.id))
+showsProfile(afterPhotoDelete, { id: person.id, name }, editedDetail, false)
+absent(afterPhotoDelete, photoPath(person.id))
 
-// A replacement upload stays private unless consent is given again.
+// Every registered Soji is public immediately, including after a replacement upload.
 await upload(201, unair.cookie, person.id, square, jpeg.mime, { major: editedDetail })
 await participantRemove(409, unair.cookie)
 await preview(200, unair.cookie, person.id, jpeg)
-await publicPhoto(person.id, 404)
-absent(await campusPage('unair'), name, editedDetail, photoPath(person.id))
+await assertPhoto(await publicPhoto(person.id, 200), jpeg.mime, jpeg.data)
+showsProfile(await campusPage('unair'), { id: person.id, name }, editedDetail)
 await removePhoto(person.id)
 await removeSoji(person.id)
 await publicPhoto(person.id, 404)

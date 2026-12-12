@@ -2,6 +2,7 @@ import ipb from './program-data/ipb'
 import itb from './program-data/itb'
 import polije from './program-data/polije'
 import poltekkes from './program-data/poltekkes'
+import telU from './program-data/tel-u'
 import ugm from './program-data/ugm'
 import ui from './program-data/ui'
 import uinsuka from './program-data/uinsuka'
@@ -34,6 +35,7 @@ export const researchedDossiers: Readonly<Record<string, ResearchedDossier | und
   itb,
   polije,
   poltekkes,
+  'tel-u': telU,
   ugm,
   ui,
   uinsuka,

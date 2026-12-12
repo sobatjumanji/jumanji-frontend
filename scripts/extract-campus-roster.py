@@ -9,7 +9,13 @@ import sys
 
 from openpyxl import load_workbook
 
-SHEET_ALIASES = {"UNMUH": "umj", "POLTEKES": "poltekkes"}
+SHEET_ALIASES = {
+    "UNMUH": "umj",
+    "POLTEKES": "poltekkes",
+    "UIN WASONG": "uinwasongo",
+    "TELKOM": "tel-u",
+}
+ZERO_WIDTH = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 
 
 def extract(path, campus_slugs):
@@ -18,10 +24,6 @@ def extract(path, campus_slugs):
     seen_scopes = set()
     try:
         for sheet in workbook:
-            if sheet.title == "TELKOM":
-                if any(cell.value is not None for row in sheet.iter_rows(min_row=2) for cell in row):
-                    raise ValueError("Inactive TELKOM tab contains participant data")
-                continue
             scope = SHEET_ALIASES.get(sheet.title, sheet.title.lower())
             if scope not in campus_slugs or scope in seen_scopes:
                 raise ValueError(f"Unexpected or duplicate campus tab: {sheet.title}")
@@ -38,9 +40,20 @@ def extract(path, campus_slugs):
                     raise ValueError(f"Unexpected extra data in {loc}")
                 if name is None and cohort is None:
                     continue
-                if not isinstance(name, str) or not 1 <= len(name.strip()) <= 120:
+                if not isinstance(name, str):
                     raise ValueError(f"Invalid name in {loc}")
-                name = name.strip()
+                name = ZERO_WIDTH.sub("", name).strip()
+                if not 1 <= len(name) <= 120:
+                    raise ValueError(f"Invalid name in {loc}")
+                fill = name_cell.fill
+                color = fill.fgColor
+                rgb = color.rgb[-6:].upper() if color.type == "rgb" else None
+                if fill.patternType == "solid" and rgb == "FF0000":
+                    continue
+                if fill.patternType is not None and (
+                    fill.patternType != "solid" or rgb not in {"FFFFFF", "FFFF00", "00FF00"}
+                ):
+                    raise ValueError(f"Unexpected name fill in {loc}")
                 if name.casefold() in names:
                     raise ValueError(f"Duplicate name in {loc}")
                 names.add(name.casefold())
@@ -52,13 +65,6 @@ def extract(path, campus_slugs):
                     detail = ""
                 else:
                     raise ValueError(f"Invalid cohort in {loc}")
-                fill = name_cell.fill
-                color = fill.fgColor
-                rgb = color.rgb[-6:].upper() if color.type == "rgb" else None
-                if fill.patternType is not None and (
-                    fill.patternType != "solid" or rgb not in {"FFFFFF", "FFFF00"}
-                ):
-                    raise ValueError(f"Unexpected name fill in {loc}")
                 role = "koji" if fill.patternType == "solid" and rgb == "FFFF00" else "soji"
                 roster.append({"scope": scope, "role": role, "name": name, "detail": detail})
     finally:

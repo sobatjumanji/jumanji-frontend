@@ -413,6 +413,45 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: {
+      summary:
+        'Kenali pilihan kuliah dan suasana kampus Universitas Udayana di Bali. Mampir ke booth UDAYANA untuk berdiskusi langsung dengan delegasi alumni.',
+    },
+  },
+  {
+    slug: 'uinwasongo',
+    short: 'UIN WASONG',
+    name: 'Universitas Islam Negeri Walisongo Semarang',
+    city: 'Semarang',
+    type: 'Negeri',
+    logo: '/logos/uinwasongo.webp',
+    tone: 'pearl',
+    coordinator: null,
+    booth: null,
+    instagram: null,
+    programs: [],
+    dossier: {
+      summary:
+        'Di Semarang, gali gambaran belajar di kampus Islam negeri. Tanyakan bagaimana mengenali minat akademikmu dan informasi apa yang sebaiknya dicari sebelum memilih program studi.',
+      compactTitle: true,
+    },
+  },
+  {
+    slug: 'tel-u',
+    short: 'TEL-U',
+    name: 'Telkom University',
+    city: 'Bandung',
+    type: 'Swasta',
+    logo: '/logos/tel-u.webp',
+    tone: 'magenta',
+    coordinator: null,
+    booth: null,
+    instagram: null,
+    programs: [],
+    dossier: {
+      summary:
+        'Telkom University berada di Bandung. Mampir ke booth TEL-U untuk berbagi bidang yang kamu minati dan bertanya kepada delegasi tentang cara mencari program studi yang sesuai.',
+    },
   },
 ]
 
@@ -440,6 +479,8 @@ export const campusWebsites: Readonly<Record<string, string | undefined>> = {
   pens: 'https://www.pens.ac.id/',
   uns: 'https://uns.ac.id/',
   udayana: 'https://www.unud.ac.id/',
+  uinwasongo: 'https://walisongo.ac.id/',
+  'tel-u': 'https://telkomuniversity.ac.id/',
 }
 
 export const campusCities = Array.from(new Set(campuses.map((campus) => campus.city)))
