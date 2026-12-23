@@ -34,6 +34,7 @@ export function PhotoPortal() {
   const [secret, setSecret] = useState('')
   const [personId, setPersonId] = useState('')
   const [detail, setDetail] = useState('')
+  const [publishSoji, setPublishSoji] = useState(false)
   const roleChanged = useRef(false)
   const campusChanged = useRef(false)
   const draft = usePhotoDraft(role.id === 'soji')
@@ -75,6 +76,7 @@ export function PhotoPortal() {
   function resetProfile() {
     setPersonId('')
     setDetail('')
+    setPublishSoji(false)
     setUploadError('')
     setPhotoMessage('')
   }
@@ -152,6 +154,7 @@ export function PhotoPortal() {
     if (personId && personId !== id) draft.clear()
     setPersonId(id)
     setDetail('')
+    setPublishSoji(false)
     setUploadError('')
     setPhotoMessage('')
     setMessage('')
@@ -159,7 +162,7 @@ export function PhotoPortal() {
 
   async function removePhoto() {
     if (disabled || !person?.uploadedAt) return
-    const notice = role.id === 'soji' ? ' Nama dan jurusan tetap tampil di halaman kampus.' : ''
+    const notice = role.id === 'soji' ? ' Jika profil ini tampil di halaman kampus, profilnya juga akan disembunyikan.' : ''
     if (!window.confirm(`Hapus foto yang diunggah untuk ${person.name}?${notice}`)) return
 
     setBusy('delete')
@@ -173,6 +176,7 @@ export function PhotoPortal() {
       setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
       setDetail(saved.detail)
       draft.clear()
+      setPublishSoji(false)
       setPhotoMessage('Foto sudah dihapus.')
     } catch (error) {
       if (error instanceof PortalError && error.status === 401) {
@@ -202,12 +206,14 @@ export function PhotoPortal() {
     const data = new FormData()
     data.set('personId', person.id)
     if (campusRole) data.set('detail', detail.trim())
+    if (role.id === 'soji' && publishSoji) data.set('publishSoji', 'true')
     data.set('photo', draft.output.blob, role.id === 'soji' ? 'foto-soji.jpg' : `foto-${role.id}.png`)
     try {
       const { person: saved } = await portalRequest<{ person: Person }>('upload', { method: 'POST', body: data })
       setSession((current) => ({ ...current, people: current.people.map((entry) => entry.id === saved.id ? saved : entry) }))
       setDetail('')
       draft.clear()
+      setPublishSoji(false)
     } catch (error) {
       if (error instanceof PortalError && error.status === 409) {
         setUploadError(`Foto untuk nama ini sudah pernah diunggah. ${replacement}`)
@@ -217,6 +223,7 @@ export function PhotoPortal() {
           if (next.people.find((entry) => entry.id === person.id)?.uploadedAt) {
             setDetail('')
             draft.clear()
+            setPublishSoji(false)
             setUploadError('')
           }
         } catch { /* Keep the upload error when the status refresh fails. */ }
@@ -341,6 +348,21 @@ export function PhotoPortal() {
               ) : (
                 <>
                   <PhotoEditor role={role} profileName={person?.name} draft={draft} disabled={disabled} />
+                  {role.id === 'soji' && person && (
+                    <label className="mt-3 flex min-h-11 items-start gap-2.5 rounded-xl bg-violet-soft px-3 py-2.5 text-sm font-medium text-ink">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 shrink-0 accent-violet"
+                        checked={publishSoji}
+                        disabled={disabled}
+                        onChange={(event) => setPublishSoji(event.target.checked)}
+                      />
+                      <span>
+                        <strong className="block">Tampilkan profil Soji di halaman {campus.short}</strong>
+                        Jika dicentang, nama, jurusan, dan foto langsung terlihat oleh pengunjung website setelah diunggah.
+                      </span>
+                    </label>
+                  )}
                   <div className={styles.submitRow}>
                     <p>Jika foto dibagikan lewat tautan publik, siapa pun yang memiliki tautannya bisa membukanya tanpa masuk.</p>
                     <button type="submit" className="btn btn-violet" disabled={!uploadReady}>

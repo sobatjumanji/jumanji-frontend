@@ -21,11 +21,12 @@ async function driveToken() {
   return value
 }
 
-export async function driveDownload(id: string) {
+export async function driveDownload(id: string, { redirect = 'follow' }: Pick<RequestInit, 'redirect'> = {}) {
   const bearer = await driveToken()
   return fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`, {
     cache: 'no-store',
     headers: { Authorization: `Bearer ${bearer}` },
+    redirect,
     signal: AbortSignal.timeout(12_000),
   })
 }

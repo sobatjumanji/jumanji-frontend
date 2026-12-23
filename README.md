@@ -73,7 +73,7 @@ Konten situs publik tetap diedit lewat kode, kecuali profil Soji yang dipublikas
 ## Preorder merchandise
 
 - `/merchandise` — katalog dan keranjang. Tidak ditampilkan di navigasi dan diberi `noindex`, tetapi bisa dibuka lewat URL langsung, termasuk saat mode Segera Hadir aktif. Ini bukan akses privat.
-- Edit [`features/merchandise/catalog.ts`](features/merchandise/catalog.ts) untuk mengganti tiga produk dan dua paket contoh dengan katalog final. Isi harga dalam rupiah, pilihan varian, dan `image` bila foto sudah ada. Paket berisi produk tetap dengan varian yang bisa dipilih. Pesanan menyimpan salinan rincian saat dibuat. Barang dibuat sesuai pesanan, tanpa penghitung stok.
+- Edit [`features/merchandise/catalog.ts`](features/merchandise/catalog.ts) untuk mengubah lima produk: tiga pin (Rp8.000/buah) dan dua cermin saku (Rp15.000/buah). Foto ada di `public/merchandise/`; satu desain cermin punya foto tambahan. Tidak ada paket. Pesanan menyimpan salinan nama, harga, dan rincian saat dibuat. Semua produk pre-order dengan pengambilan di MAN 1 Jember; jadwal dikonfirmasi panitia. Tidak ada penghitung stok atau ongkos kirim.
 - Checkout tamu memakai **Midtrans Core API QRIS**, tanpa redirect ke Midtrans. Halaman pesanan menampilkan QRIS, ringkasan, dan lini masa hingga merchandise diambil. Setelah Midtrans mengonfirmasi pembayaran, Mailjet mengirim tanda terima berbahasa Indonesia dengan QR pengambilan, kode unik 8 karakter, dan tautan privat ke pesanan. QR pengambilan berbeda dengan QR pembayaran.
 - `/admin-merchandise` — dasbor penjualan dan pengambilan. Panitia bisa memindai QR dengan kamera (HTTPS dan izin kamera diperlukan), memasukkan kode, atau mencari berdasarkan nama/email. Panitia dapat menandai pesanan siap diambil dan sudah diambil. Tangani refund dan masalah pembayaran secara manual melalui panitia Jumanji dan dasbor Midtrans.
 
@@ -84,14 +84,15 @@ Konten situs publik tetap diedit lewat kode, kecuali profil Soji yang dipublikas
 3. Aktifkan **Core API QRIS** di Midtrans. Isi `MIDTRANS_SERVER_KEY` dan, bila perlu, ubah `MIDTRANS_QRIS_ACQUIRER` sesuai kanal QRIS yang aktif (bawaan `gopay`). Tetapkan Payment Notification URL ke `https://<domain>/api/merchandise/midtrans` di dasbor Midtrans. Endpoint harus bisa diakses Midtrans tanpa login atau redirect. Jika pengiriman email gagal, periksa log server dan kirim ulang notifikasi melalui dasbor Midtrans; transaksi tetap tercatat sudah dibayar.
 4. Verifikasi pengirim atau domain `jumanji.id` di Mailjet untuk API key yang dipakai. Isi `MERCH_RECEIPT_FROM` dengan alamat email lengkap (misalnya `merchandise@jumanji.id`), atau domain terverifikasi saja untuk memakai alamat `merchandise@` pada domain tersebut. Isi `MAILJET_API_KEY` dan `MAILJET_SECRET_KEY` sebagai variabel server. Jangan masukkan kunci ke kode atau chat.
 5. Uji dengan `MIDTRANS_PRODUCTION=false`, kunci server sandbox, dan `MERCH_ORIGIN` yang sesuai dengan deployment sandbox. Buat pesanan, salin URL gambar QRIS dari halaman pesanan, lalu tempel di [simulator QRIS Midtrans](https://simulator.sandbox.midtrans.com/v2/qris/index). Pilih **Scan QR** dan selesaikan simulasi; jangan bayar lewat bank atau dompet digital. Kembali ke halaman pesanan dan pilih **Perbarui status**. Untuk pesanan sandbox, tombol ini memeriksa settlement langsung ke Midtrans jika webhook belum masuk. Pastikan **Pembayaran berhasil**, QR pengambilan, dan email tanda terima muncul.
-6. Untuk rilis, ganti katalog contoh, ubah `catalogIsPlaceholder` ke `false`, gunakan kunci Midtrans produksi, dan atur `MIDTRANS_PRODUCTION=true`. `MERCH_CHECKOUT_ENABLED` tetap `false` sampai siap membuka preorder. Ubah ke `true` dan deploy ulang saat dibuka; kembalikan ke `false` dan deploy ulang saat ditutup. Tautan dan pengambilan pesanan lama tetap aktif setelah checkout ditutup.
+6. Untuk rilis, gunakan kunci Midtrans produksi dan atur `MIDTRANS_PRODUCTION=true`. `MERCH_CHECKOUT_ENABLED` tetap `false` sampai siap membuka preorder. Ubah ke `true` dan deploy ulang saat dibuka; kembalikan ke `false` dan deploy ulang saat ditutup. Tautan dan pengambilan pesanan lama tetap aktif setelah checkout ditutup. Halaman pesanan/admin tidak dikirim ke Analytics atau Speed Insights.
+7. Pengujian lokal tanpa transaksi, email, atau perubahan database sungguhan: `node scripts/check-merchandise.mjs`.
 
 ## Portal pengumpulan foto
 
 - `/upload-foto` — kode kampus untuk Soji/Koji, atau kode Panitia untuk semua anggota Panitia. Jabatan Panitia diambil dari daftar nama, bukan diisi peserta. Tidak perlu akun pribadi. Draf tetap di perangkat sampai diunggah. Pilih nama yang sudah mengunggah untuk melihat foto tersimpan beserta jurusan atau jabatan. Akses daftar nama dan **Hapus foto** dibatasi per kampus atau Panitia, bukan per orang. Siapa pun yang memiliki kode kelompok tersebut bisa menghapus unggahan dalam kelompok itu; nama tetap terdaftar. Jika foto disajikan melalui domain publik R2, siapa pun yang memiliki tautan lengkapnya bisa melihat foto tanpa masuk.
 - `/admin-foto` — lacak foto per kampus, kelola daftar nama, lihat foto tersimpan, dan hapus unggahan. Kampus lengkap jika Koji dan minimal satu Soji terdaftar dan semua peserta di kampus itu sudah mengunggah.
 - Saat penyiapan awal, setiap kampus memiliki satu Koji sesuai daftar penyelenggara. Tambahkan Soji dan anggota panitia lewat dasbor sebelum membagikan kode.
-- Semua nama Soji yang terdaftar otomatis tampil di `/kampus/[slug]`, termasuk sebelum mengunggah foto. Jika foto sudah diunggah, foto dan jurusan juga tampil. Menghapus foto lewat dasbor menghapus fotonya dari halaman kampus, tetapi nama Soji tetap tercantum selama masih terdaftar. Foto Soji lama di Google Drive maupun foto baru di R2 disajikan melalui situs.
+- Soji yang mencentang persetujuan saat mengunggah tampil di `/kampus/[slug]` dengan nama, jurusan, dan foto. Menghapus foto lewat portal atau dasbor juga menyembunyikan profil publik. Unggahan tanpa persetujuan dan unggahan peran lain tidak masuk daftar publik. Foto lama di Google Drive maupun foto baru di R2 tetap didukung. Persetujuan ini mengatur daftar profil publik, bukan akses tautan langsung pada domain publik R2; orang yang memiliki tautan lengkap tetap bisa membuka foto.
 
 ### BotID di Vercel
 
@@ -116,7 +117,7 @@ Untuk menyiapkan impor roster, jalankan `python scripts/extract-campus-roster.py
 
 Untuk migrasi data contoh lama, jalankan aplikasi versi baru terlebih dahulu, lalu jalankan [`db/migrations/001-remove-dummy-soji.sql`](db/migrations/001-remove-dummy-soji.sql) tanpa mengulang seed. Entri Soji yang sebelumnya ditandai sebagai contoh tetap ada beserta riwayat unggahannya dan dihitung seperti Soji lainnya. Versi lama aplikasi masih memerlukan kolom yang dihapus migrasi ini.
 
-Kolom `soji_public` dari [`db/migrations/007-publish-soji.sql`](db/migrations/007-publish-soji.sql) tidak lagi dipakai aplikasi. Semua Soji yang terdaftar di portal otomatis tampil, dengan foto dan jurusan jika tersedia.
+Kolom `soji_public` dipakai untuk persetujuan publikasi. Jika belum tersedia, jalankan salah satu migrasi penambah kolom: [`db/migrations/007-publish-soji.sql`](db/migrations/007-publish-soji.sql) atau [`db/migrations/002-publish-soji.sql`](db/migrations/002-publish-soji.sql). `db/migrations/003-revise-campus-roster.sql` mempertahankan unggahan saat memperbarui Koji UINMA dan memastikan lingkup kampus revisi tersedia; jangan mengulang seed. Impor roster lokal `db/private/import-soji.sql` tidak dilacak Git dan tidak boleh diunggah ke repositori atau Vercel.
 
 ### Cloudflare R2 dan migrasi Google Drive
 
@@ -150,6 +151,7 @@ berhasil disimpan, peserta mendapat tautan untuk bergabung ke grup WhatsApp webi
 Set `SITE_COMING_SOON=true` di Vercel → Project Settings → Environment Variables (Production),
 lalu deploy ulang. Situs publik, termasuk tautan langsung ke halaman kampus, akan diarahkan ke
 `/segera-hadir`. `/upload-foto`, `/admin-foto`, dan API portal foto tetap berfungsi seperti biasa.
+Halaman merchandise, admin merchandise, dan API pembayarannya juga tetap bisa diakses.
 Set `SITE_COMING_SOON=false` atau hapus variabel, lalu deploy ulang untuk membuka kembali situs.
 Untuk pengujian lokal, set variabel yang sama di `.env.local` dan restart server.
 

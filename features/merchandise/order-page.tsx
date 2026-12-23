@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CollectedMerchArt } from './merch-art'
 import type { OrderItem } from './catalog'
+import { site } from '@/lib/site'
 
 type Order = {
   id: string
@@ -128,6 +129,7 @@ function OrderDetails({ token }: { token: string }) {
           <div><dt className="font-bold">Nomor pesanan</dt><dd className="break-all font-mono text-ink-soft">{order.id}</dd></div>
           <div><dt className="font-bold">Pembeli</dt><dd className="[overflow-wrap:anywhere] text-ink-soft">{order.buyer_name} · {order.buyer_email}</dd></div>
           <div><dt className="font-bold">Metode pembayaran</dt><dd className="text-ink-soft">QRIS via Midtrans</dd></div>
+          <div><dt className="font-bold">Pengambilan</dt><dd className="text-ink-soft">Pre-order, ambil di {site.school}. Jadwal dikonfirmasi oleh panitia.</dd></div>
         </dl>
         <ul className="mt-4 divide-y divide-ink/15 border-y border-ink/15">
           {order.items.map((item, index) => <li key={`${item.sku}-${index}`} className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
@@ -178,7 +180,12 @@ function PaymentPanel({ order }: { order: Order }) {
     <div aria-live="polite"><span className="label label--violet">Pembayaran berhasil</span></div>
     {qr ? <>
       <h2 className="mt-4 font-display text-2xl font-black">QR pengambilan</h2>
-      <p className="mt-2 text-sm text-ink-soft">Tunjukkan QR ini kepada panitia saat mengambil merchandise. Ini bukan kode pembayaran.</p>
+      <p className="mt-2 text-sm text-ink-soft">
+        {order.ready_at
+          ? `Pesanan siap diambil di ${site.school}. Tunjukkan QR ini kepada panitia saat pengambilan.`
+          : `Pesanan sedang disiapkan. Tunggu konfirmasi jadwal dari panitia sebelum mengambil di ${site.school}.`}
+        {' '}Ini bukan kode pembayaran.
+      </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={qr} alt="QR untuk pengambilan merchandise" width={224} height={224} className="mx-auto my-4 h-auto w-56 max-w-full rounded-xl bg-white" />
       <p className="text-center font-mono text-xl font-black tracking-widest">{order.pickup_code}</p>

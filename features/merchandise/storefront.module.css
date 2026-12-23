@@ -143,45 +143,6 @@
     overflow: hidden;
   }
 
-  .productArt {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 9.75rem;
-    aspect-ratio: 1.8;
-    overflow: hidden;
-    border-bottom: 2.5px solid var(--ink);
-    background:
-      radial-gradient(circle, #fff8 1px, transparent 1.5px) 0 0 / 13px 13px,
-      linear-gradient(135deg, #fff9, transparent 65%),
-      var(--art-fill, var(--pearl));
-  }
-
-  .productArt[data-art='tote'] { --art-fill: #a2ebf5; }
-  .productArt[data-art='stickers'] { --art-fill: #ffc7e6; }
-  .productArt[data-art='orbit'] { --art-fill: #a2ebf5; }
-  .productArt[data-art='supernova'] { --art-fill: #ba9bff; }
-
-  .productDrawing {
-    width: clamp(7.5rem, 55%, 12rem);
-    padding-bottom: 0.45rem;
-    filter: drop-shadow(3px 4px 0 #1a0f382b);
-    transform: rotate(-5deg);
-  }
-
-  .artCaption {
-    position: absolute;
-    right: 0.55rem;
-    bottom: 0.55rem;
-    padding: 0.16rem 0.36rem;
-    border: 1px solid var(--ink);
-    border-radius: 4px;
-    background: var(--paper-2);
-    font-size: 0.6rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
   .productBody {
     display: flex;
     flex: 1;
@@ -192,22 +153,6 @@
   .price {
     color: var(--ink);
     font: 800 1.05rem / 1 var(--font-display), sans-serif;
-  }
-
-  .contents {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.6rem;
-  }
-
-  .contents li {
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    background: var(--paper-2);
-    font-size: 0.7rem;
-    font-weight: 750;
   }
 
   .productActions {

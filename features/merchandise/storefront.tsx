@@ -4,18 +4,17 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Minus, Plus } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
+import { site } from '@/lib/site'
 import {
   catalog,
-  catalogIsPlaceholder,
   formatIDR,
-  getProductContents,
   getProductVariants,
   maxLineQuantity,
   priceCart,
   type CartLine,
   type CatalogProduct,
 } from './catalog'
-import { ProductArt } from './merch-art'
+import { ProductPhotos } from './product-photos'
 import styles from './storefront.module.css'
 
 function ProductCard({
@@ -28,7 +27,6 @@ function ProductCard({
   onAdd: (line: CartLine, name: string) => void
 }) {
   const variants = getProductVariants(product)
-  const contents = getProductContents(product)
 
   function addProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,21 +37,21 @@ function ProductCard({
 
   return (
     <li className={`paper-sm ${styles.product}`}>
-      <ProductArt product={product} />
+      <ProductPhotos
+        name={product.name}
+        image={product.image}
+        alternateImage={product.alternateImage}
+        eager={product.category === 'pin'}
+      />
       <form onSubmit={addProduct} className={styles.productBody}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={product.kind === 'bundle' ? 'label label--magenta' : 'label label--pearl'}>
-            {product.kind === 'bundle' ? 'Paket' : 'Satuan'}
+          <span className="label label--pearl">
+            {product.category === 'pin' ? 'Pin' : 'Cermin saku'}
           </span>
           <span className={styles.price}>{formatIDR(product.unitPrice)}</span>
         </div>
         <h3 className="mt-3 font-display text-xl leading-tight font-extrabold text-ink">{product.name}</h3>
         <p className="mt-1 text-sm leading-relaxed font-medium text-muted">{product.description}</p>
-        {contents.length > 0 && (
-          <ul aria-label={`Isi ${product.name}`} className={styles.contents}>
-            {contents.map((content) => <li key={content}>{content}</li>)}
-          </ul>
-        )}
         <div className={styles.productActions}>
           {variants.length > 0 && (
             <div className={styles.options}>
@@ -79,8 +77,9 @@ function ProductCard({
 
 const emptyCart = { items: [], total: 0 }
 const categories = [
-  { kind: 'single', label: 'Produk satuan' },
-  { kind: 'bundle', label: 'Paket' },
+  { kind: 'all', label: 'Semua' },
+  { kind: 'pin', label: 'Pin' },
+  { kind: 'cermin', label: 'Cermin saku' },
 ] as const
 
 type CartToast = { id: number; message: string; error?: boolean }
@@ -106,7 +105,7 @@ function lineKey(line: CartLine) {
 export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
   const router = useRouter()
   const [lines, setLines] = useState<CartLine[]>([])
-  const [category, setCategory] = useState<CatalogProduct['kind']>('single')
+  const [category, setCategory] = useState<'all' | CatalogProduct['category']>('all')
   const [toasts, setToasts] = useState<CartToast[]>([])
   const toastId = useRef(0)
   const mobileCart = useRef<HTMLDialogElement>(null)
@@ -190,6 +189,10 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
       if (!target || target.origin !== window.location.origin || !['http:', 'https:'].includes(target.protocol)) {
         throw new Error('Tautan pesanan tidak tersedia.')
       }
+      mobileCart.current?.close()
+      setLines([])
+      submitting.current = false
+      setPending(false)
       router.push(target.href)
     } catch (error) {
       setCheckoutError(error instanceof TypeError
@@ -204,7 +207,7 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
     return <>
         <h2 id={`${prefix}-heading`} className={styles.heading}>Keranjang</h2>
         {!items.length ? (
-          <p className={styles.empty}>Keranjang masih kosong. Tambahkan produk satuan atau paket dari katalog.</p>
+          <p className={styles.empty}>Keranjang masih kosong. Pilih pin atau cermin saku dari katalog.</p>
         ) : (
           <ul className={styles.cartItems}>
             {items.map((item, index) => (
@@ -225,19 +228,23 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <span className={styles.itemDetail}>{formatIDR(item.unitPrice)} / {item.contents.length ? 'paket' : 'produk'}</span>
+                  <span className={styles.itemDetail}>{formatIDR(item.unitPrice)} / produk</span>
                 </div>
               </li>
             ))}
           </ul>
         )}
         <div className={styles.total}>
-          <span>{catalogIsPlaceholder ? 'Total contoh' : 'Total'}</span>
+          <span>Total</span>
           <strong>{formatIDR(total)}</strong>
         </div>
 
         <form onSubmit={checkout} aria-busy={pending} className={styles.checkout}>
           <h3 className="font-display text-lg font-extrabold">Data pemesan</h3>
+          <p className={styles.checkoutNotice}>
+            <strong>Pre-order, ambil di {site.school}.</strong> Stok sedang disiapkan.
+            Jadwal pengambilan akan dikonfirmasi oleh panitia. Tanpa ongkos kirim.
+          </p>
           {!checkoutEnabled && (
             <p id={`${prefix}-checkout-status`} className={styles.checkoutNotice}>
               <strong>Pemesanan belum dibuka.</strong> Kamu bisa mencoba keranjang, tetapi pesanan belum bisa dibuat.
@@ -253,7 +260,7 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
               <input className={styles.control} name="email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" maxLength={254} required />
             </label>
             <button type="submit" disabled={!lines.length} className="btn btn-violet w-full">
-              {pending ? 'Membuat pesanan…' : 'Buat pesanan'}
+              {pending ? 'Membuat pesanan…' : 'Lanjut ke QRIS'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </fieldset>
@@ -266,11 +273,9 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
     <div className={styles.storefront}>
       <section id="katalog-merch" aria-labelledby="catalog-heading">
         <h2 id="catalog-heading" className={styles.heading}>Katalog merchandise</h2>
-        {catalogIsPlaceholder && (
-          <p className={styles.catalogNotice}>
-            <strong>Katalog contoh.</strong> Produk, desain, varian, dan harga masih sementara.
-          </p>
-        )}
+        <p className={styles.catalogNotice}>
+          Pilih desain favoritmu. Semua produk dijual satuan.
+        </p>
         <div className={styles.filters} role="group" aria-label="Jenis produk">
           {categories.map(({ kind, label }) => (
             <button key={kind} type="button" className="chip" data-active={category === kind}
@@ -281,7 +286,7 @@ export function Storefront({ checkoutEnabled }: { checkoutEnabled: boolean }) {
           ))}
         </div>
         <ul id="merch-products" className={styles.productGrid}>
-          {catalog.filter((product) => product.kind === category).map((product) => (
+          {catalog.filter((product) => category === 'all' || product.category === category).map((product) => (
             <ProductCard key={product.sku} product={product} disabled={pending} onAdd={addLine} />
           ))}
         </ul>

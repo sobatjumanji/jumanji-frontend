@@ -4,7 +4,7 @@ export async function GET() {
   try {
     return Response.json(
       { urls: await getCampusPhotoWarmupUrls() },
-      { headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' } },
+      { headers: { 'Cache-Control': 'no-store' } },
     )
   } catch {
     if (process.env.DATABASE_URL) console.error('Campus photo warmup list could not be loaded')

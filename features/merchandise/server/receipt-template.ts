@@ -1,4 +1,5 @@
 import type { Order } from './orders'
+import { site } from '@/lib/site'
 
 const idr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 const ink = '#1a0f38'
@@ -17,7 +18,7 @@ type ReceiptOrder = Pick<Order, 'id' | 'buyer_name' | 'items' | 'total'> & { pic
 
 export function renderReceipt(order: ReceiptOrder, url: string) {
   const intro = `Halo ${order.buyer_name}, pembayaran QRIS untuk pesanan merchandise Jumanji sudah kami terima.`
-  const pickup = 'Tunjukkan QR ini kepada panitia saat mengambil merchandise. Jika gambar tidak muncul, sebutkan kode pengambilan di bawah.'
+  const pickup = `Pesanan pre-order akan diambil di ${site.school}. Tunggu konfirmasi jadwal dari panitia. Tunjukkan QR ini saat pengambilan. Jika gambar tidak muncul, sebutkan kode pengambilan di bawah.`
   const privacy = 'Simpan email ini. Jangan bagikan kode pengambilan atau tautan pesananmu.'
   const help = 'Ada kendala? Hubungi panitia Jumanji dan siapkan nomor pesananmu.'
   const total = idr.format(order.total)

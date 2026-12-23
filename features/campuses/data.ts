@@ -351,6 +351,7 @@ export const campuses: Campus[] = [
     booth: null,
     instagram: null,
     programs: [],
+    dossier: { summary: 'Poltekkes Kemenkes Malang · Malang', compactTitle: true },
   },
   {
     slug: 'polinema',

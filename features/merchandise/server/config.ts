@@ -1,8 +1,5 @@
-import { catalogIsPlaceholder } from '../catalog'
-
 export function checkoutEnabled() {
-  return process.env.MERCH_CHECKOUT_ENABLED === 'true' &&
-    !(catalogIsPlaceholder && process.env.MIDTRANS_PRODUCTION === 'true')
+  return process.env.MERCH_CHECKOUT_ENABLED === 'true'
 }
 
 export function merchOrigin(request?: Request) {

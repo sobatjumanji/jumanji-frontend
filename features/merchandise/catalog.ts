@@ -4,126 +4,96 @@ export type MerchVariant = {
   choices: readonly { value: string; label: string }[]
 }
 
-type MerchArt = 'shirt' | 'tote' | 'stickers' | 'orbit' | 'supernova'
+type ProductImage = { src: string; alt: string }
 
-type CatalogEntry = {
+export type CatalogProduct = {
   sku: string
+  kind: 'single'
+  category: 'pin' | 'cermin'
   name: string
   description: string
   unitPrice: number
-  art: MerchArt
-  // Add the final photo here, e.g. { src: '/merchandise/kaos.webp', alt: '…' }.
-  image?: { src: string; alt: string }
-}
-
-type Single = CatalogEntry & {
-  kind: 'single'
+  image: ProductImage
+  alternateImage?: ProductImage
   variants: readonly MerchVariant[]
 }
 
-type Bundle = CatalogEntry & {
-  kind: 'bundle'
-  parts: readonly { sku: string; quantity: number }[]
-}
-
-export type CatalogProduct = Single | Bundle
-
-export const catalogIsPlaceholder = true
-
-const singles: readonly Single[] = [
+export const catalog: readonly CatalogProduct[] = [
   {
-    sku: 'kaos-supernova',
+    sku: 'pin-orbit',
     kind: 'single',
-    name: 'Kaos Supernova',
-    description: 'Kaos dengan grafis ledakan bintang khas Jumanji.',
-    unitPrice: 95000,
-    art: 'shirt',
-    variants: [
-      {
-        key: 'ukuran-kaos',
-        label: 'Ukuran kaos',
-        choices: ['S', 'M', 'L', 'XL'].map((size) => ({ value: size, label: size })),
-      },
-    ],
+    category: 'pin',
+    name: 'Pin Orbit',
+    description: 'Pin bulat ungu gelap bergambar maskot Jumanji yang mengangkat tangan.',
+    unitPrice: 8000,
+    image: {
+      src: '/merchandise/pin-orbit.webp',
+      alt: 'Bagian depan pin bergambar maskot dan bagian belakang dengan peniti logam',
+    },
+    variants: [],
   },
   {
-    sku: 'tote-orbit',
+    sku: 'pin-jumanji',
     kind: 'single',
-    name: 'Totebag Orbit',
-    description: 'Tas jinjing bermotif orbit untuk buku, catatan, dan bekal.',
-    unitPrice: 45000,
-    art: 'tote',
-    variants: [
-      {
-        key: 'warna-tote',
-        label: 'Warna totebag',
-        choices: [
-          { value: 'lilac', label: 'Lilac' },
-          { value: 'hitam', label: 'Hitam' },
-        ],
-      },
-    ],
+    category: 'pin',
+    name: 'Pin Jumanji 3.0',
+    description: 'Pin bulat ungu gelap dengan ilustrasi maskot dan tulisan Jumanji 3.0.',
+    unitPrice: 8000,
+    image: {
+      src: '/merchandise/pin-jumanji.webp',
+      alt: 'Maskot Jumanji berpose dengan satu lutut terangkat di bagian depan pin',
+    },
+    variants: [],
   },
   {
-    sku: 'stiker-rasi',
+    sku: 'pin-bintang-pink',
     kind: 'single',
-    name: 'Set Stiker Rasi',
-    description: 'Satu lembar stiker bertema antariksa untuk menghias barang favoritmu.',
+    category: 'pin',
+    name: 'Pin Bintang Pink',
+    description: 'Pin bulat merah muda dengan wajah maskot, bintang, dan hati.',
+    unitPrice: 8000,
+    image: {
+      src: '/merchandise/pin-bintang-pink.webp',
+      alt: 'Pin dengan ilustrasi wajah maskot bertanduk dan peniti di sisi belakang',
+    },
+    variants: [],
+  },
+  {
+    sku: 'cermin-jumanji',
+    kind: 'single',
+    category: 'cermin',
+    name: 'Cermin Jumanji 3.0',
+    description: 'Cermin saku bulat warna biru keunguan dengan maskot dan tulisan Jumanji 3.0.',
     unitPrice: 15000,
-    art: 'stickers',
+    image: {
+      src: '/merchandise/cermin-jumanji.webp',
+      alt: 'Sisi bergambar maskot dan sisi reflektif cermin yang memantulkan jendela',
+    },
+    variants: [],
+  },
+  {
+    sku: 'cermin-otw-its',
+    kind: 'single',
+    category: 'cermin',
+    name: 'Cermin OTW ITS',
+    description: 'Cermin saku bulat warna ungu muda dengan maskot dan tulisan OTW ITS.',
+    unitPrice: 15000,
+    image: {
+      src: '/merchandise/cermin-otw-its.webp',
+      alt: 'Sisi bergambar maskot dan sisi reflektif cermin dengan tepian ungu',
+    },
+    alternateImage: {
+      src: '/merchandise/cermin-otw-its-detail.webp',
+      alt: 'Foto lain cermin OTW ITS dengan sisi bergambar maskot dan sisi cermin polos',
+    },
     variants: [],
   },
 ]
 
-const bundles: readonly Bundle[] = [
-  {
-    sku: 'paket-orbit',
-    kind: 'bundle',
-    name: 'Paket Orbit',
-    description: 'Totebag dan stiker dalam satu paket.',
-    unitPrice: 52000,
-    art: 'orbit',
-    parts: [
-      { sku: 'tote-orbit', quantity: 1 },
-      { sku: 'stiker-rasi', quantity: 1 },
-    ],
-  },
-  {
-    sku: 'paket-supernova',
-    kind: 'bundle',
-    name: 'Paket Supernova',
-    description: 'Ketiga produk dari koleksi ini dalam satu paket.',
-    unitPrice: 135000,
-    art: 'supernova',
-    parts: [
-      { sku: 'kaos-supernova', quantity: 1 },
-      { sku: 'tote-orbit', quantity: 1 },
-      { sku: 'stiker-rasi', quantity: 1 },
-    ],
-  },
-]
-
-export const catalog: readonly CatalogProduct[] = [...singles, ...bundles]
-
-const singlesBySku = new Map(singles.map((product) => [product.sku, product]))
 const catalogBySku = new Map(catalog.map((product) => [product.sku, product]))
 
-function getPart(sku: string) {
-  const product = singlesBySku.get(sku)
-  if (!product) throw new Error('Isi paket tidak tersedia di katalog.')
-  return product
-}
-
 export function getProductVariants(product: CatalogProduct): readonly MerchVariant[] {
-  return product.kind === 'single'
-    ? product.variants
-    : product.parts.flatMap(({ sku }) => getPart(sku).variants)
-}
-
-export function getProductContents(product: CatalogProduct): string[] {
-  return product.kind === 'bundle'
-    ? product.parts.map(({ sku, quantity }) => `${quantity} × ${getPart(sku).name}`)
-    : []
+  return product.variants
 }
 
 export type CartLine = { sku: string; quantity: number; variants: Record<string, string> }
@@ -195,7 +165,7 @@ export function priceCart(lines: unknown): { items: OrderItem[]; total: number }
         quantity,
         unitPrice: product.unitPrice,
         options: selected.map(({ label }, index) => `${specs[index].label}: ${label}`),
-        contents: getProductContents(product),
+        contents: [],
       })
     }
     total += product.unitPrice * quantity
