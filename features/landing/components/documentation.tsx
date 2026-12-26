@@ -1,34 +1,76 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { Reveal } from '@/components/ui/reveal'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { Sparkle, NovaBurst } from '@/components/ui/stickers'
+import { Sparkle } from '@/components/ui/stickers'
+import { cn } from '@/lib/utils'
 
-const slots = [
+const photos = [
   {
-    title: 'Panggung',
-    caption: 'Pembukaan & talkshow',
-    bg: 'bg-[radial-gradient(circle_at_30%_25%,#E7DBFF,#F7F0FF_72%)]',
+    src: '/documentation/panggung-utama.webp',
+    title: 'Panggung Utama',
+    caption: 'Pembukaan acara di panggung Jumanji 2.0',
+    alt: 'Dua MC membawakan acara pembukaan di atas panggung utama Jumanji 2.0',
     rotate: '-2.5deg',
+    position: 'object-center',
   },
   {
-    title: 'Booth',
-    caption: 'Jelajah booth kampus',
-    bg: 'bg-[radial-gradient(circle_at_70%_30%,#FFD9EF,#F7F0FF_72%)]',
+    src: '/documentation/parade-delegasi.webp',
+    title: 'Parade Delegasi',
+    caption: 'Perwakilan lintas kampus di panggung utama',
+    alt: 'Perwakilan delegasi dari berbagai perguruan tinggi berpose bersama membawa bendera dan atribut kampus di panggung Jumanji 2.0',
     rotate: '1.8deg',
+    position: 'object-center',
   },
   {
-    title: 'Talkshow',
-    caption: 'Cerita alumni',
-    bg: 'bg-[radial-gradient(circle_at_35%_70%,#EFE4FF,#F7F0FF_72%)]',
+    src: '/documentation/defile-lapangan.webp',
+    title: 'Defile Karpet Merah',
+    caption: 'Sambutan siswa kelas XII di lapangan basket',
+    alt: 'Delegasi kampus melangkah di karpet merah lapangan basket disambut tepuk tangan siswa kelas XII MAN 1 Jember',
     rotate: '-1.4deg',
+    position: 'object-[50%_40%]',
   },
   {
-    title: 'Aftermovie',
-    caption: 'Rekap hari-H',
-    bg: 'bg-[radial-gradient(circle_at_60%_35%,#D9F6FF,#F7F0FF_72%)]',
+    src: '/documentation/euforia-parade.webp',
+    title: 'Euforia Parade',
+    caption: 'Delegasi menyapa siswa sepanjang parade',
+    alt: 'Delegasi kampus mengibarkan bendera sambil tersenyum menyapa siswa yang bersorak di sisi karpet merah',
     rotate: '2.4deg',
+    position: 'object-[50%_30%]',
+  },
+  {
+    src: '/documentation/yel-yel-kampus.webp',
+    title: 'Yel-Yel Kampus',
+    caption: 'Sorak semangat delegasi bersama maskot',
+    alt: 'Delegasi kampus meneriakkan yel-yel dengan penuh semangat bersama maskot di atas panggung',
+    rotate: '-2.1deg',
+    position: 'object-[50%_30%]',
+  },
+  {
+    src: '/documentation/jelajah-booth.webp',
+    title: 'Jelajah Booth',
+    caption: 'Suasana hangat di booth konsultasi kampus',
+    alt: 'Delegasi dan siswa berfoto akrab di sekitar booth konsultasi yang penuh brosur dan atribut kampus',
+    rotate: '1.6deg',
+    position: 'object-[50%_25%]',
+  },
+  {
+    src: '/documentation/antusiasme-siswa.webp',
+    title: 'Antusiasme Siswa',
+    caption: 'Siswa kelas XII berburu info dan brosur kampus',
+    alt: 'Empat siswa MAN 1 Jember tersenyum ke kamera sambil menunjukkan brosur informasi program studi',
+    rotate: '-1.8deg',
+    position: 'object-[50%_25%]',
+  },
+  {
+    src: '/documentation/sharing-alumni.webp',
+    title: 'Obrolan Alumni',
+    caption: 'Momen akrab siswa bersama alumni di lapangan',
+    alt: 'Siswa kelas XII berfoto bersama alumni di tengah keramaian lapangan basket saat sesi jelajah kampus',
+    rotate: '2.2deg',
+    position: 'object-[50%_25%]',
   },
 ]
 
@@ -87,33 +129,33 @@ function DocumentationCarousel({ open }: { open: (index: number) => void }) {
         ref={trackRef}
         className="grid min-w-0 snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-6 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3rem)/4)]"
       >
-        {slots.map((slot, index) => (
-          <li key={slot.title} className="min-w-0 snap-start">
+        {photos.map((photo, index) => (
+          <li key={photo.src} className="min-w-0 snap-start">
             <button
               type="button"
               onClick={() => open(index)}
-              style={{ '--doc-tilt': slot.rotate } as CSSProperties}
+              style={{ '--doc-tilt': photo.rotate } as CSSProperties}
               className="polaroid group relative block h-full w-full rotate-(--doc-tilt) pb-5 text-left motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:rotate-0 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:rotate-0"
-              aria-label={`Buka dokumentasi ${slot.title}`}
+              aria-label={`Buka foto ${photo.title}`}
             >
               <span className="tape top-[-11px] left-1/2 -translate-x-1/2" aria-hidden="true" />
-              <span
-                className={`relative grid aspect-[4/3] w-full place-items-center overflow-hidden border-2 border-ink ${slot.bg}`}
-              >
-                <span className="absolute inset-3 border border-dashed border-ink/20" />
-                <NovaBurst
-                  className="h-11 w-11 opacity-80 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110"
-                  color="#B48CFF"
+              <span className="relative block aspect-[4/3] w-full overflow-hidden border-2 border-ink bg-paper-3">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 80vw"
+                  className={cn(
+                    'object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105',
+                    photo.position,
+                  )}
                 />
-                <span className="absolute bottom-2 left-2 text-[0.5rem] font-extrabold tracking-[0.14em] text-ink/50 uppercase">
-                  Slot {String(index + 1).padStart(2, '0')}
-                </span>
               </span>
               <span className="mt-3 block font-display text-base font-extrabold text-ink">
-                {slot.title}
+                {photo.title}
               </span>
               <span className="mt-0.5 block text-xs font-semibold text-muted">
-                {slot.caption}
+                {photo.caption}
               </span>
             </button>
           </li>
@@ -137,6 +179,7 @@ function DocumentationCarousel({ open }: { open: (index: number) => void }) {
 export function Documentation() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [active, setActive] = useState(0)
+  const current = photos[active]
 
   const open = (index: number) => {
     setActive(index)
@@ -144,13 +187,14 @@ export function Documentation() {
   }
 
   const close = () => dialogRef.current?.close()
+  const step = (delta: -1 | 1) => setActive((prev) => (prev + delta + photos.length) % photos.length)
 
   return (
     <section id="dokumentasi" className="section-pad">
       <div className="container-page">
         <SectionHeading
           title="Kilas balik Jumanji 2.0"
-          note="Slot foto dan video. Materi menyusul dari tim media."
+          note="Cuplikan momen seru dari panggung, parade, hingga booth Jumanji 2.0."
         />
 
         <Reveal className="mt-8">
@@ -161,7 +205,7 @@ export function Documentation() {
       <dialog
         ref={dialogRef}
         className="lightbox"
-        aria-label={`Dokumentasi ${slots[active].title}`}
+        aria-label={`Dokumentasi ${current.title}`}
         onClick={(event) => {
           if (event.target === dialogRef.current) close()
         }}
@@ -170,12 +214,12 @@ export function Documentation() {
           <div className="flex items-center justify-between gap-3">
             <span className="label label--pearl">
               <Sparkle className="h-3 w-3" />
-              Dokumentasi
+              Dokumentasi · {active + 1}/{photos.length}
             </span>
             <button
               type="button"
               onClick={close}
-              className="grid h-9 w-9 place-items-center rounded-full border-[2.5px] border-ink bg-paper-2 shadow-[2px_2px_0_var(--ink)]"
+              className="grid size-11 place-items-center rounded-full border-[2.5px] border-ink bg-paper-2 shadow-[2px_2px_0_var(--ink)]"
               aria-label="Tutup dokumentasi"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -189,15 +233,40 @@ export function Documentation() {
             </button>
           </div>
 
-          <div
-            className={`mt-3 grid aspect-[4/3] place-items-center rounded-xl border-[2.5px] border-ink ${slots[active].bg}`}
-          >
-            <NovaBurst className="h-16 w-16" color="#B48CFF" />
+          <div className="relative mt-3 aspect-video w-full overflow-hidden rounded-xl border-[2.5px] border-ink bg-paper-3">
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="(min-width: 640px) 616px, 92vw"
+              className="object-cover"
+            />
           </div>
-          <p className="mt-3 font-display text-xl font-extrabold">{slots[active].title}</p>
-          <p className="text-sm font-medium text-muted">
-            {slots[active].caption} · Foto dan video menyusul.
-          </p>
+
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-xl font-extrabold">{current.title}</p>
+              <p className="text-sm font-medium text-muted">{current.caption}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                className="btn btn-paper size-11 min-h-11 p-0"
+                aria-label="Foto sebelumnya"
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                className="btn btn-paper size-11 min-h-11 p-0"
+                aria-label="Foto berikutnya"
+              >
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         </div>
       </dialog>
     </section>

@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     ]
   },
   async headers() {
-    return ['/logos/:path*', '/brand/:path*', '/delegations/:path*', '/icon.svg'].map((source) => ({
+    return ['/logos/:path*', '/brand/:path*', '/delegations/:path*', '/documentation/:path*', '/icon.svg'].map((source) => ({
       source,
       headers: [{
         key: 'Cache-Control',
