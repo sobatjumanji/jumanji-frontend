@@ -1,6 +1,5 @@
 'use client'
 
-import { site } from '@/lib/site'
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Sparkle } from '@/components/ui/stickers'
@@ -8,28 +7,24 @@ import { cn } from '@/lib/utils'
 
 const faqs = [
   {
-    q: 'Apa itu Jumanji?',
-    a: 'Campus expo tahunan MAN 1 Jember yang mempertemukan siswa dengan delegasi alumni dari berbagai kampus.',
+    q: 'Apa itu Jumanji 3.0?',
+    a: 'Jumanji 3.0 adalah acara campus expo tahunan yang diselenggarakan oleh alumni MAN 1 Jember. Acara ini menjadi wadah informasi dan konsultasi bagi siswa-siswi MAN 1 Jember untuk mengenal lebih dekat berbagai perguruan tinggi negeri, swasta, maupun sekolah kedinasan, lengkap dengan gambaran kehidupan perkuliahan langsung dari para alumni.',
   },
   {
-    q: 'Kapan dan di mana?',
-    a: 'Rabu, 13 Januari 2027 di Lapangan Basket MAN 1 Jember, 07.00–13.00 WIB.',
+    q: 'Kapan dan di mana Jumanji 3.0 akan dilaksanakan?',
+    a: 'Jumanji 3.0 akan diselenggarakan pada 16 Januari 2027 bertempat di lapangan basket MAN 1 Jember.',
   },
   {
-    q: 'Perlu daftar untuk datang ke expo?',
-    a: 'Tidak. Seluruh siswa kelas XII wajib hadir; daftar hadir disiapkan per kelas.',
+    q: 'Siapa saja yang boleh mengikuti acara ini?',
+    a: 'Acara ini ditujukan bagi seluruh siswa-siswi aktif MAN 1 Jember (kelas XII) yang ingin mempersiapkan rencana studi lanjut sejak dini, mulai dari pemilihan jurusan, jalur masuk perguruan tinggi (SNBP, SNBT, Mandiri, maupun Kedinasan), hingga informasi beasiswa.',
   },
   {
-    q: 'Ada biaya?',
-    a: 'Gratis. Tidak ada tiket atau pungutan saat acara.',
+    q: 'Kampus apa saja yang akan hadir di Jumanji 3.0?',
+    a: 'Jumanji 3.0 menghadirkan puluhan perguruan tinggi favorit dari berbagai kota, mulai dari Perguruan Tinggi Negeri (PTN) dan Perguruan Tinggi Swasta (PTS) yang diisi langsung oleh alumni MAN 1 Jember. Daftar lengkap kampus peserta bisa kamu cek secara berkala di halaman Line Up Kampus pada website ini.',
   },
   {
-    q: 'Kampus apa saja?',
-    a: `${site.campusCount} kampus dari Surabaya, Malang, Jember, Bandung, Yogyakarta, dan lainnya. Daftar lengkap ada di halaman Jelajahi Kampus.`,
-  },
-  {
-    q: 'Boleh datang selain kelas XII?',
-    a: 'Prioritas untuk kelas XII. Tamu lain mengikuti kebijakan panitia.',
+    q: 'Kegiatan apa saja yang ada di Jumanji 3.0?',
+    a: 'Selama acara berlangsung, peserta dapat mengunjungi booth pameran dari puluhan perguruan tinggi, mengikuti sesi talkshow interaktif mengenai tips lolos seleksi masuk kampus dan kiat memilih jurusan, serta melakukan konsultasi tatap muka (sharing session) langsung dengan alumni mengenai biaya kuliah, jalur prestasi, dan prospek kerja.',
   },
 ]
 
