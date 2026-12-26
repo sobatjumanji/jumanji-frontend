@@ -1376,6 +1376,7 @@ html:has(.photo-admin-dialog[open]) { overflow-y: hidden; }
 }
 .photo-admin-adjust-stage.is-dragging { cursor: grabbing; border-color: var(--violet); }
 .photo-admin-adjust-card { width: 100%; max-width: 15.5rem; margin-inline: auto; list-style: none; }
+.photo-admin-adjust-koji-card { width: 100%; max-width: 15.5rem; height: 17.5rem; margin-inline: auto; overflow: hidden; }
 .photo-admin-adjust-error { display: grid; place-items: center; height: 100%; font-size: 0.78rem; font-weight: 700; color: #8a2141; }
 .photo-admin-adjust-hint { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-align: center; }
 .photo-admin-adjust-controls { display: grid; gap: 0.85rem; min-width: 0; border: 0; padding: 0; margin: 0; }

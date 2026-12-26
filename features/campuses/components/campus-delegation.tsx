@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import type { Delegate } from '@/features/campuses/data'
+import { photoAdjustStyle } from '@/features/photo-portal/photo-adjust'
 import { cn } from '@/lib/utils'
 
 export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boolean }) {
@@ -24,7 +25,7 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
 
   return (
     <figure
-      className="koji-portrait relative col-start-2 row-span-2 row-start-1 flex min-h-40 min-w-0 flex-col justify-end sm:min-h-48 md:min-h-0"
+      className="koji-portrait relative col-start-2 row-span-2 row-start-1 flex min-h-40 min-w-0 flex-col justify-end overflow-hidden sm:min-h-48 md:min-h-0"
       data-image-loading={imageLoading && !imageFailed}
     >
       {koji?.portrait && !imageFailed ? (
@@ -37,6 +38,7 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
           fetchPriority="low"
           unoptimized
           className="object-contain object-bottom mix-blend-multiply"
+          style={photoAdjustStyle(koji.photoAdjust)}
           onLoad={() => setImageState({ src: koji?.portrait, loading: false, failed: false })}
           onError={() => {
             setImageState({ src: koji?.portrait, loading: false, failed: true })

@@ -363,7 +363,8 @@ function PersonRow({ person, campuses, disabled, onAction, onAdjust }: {
   onAdjust: (person: AdminPerson) => void
 }) {
   const uploaded = hasPhoto(person)
-  const adjusted = person.role === 'panitia' && uploaded && !isDefaultPhotoAdjust(person.photoAdjust)
+  const adjustable = (person.role === 'panitia' || person.role === 'koji') && uploaded
+  const adjusted = adjustable && !isDefaultPhotoAdjust(person.photoAdjust)
   const date = person.uploadedAt ? new Date(person.uploadedAt) : null
   return (
     <li className="photo-admin-person">
@@ -384,7 +385,7 @@ function PersonRow({ person, campuses, disabled, onAction, onAdjust }: {
         {uploaded && (
           <a className="photo-admin-row-button" href={person.photoUrl ?? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat foto ${person.name} (tab baru)`}>Lihat foto <ArrowUpRight /></a>
         )}
-        {person.role === 'panitia' && uploaded && (
+        {adjustable && (
           <button
             type="button"
             className={cn('photo-admin-row-button', adjusted && 'photo-admin-row-active')}

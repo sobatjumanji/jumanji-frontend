@@ -7,11 +7,35 @@ import { campusToneColor, campusWebsites, type Campus } from '@/features/campuse
 import { researchedDossiers } from '@/features/campuses/researched-dossiers'
 import { campusKoji } from '@/features/campuses/koji'
 import { unairProgramGroups, unairProgramSources } from '@/features/campuses/unair-programs'
+import { getPublicKoji } from '@/features/photo-portal/server/public-koji'
 import { getPublicSoji } from '@/features/photo-portal/server/public-soji'
 import { cn } from '@/lib/utils'
 import { KojiPortrait, SojiList } from './campus-delegation'
 import { CampusLogo } from './campus-logo'
 import { CampusPrograms } from './campus-programs'
+
+async function CampusKoji({ slug, fallbackName }: { slug: string; fallbackName?: string }) {
+  await connection()
+  const fallback = fallbackName ? { name: fallbackName } : undefined
+  if (!process.env.DATABASE_URL) return <KojiPortrait koji={fallback} />
+  try {
+    const live = await getPublicKoji(slug)
+    if (!live) return <KojiPortrait koji={fallback} />
+    return (
+      <KojiPortrait
+        koji={{
+          name: live.name,
+          major: live.major,
+          portrait: live.portrait,
+          photoAdjust: live.photoAdjust,
+        }}
+      />
+    )
+  } catch {
+    console.error('Public Koji could not be loaded', { slug })
+    return <KojiPortrait koji={fallback} />
+  }
+}
 
 async function CampusSoji({ slug }: { slug: string }) {
   await connection()
@@ -102,7 +126,9 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
                 </a>
               )}
             </div>
-            <KojiPortrait koji={kojiName ? { name: kojiName } : undefined} />
+            <Suspense fallback={<KojiPortrait koji={kojiName ? { name: kojiName } : undefined} />}>
+              <CampusKoji slug={campus.slug} fallbackName={kojiName} />
+            </Suspense>
           </header>
         </ViewTransition>
 

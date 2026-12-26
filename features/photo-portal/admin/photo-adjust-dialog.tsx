@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type WheelEvent } from 'react'
 import { Info } from '@/components/ui/icons'
+import { campusToneColor, getCampus } from '@/features/campuses/data'
 import { committee } from '@/features/organizers/data'
 import { cn } from '@/lib/utils'
 import {
@@ -57,9 +58,12 @@ export function PanitiaPhotoAdjustDialog({ person, busy, error, onCancel, onSave
   const [dragging, setDragging] = useState(false)
   const [imageError, setImageError] = useState(false)
 
+  const isKoji = person.role === 'koji'
+  const campus = isKoji ? getCampus(person.scope) : undefined
   const meta = findCommitteeCardMeta(person)
   const previewSrc = `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1${person.uploadedAt ? `&v=${encodeURIComponent(person.uploadedAt)}` : ''}`
   const isDefault = isDefaultPhotoAdjust(draft)
+  const targetPath = isKoji ? `/kampus/${person.scope}` : '/panitia'
 
   useEffect(() => {
     const node = dialog.current
@@ -156,12 +160,14 @@ export function PanitiaPhotoAdjustDialog({ person, busy, error, onCancel, onSave
       <div className="photo-admin-dialog-header">
         <span className="photo-admin-small-medallion"><AdminIcon name="sliders" /></span>
         <div>
-          <span className="photo-admin-eyebrow">Kartu panitia · /panitia</span>
+          <span className="photo-admin-eyebrow">
+            {isKoji ? `Koji ${campus?.short ?? person.scope} · ${targetPath}` : 'Kartu panitia · /panitia'}
+          </span>
           <h2 id="adjust-photo-title">Atur foto</h2>
         </div>
       </div>
       <p id="adjust-photo-context" className="photo-admin-dialog-context">
-        Sesuaikan posisi, ukuran, rotasi, dan potongan foto <strong>{person.name}</strong> agar pas di halaman publik <code>/panitia</code>.
+        Sesuaikan posisi, ukuran, rotasi, dan potongan foto <strong>{person.name}</strong> agar pas di halaman publik <code>{targetPath}</code>.
       </p>
 
       <form className="photo-admin-dialog-form" onSubmit={submit}>
@@ -175,33 +181,62 @@ export function PanitiaPhotoAdjustDialog({ person, busy, error, onCancel, onSave
               onLostPointerCapture={endDrag}
               onWheel={handleWheel}
             >
-              <div className="committee-card photo-admin-adjust-card">
-                <div ref={pictureRef} className="committee-card__picture">
-                  {!imageError ? (
-                    <img
-                      src={previewSrc}
-                      alt={`Pratinjau ${person.name}`}
-                      draggable={false}
-                      style={photoAdjustStyle(draft)}
-                      onError={() => setImageError(true)}
-                    />
-                  ) : (
-                    <div className="photo-admin-adjust-error">Foto gagal dimuat</div>
-                  )}
+              {isKoji ? (
+                <div
+                  className="paper-sm campus-hero photo-admin-adjust-koji-card"
+                  style={{ '--tone': campus ? campusToneColor[campus.tone] : 'var(--violet)' } as CSSProperties}
+                >
+                  <figure ref={pictureRef} className="koji-portrait relative flex h-full w-full flex-col justify-end overflow-hidden">
+                    {!imageError ? (
+                      <img
+                        src={previewSrc}
+                        alt={`Pratinjau ${person.name}`}
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-contain object-bottom mix-blend-multiply"
+                        style={photoAdjustStyle(draft)}
+                        onError={() => setImageError(true)}
+                      />
+                    ) : (
+                      <div className="photo-admin-adjust-error">Foto gagal dimuat</div>
+                    )}
+                    <figcaption className="relative z-10 px-2 pb-2.5 text-center text-ink">
+                      <p className="text-[0.625rem] leading-tight font-extrabold tracking-wider uppercase">Koji</p>
+                      <p className="mt-0.5 font-display text-sm leading-tight font-extrabold break-words">{person.name}</p>
+                      <p className="mt-0.5 text-[0.6875rem] leading-tight font-bold break-words">
+                        {person.detail || 'Program studi belum diumumkan'}
+                      </p>
+                    </figcaption>
+                  </figure>
                 </div>
-                <div className="committee-card__caption">
-                  {meta.badge && (
-                    <span className={cn(
-                      'label committee-card__badge',
-                      meta.badge === 'Koordinator' ? 'committee-card__badge--gold' : 'label--violet',
-                    )}>
-                      {meta.badge}
-                    </span>
-                  )}
-                  <h3 className="font-display text-lg leading-tight font-extrabold text-ink">{person.name}</h3>
-                  <p className="text-sm font-semibold text-ink-soft">{meta.role}</p>
+              ) : (
+                <div className="committee-card photo-admin-adjust-card">
+                  <div ref={pictureRef} className="committee-card__picture">
+                    {!imageError ? (
+                      <img
+                        src={previewSrc}
+                        alt={`Pratinjau ${person.name}`}
+                        draggable={false}
+                        style={photoAdjustStyle(draft)}
+                        onError={() => setImageError(true)}
+                      />
+                    ) : (
+                      <div className="photo-admin-adjust-error">Foto gagal dimuat</div>
+                    )}
+                  </div>
+                  <div className="committee-card__caption">
+                    {meta.badge && (
+                      <span className={cn(
+                        'label committee-card__badge',
+                        meta.badge === 'Koordinator' ? 'committee-card__badge--gold' : 'label--violet',
+                      )}>
+                        {meta.badge}
+                      </span>
+                    )}
+                    <h3 className="font-display text-lg leading-tight font-extrabold text-ink">{person.name}</h3>
+                    <p className="text-sm font-semibold text-ink-soft">{meta.role}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             <p className="photo-admin-adjust-hint">Seret pratinjau untuk geser posisi · gulir untuk perbesar/perkecil.</p>
           </div>

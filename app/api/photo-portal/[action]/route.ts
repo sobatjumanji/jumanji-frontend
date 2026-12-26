@@ -274,7 +274,7 @@ async function adjustPhoto(request: Request) {
     const [person] = await sql<PersonRow[]>`
       UPDATE photo_portal.people
       SET photo_adjust = ${stored ? sql.json(stored) : null}
-      WHERE id = ${id} AND role = 'panitia' AND uploaded_at IS NOT NULL
+      WHERE id = ${id} AND role IN ('panitia', 'koji') AND uploaded_at IS NOT NULL
       RETURNING *
     `
     if (!person) {
@@ -282,8 +282,10 @@ async function adjustPhoto(request: Request) {
         SELECT role, uploaded_at FROM photo_portal.people WHERE id = ${id}
       `
       if (!current) throw new PortalError(404, 'Nama tidak ditemukan.')
-      if (current.role !== 'panitia') throw new PortalError(400, 'Pengaturan foto hanya tersedia untuk panitia.')
-      throw new PortalError(409, 'Panitia ini belum mengunggah foto.')
+      if (current.role !== 'panitia' && current.role !== 'koji') {
+        throw new PortalError(400, 'Pengaturan foto hanya tersedia untuk panitia dan Koji.')
+      }
+      throw new PortalError(409, 'Peserta ini belum mengunggah foto.')
     }
     return reply({ person: personJson(person) })
   } catch (error) {

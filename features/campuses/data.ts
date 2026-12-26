@@ -1,9 +1,12 @@
+import type { PhotoAdjust } from '@/features/photo-portal/photo-adjust'
+
 export type CampusTone = 'violet' | 'magenta' | 'cyan' | 'pearl' | 'mint'
 
 export type Delegate = {
   name: string
   major?: string
   portrait?: string
+  photoAdjust?: PhotoAdjust | null
 }
 
 export type CampusDelegation = {
