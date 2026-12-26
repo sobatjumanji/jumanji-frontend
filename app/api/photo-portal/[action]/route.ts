@@ -3,6 +3,7 @@ import {
   campusSecret, clearSession, equals, limitAccess, requireAdmin, requireParticipant,
   requireUploadsOpen, sessionScope, setSession,
 } from '@/features/photo-portal/server/auth'
+import { isDefaultPhotoAdjust, normalizePhotoAdjust } from '@/features/photo-portal/photo-adjust'
 import { validScope } from '@/features/photo-portal/server/scopes'
 import { database, personJson, roster, type PersonRow, type Role } from '@/features/photo-portal/server/db'
 import { driveDownload, driveTrash } from '@/features/photo-portal/server/drive'
@@ -19,6 +20,7 @@ const methods: Record<string, string> = {
   session: 'GET', access: 'POST', leave: 'POST', preview: 'GET', upload: 'POST, DELETE',
   'remove-photo': 'DELETE',
   admin: 'GET', 'admin-access': 'POST', 'admin-leave': 'POST', roster: 'POST, PATCH, DELETE',
+  adjust: 'PATCH',
 }
 
 async function handle(request: Request, context: Context) {
@@ -79,6 +81,8 @@ async function handle(request: Request, context: Context) {
       }
       case 'roster':
         return await changeRoster(request)
+      case 'adjust':
+        return await adjustPhoto(request)
       case 'preview':
         return await previewPhoto(request)
       case 'upload':
@@ -209,7 +213,8 @@ async function removePhoto(request: Request, scope: string | null) {
     else if (current.drive_file_id) await driveTrash(current.drive_file_id)
     const [updated] = await tx<PersonRow[]>`
       UPDATE photo_portal.people
-      SET uploaded_at = null, drive_file_id = null, r2_object_key = null, soji_public = false
+      SET uploaded_at = null, drive_file_id = null, r2_object_key = null, soji_public = false,
+        photo_adjust = null
       WHERE id = ${id} RETURNING *
     `
     return updated
@@ -252,6 +257,42 @@ async function changeRoster(request: Request) {
     throw new PortalError(404, 'Nama tidak ditemukan.')
   }
   return reply({ ok: true })
+}
+
+async function adjustPhoto(request: Request) {
+  await requireAdmin()
+  const data = await input(request)
+  const id = personId(data.id)
+  let stored = null
+  if (data.adjust !== null) {
+    const normalized = normalizePhotoAdjust(data.adjust)
+    if (!normalized) throw new PortalError(400, 'Pengaturan foto tidak valid.')
+    if (!isDefaultPhotoAdjust(normalized)) stored = normalized
+  }
+  const sql = database()
+  try {
+    const [person] = await sql<PersonRow[]>`
+      UPDATE photo_portal.people
+      SET photo_adjust = ${stored ? sql.json(stored) : null}
+      WHERE id = ${id} AND role = 'panitia' AND uploaded_at IS NOT NULL
+      RETURNING *
+    `
+    if (!person) {
+      const [current] = await sql<Pick<PersonRow, 'role' | 'uploaded_at'>[]>`
+        SELECT role, uploaded_at FROM photo_portal.people WHERE id = ${id}
+      `
+      if (!current) throw new PortalError(404, 'Nama tidak ditemukan.')
+      if (current.role !== 'panitia') throw new PortalError(400, 'Pengaturan foto hanya tersedia untuk panitia.')
+      throw new PortalError(409, 'Panitia ini belum mengunggah foto.')
+    }
+    return reply({ person: personJson(person) })
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code
+    if (code === '42703') {
+      throw new PortalError(503, 'Kolom pengaturan foto belum tersedia di basis data. Jalankan migrasi 010 terlebih dahulu.')
+    }
+    throw error
+  }
 }
 
 export const GET = handle

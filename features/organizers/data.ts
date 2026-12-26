@@ -1,8 +1,11 @@
+import type { PhotoAdjust } from '@/features/photo-portal/photo-adjust'
+
 export type CommitteeMember = {
   name: string
   role?: string
   badge?: 'Koordinator' | 'Pacil'
   portrait?: string
+  photoAdjust?: PhotoAdjust | null
 }
 
 type CommitteeGroup = {

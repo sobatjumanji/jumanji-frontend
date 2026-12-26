@@ -2,7 +2,9 @@ import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'r
 import { ArrowUpRight, ChevronRight, Info, Plus, Search } from '@/components/ui/icons'
 import { NovaBurst } from '@/components/ui/stickers'
 import { cn } from '@/lib/utils'
+import { isDefaultPhotoAdjust, type PhotoAdjust } from '../photo-adjust'
 import { AdminIcon } from './admin-icons'
+import { PanitiaPhotoAdjustDialog } from './photo-adjust-dialog'
 import { ActionDialog, type RosterAction } from './roster-dialog'
 import {
   errorMessage, getCoverage, hasPhoto, portalRequest, roleLabels, scopeName, scopeTitle,
@@ -36,6 +38,7 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
   const [working, setWorking] = useState<'refresh' | 'logout' | 'change' | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [action, setAction] = useState<RosterAction | null>(null)
+  const [adjusting, setAdjusting] = useState<AdminPerson | null>(null)
   const [dialogError, setDialogError] = useState('')
   const rosterHeading = useRef<HTMLHeadingElement>(null)
 
@@ -79,7 +82,14 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
 
   function openAction(next: RosterAction) {
     setDialogError('')
+    setAdjusting(null)
     setAction(next)
+  }
+
+  function openAdjust(person: AdminPerson) {
+    setDialogError('')
+    setAction(null)
+    setAdjusting(person)
   }
 
   function requestFailed(error: unknown, fallback: string) {
@@ -161,6 +171,31 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
       setAction(null)
     } catch (error) {
       const text = requestFailed(error, 'Perubahan gagal disimpan. Coba lagi.')
+      if (text) setDialogError(text)
+    } finally {
+      setWorking(null)
+    }
+  }
+
+  async function saveAdjust(adjust: PhotoAdjust | null) {
+    if (!adjusting || working) return
+    setWorking('change')
+    setDialogError('')
+    setNotice(null)
+    try {
+      const { person } = await portalRequest<{ person: AdminPerson }>(
+        'adjust', 'Pengaturan foto gagal disimpan.', 'PATCH', { id: adjusting.id, adjust },
+      )
+      setPeople((current) => current?.map((entry) => entry.id === person.id ? person : entry) ?? null)
+      setNotice({
+        tone: 'success',
+        text: adjust
+          ? `Pengaturan foto ${person.name} berhasil disimpan.`
+          : `Pengaturan foto ${person.name} dikembalikan ke default.`,
+      })
+      setAdjusting(null)
+    } catch (error) {
+      const text = requestFailed(error, 'Pengaturan foto gagal disimpan. Coba lagi.')
       if (text) setDialogError(text)
     } finally {
       setWorking(null)
@@ -261,7 +296,7 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
         {results.length ? (
           <ul className="photo-admin-people-list" aria-label="Peserta">
             {results.map((person) => (
-              <PersonRow key={person.id} person={person} campuses={campuses} disabled={!!working} onAction={openAction} />
+              <PersonRow key={person.id} person={person} campuses={campuses} disabled={!!working} onAction={openAction} onAdjust={openAdjust} />
             ))}
           </ul>
         ) : (
@@ -276,6 +311,13 @@ export function Dashboard({ campuses, people, setPeople, onEndSession }: Dashboa
         <ActionDialog
           action={action} campuses={campuses} busy={working === 'change'} error={dialogError}
           onCancel={() => setAction(null)} onSave={saveAction}
+          onRestoreFocus={() => rosterHeading.current?.focus({ preventScroll: true })}
+        />
+      )}
+      {adjusting && (
+        <PanitiaPhotoAdjustDialog
+          person={adjusting} busy={working === 'change'} error={dialogError}
+          onCancel={() => setAdjusting(null)} onSave={saveAdjust}
           onRestoreFocus={() => rosterHeading.current?.focus({ preventScroll: true })}
         />
       )}
@@ -315,10 +357,13 @@ function ScopeCard({ title, progress, rosterReady = true, onChoose }: {
   )
 }
 
-function PersonRow({ person, campuses, disabled, onAction }: {
-  person: AdminPerson; campuses: CampusScope[]; disabled: boolean; onAction: (action: RosterAction) => void
+function PersonRow({ person, campuses, disabled, onAction, onAdjust }: {
+  person: AdminPerson; campuses: CampusScope[]; disabled: boolean
+  onAction: (action: RosterAction) => void
+  onAdjust: (person: AdminPerson) => void
 }) {
   const uploaded = hasPhoto(person)
+  const adjusted = person.role === 'panitia' && uploaded && !isDefaultPhotoAdjust(person.photoAdjust)
   const date = person.uploadedAt ? new Date(person.uploadedAt) : null
   return (
     <li className="photo-admin-person">
@@ -338,6 +383,17 @@ function PersonRow({ person, campuses, disabled, onAction }: {
       <div className="photo-admin-person-actions">
         {uploaded && (
           <a className="photo-admin-row-button" href={person.photoUrl ?? `/api/photo-portal/preview?personId=${encodeURIComponent(person.id)}&admin=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat foto ${person.name} (tab baru)`}>Lihat foto <ArrowUpRight /></a>
+        )}
+        {person.role === 'panitia' && uploaded && (
+          <button
+            type="button"
+            className={cn('photo-admin-row-button', adjusted && 'photo-admin-row-active')}
+            disabled={disabled}
+            aria-label={`Atur foto ${person.name}`}
+            onClick={() => onAdjust(person)}
+          >
+            <AdminIcon name="sliders" /> {adjusted ? 'Atur foto · aktif' : 'Atur foto'}
+          </button>
         )}
         <button type="button" className="photo-admin-row-button" disabled={disabled} aria-label={`Ubah data ${person.name}`} onClick={() => onAction({ kind: 'edit', person })}><AdminIcon name="edit" /> Ubah</button>
         {uploaded ? (

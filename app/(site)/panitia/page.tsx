@@ -1,13 +1,53 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { connection } from 'next/server'
+import { Suspense } from 'react'
 import { ArrowDoodle } from '@/components/ui/stickers'
 import { CommitteeCard } from '@/features/organizers/committee-card'
 import { committee } from '@/features/organizers/data'
+import {
+  getPublicPanitiaPortraits,
+  normalizePanitiaName,
+  type PublicPanitiaPortrait,
+} from '@/features/photo-portal/server/public-panitia'
 import { site } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Panitia',
   description: `Struktur panitia Jumanji ${site.edition} — ${site.school}. Panitia inti dan divisi yang menyiapkan ${site.theme}.`,
+}
+
+function CommitteeSections({ portraits }: { portraits?: Map<string, PublicPanitiaPortrait> }) {
+  return (
+    <>
+      {committee.map((group) => (
+        <section key={group.name} className="container-page mt-12 sm:mt-16">
+          <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{group.name}</h2>
+          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
+            {group.members.map((member) => {
+              const live = portraits?.get(normalizePanitiaName(member.name))
+              const resolved = live
+                ? { ...member, portrait: live.portrait, photoAdjust: live.adjust }
+                : member
+              return <CommitteeCard key={member.name} member={resolved} group={group.name} />
+            })}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
+
+async function LiveCommitteeSections() {
+  await connection()
+  if (!process.env.DATABASE_URL) return <CommitteeSections />
+  try {
+    const portraits = await getPublicPanitiaPortraits()
+    return <CommitteeSections portraits={portraits} />
+  } catch {
+    console.error('Public panitia portraits could not be loaded')
+    return <CommitteeSections />
+  }
 }
 
 export default function CommitteePage() {
@@ -22,16 +62,9 @@ export default function CommitteePage() {
         </p>
       </section>
 
-      {committee.map((group) => (
-        <section key={group.name} className="container-page mt-12 sm:mt-16">
-          <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{group.name}</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
-            {group.members.map((member) => (
-              <CommitteeCard key={member.name} member={member} group={group.name} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <Suspense fallback={<CommitteeSections />}>
+        <LiveCommitteeSections />
+      </Suspense>
 
       <section className="container-page mt-10">
         <div className="panel-violet relative overflow-hidden rounded-[24px] border-[3px] border-ink px-5 py-6 text-paper-2 sm:flex sm:items-center sm:justify-between sm:gap-4">

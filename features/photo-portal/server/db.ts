@@ -1,4 +1,5 @@
 import postgres from 'postgres'
+import { normalizePhotoAdjust } from '../photo-adjust'
 import { r2PublicUrl } from './r2'
 import { photoScopeSlugs } from './scopes'
 import { supabasePoolerCa } from './supabase-ca'
@@ -12,7 +13,7 @@ export function database() {
     const host = new URL(url).hostname
     const isSupabasePooler = /^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(host)
     db = postgres(url, {
-      max: 2,
+      max: 4,
       prepare: false,
       connect_timeout: 8,
       idle_timeout: 20,
@@ -36,6 +37,7 @@ export type PersonRow = {
   uploaded_at: Date | null
   drive_file_id: string | null
   r2_object_key: string | null
+  photo_adjust?: unknown
 }
 
 type ProfileRow = Omit<PersonRow, 'drive_file_id'>
@@ -49,16 +51,29 @@ export function personJson(row: ProfileRow) {
     detail: row.detail,
     uploadedAt: row.uploaded_at?.toISOString() ?? null,
     photoUrl: row.r2_object_key ? r2PublicUrl(row.r2_object_key) : null,
+    photoAdjust: normalizePhotoAdjust(row.photo_adjust),
   }
 }
 
 export async function roster(scope?: string) {
   const sql = database()
-  const rows = await sql<ProfileRow[]>`
-    SELECT id, scope, role, name, detail, uploaded_at, r2_object_key
-    FROM photo_portal.people
-    ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
-    ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
-  `
-  return rows.map(personJson)
+  try {
+    const rows = await sql<ProfileRow[]>`
+      SELECT id, scope, role, name, detail, uploaded_at, r2_object_key, photo_adjust
+      FROM photo_portal.people
+      ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
+      ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
+    `
+    return rows.map(personJson)
+  } catch (error) {
+    const code = (error as { code?: unknown } | null)?.code
+    if (code !== '42703') throw error
+    const rows = await sql<ProfileRow[]>`
+      SELECT id, scope, role, name, detail, uploaded_at, r2_object_key
+      FROM photo_portal.people
+      ${scope ? sql`WHERE scope = ${scope}` : sql`WHERE scope IN ${sql(photoScopeSlugs)}`}
+      ORDER BY scope, CASE role WHEN 'koji' THEN 0 ELSE 1 END, lower(name), id
+    `
+    return rows.map(personJson)
+  }
 }

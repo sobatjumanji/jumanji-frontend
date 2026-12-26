@@ -1,3 +1,5 @@
+import type { PhotoAdjust } from '../photo-adjust'
+
 export type AdminPerson = {
   id: string
   scope: string
@@ -6,6 +8,7 @@ export type AdminPerson = {
   detail: string
   uploadedAt: string | null
   photoUrl: string | null
+  photoAdjust: PhotoAdjust | null
 }
 
 export type CampusScope = { slug: string; short: string; name: string }
@@ -47,7 +50,7 @@ export class PortalError extends Error {
 }
 
 export async function portalRequest<T>(
-  action: 'admin' | 'admin-access' | 'admin-leave' | 'roster' | 'upload',
+  action: 'admin' | 'admin-access' | 'admin-leave' | 'roster' | 'upload' | 'adjust',
   fallback: string,
   method = 'GET',
   payload?: object,
