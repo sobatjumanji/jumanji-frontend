@@ -1,5 +1,9 @@
-import type { ReactNode } from 'react'
+import { ViewTransition, type ReactNode } from 'react'
 
 export default function Template({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return (
+    <ViewTransition default="none">
+      <div>{children}</div>
+    </ViewTransition>
+  )
 }

@@ -121,7 +121,7 @@ export function SiteHeader() {
   const closeMenu = () => dialogRef.current?.close()
 
   return (
-    <header className="fixed inset-x-0 top-3 z-50">
+    <header className="fixed inset-x-0 top-3 z-50" style={{ viewTransitionName: 'site-header' }}>
       <div className="container-page">
         <div
           data-scrolled={scrolled || undefined}
