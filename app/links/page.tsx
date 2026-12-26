@@ -2,15 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { DeerMascot } from '@/components/ui/deer-mascot'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Info,
-  Instagram,
-  MapPin,
-  Star,
-} from '@/components/ui/icons'
+import { ArrowRight, ArrowUpRight, Instagram, MapPin } from '@/components/ui/icons'
 import { NovaBurst, Sparkle, TicketIcon } from '@/components/ui/stickers'
 import { links, type LinkIcon, type LinkItem } from '@/features/links/data'
 import { site } from '@/lib/site'
@@ -24,11 +16,7 @@ export const metadata: Metadata = {
 const iconClass = 'size-5'
 
 const icons: Record<LinkIcon, ReactNode> = {
-  campus: <Star className={iconClass} />,
   merch: <TicketIcon className={iconClass} color="currentColor" />,
-  calendar: <Calendar className={iconClass} />,
-  info: <Info className={iconClass} />,
-  team: <Sparkle className={iconClass} color="#fff" />,
   instagram: <Instagram className={iconClass} />,
   home: <MapPin className={iconClass} />,
 }
@@ -114,28 +102,12 @@ export default function LinksPage() {
             />
           </div>
 
-          <span className="label label--violet relative mt-5">
-            <Sparkle aria-hidden="true" className="size-3" color="#fff" />
-            {site.theme} · {site.edition}
-          </span>
           <h1
             id="links-title"
-            className="sticker-title relative mt-4 font-display text-[clamp(2.6rem,13vw,3.6rem)] font-extrabold"
+            className="sticker-title relative mt-6 font-display text-[clamp(2.6rem,13vw,3.6rem)] font-extrabold"
           >
             JUMANJI 3.0
           </h1>
-          <p className="relative mt-4 text-sm font-bold text-ink-soft">{site.tagline}</p>
-
-          <div className="relative mt-4 flex flex-wrap justify-center gap-2">
-            <span className="label label--pearl">
-              <Calendar aria-hidden="true" className="size-3.5" />
-              <time dateTime={site.eventDateISO}>{site.eventDateDayMonthYear}</time>
-            </span>
-            <span className="label">
-              <MapPin aria-hidden="true" className="size-3.5" />
-              {site.school}
-            </span>
-          </div>
         </section>
 
         <nav aria-label="Tautan Jumanji" className="mt-7">
