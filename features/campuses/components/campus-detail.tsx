@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
-import { Suspense, ViewTransition, type CSSProperties } from 'react'
+import { Suspense, type CSSProperties } from 'react'
 import { ChevronLeft } from '@/components/ui/icons'
 import { campusIntros } from '@/features/campuses/campus-intros'
 import { campusToneColor, campusWebsites, type Campus } from '@/features/campuses/data'
@@ -63,25 +63,21 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
   const introName = campus.name.startsWith(campus.short) ? campus.name : `${campus.name} (${campus.short})`
 
   return (
-    <article key={campus.slug} className="campus-detail pb-16">
+    <article className="campus-detail pb-16">
       <div className="container-page pt-[calc(var(--nav-height)+2rem)]">
         <Link
           href="/kampus"
+          prefetch={true}
           className="inline-flex items-center gap-1.5 text-xs font-extrabold text-muted transition-colors hover:text-violet"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           Semua kampus
         </Link>
 
-        <ViewTransition
-          name={`campus-panel-${campus.slug}`}
-          share="campus-panel"
-          default="none"
+        <header
+          className="paper campus-hero isolate mt-4 grid grid-cols-[min(60%,36rem)_minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden md:min-h-72"
+          style={{ '--tone': tone } as CSSProperties}
         >
-          <header
-            className="paper campus-hero isolate mt-4 grid grid-cols-[min(60%,36rem)_minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden md:min-h-72"
-            style={{ '--tone': tone } as CSSProperties}
-          >
             <div
               className="col-start-1 row-start-1 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 px-4 pt-4 sm:gap-x-4 sm:px-7 sm:pt-7 md:self-end"
             >
@@ -129,8 +125,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
             <Suspense fallback={<KojiPortrait koji={kojiName ? { name: kojiName } : undefined} />}>
               <CampusKoji slug={campus.slug} fallbackName={kojiName} />
             </Suspense>
-          </header>
-        </ViewTransition>
+        </header>
 
         <div className="campus-detail-body mt-5 grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <aside className="min-w-0 self-start md:sticky md:top-28 md:col-start-2 md:row-start-1">
@@ -189,6 +184,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.previous ? (
             <Link
               href={`/kampus/${neighbours.previous.slug}`}
+              prefetch={true}
               className="paper-sm p-4 transition-transform duration-200 ease-(--spring) [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:-rotate-1 active:translate-y-[1px]"
             >
               <span className="flex items-center gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">
@@ -207,6 +203,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.next ? (
             <Link
               href={`/kampus/${neighbours.next.slug}`}
+              prefetch={true}
               className="paper-sm p-4 text-right transition-transform duration-200 ease-(--spring) [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:rotate-1 active:translate-y-[1px] sm:col-start-2"
             >
               <span className="flex items-center justify-end gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">

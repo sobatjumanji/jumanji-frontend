@@ -82,7 +82,9 @@ export function SiteHeader() {
       if (pathname === '/' && activeSection === item.section) return 'location'
       return undefined
     }
-    return pathname === item.href ? 'page' : undefined
+    if (pathname === item.href) return 'page'
+    if (pathname.startsWith(`${item.href}/`)) return 'location'
+    return undefined
   }
 
   const activeHref = navItems.find((item) => currentFor(item) !== undefined)?.href ?? null

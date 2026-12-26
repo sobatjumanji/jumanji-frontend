@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google'
 import { Suspense } from 'react'
+import { PageTransition } from '@/components/layout/page-transition'
 import { SiteTelemetry } from '@/components/layout/site-telemetry'
 import { site } from '@/lib/site'
 import './globals.css'
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <div className="paper-bg" aria-hidden="true" />
         <div className="nova-sky" aria-hidden="true" />
         {children}
+        <Suspense fallback={null}><PageTransition /></Suspense>
         <Suspense fallback={null}><SiteTelemetry /></Suspense>
       </body>
     </html>

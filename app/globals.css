@@ -986,22 +986,6 @@
   mask-composite: intersect;
 }
 
-.koji-portrait[data-image-loading='true']::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 38%;
-  left: 50%;
-  width: 2rem;
-  height: 2rem;
-  margin: -1rem 0 0 -1rem;
-  border: 3px solid color-mix(in oklab, var(--tone, var(--violet)) 25%, white);
-  border-top-color: var(--tone, var(--violet));
-  border-radius: 50%;
-  pointer-events: none;
-  animation: nova-spin 850ms linear infinite;
-}
-
 .campus-image-spinner {
   width: 1rem;
   height: 1rem;
@@ -1909,76 +1893,81 @@ html:has(.photo-admin-dialog[open]) { overflow-y: hidden; }
 }
 
 /* ------------------------------------------------------------------ */
-/* View transitions                                                    */
+/* Full-page pixel curtain transition (val.id-inspired)                */
 /* ------------------------------------------------------------------ */
 
-/* The clicked card becomes the detail hero without blocking input. */
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-group(root) {
-  display: none;
-}
-
-::view-transition-group(.campus-panel) {
-  z-index: 1;
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease);
-}
-
-/* Keep the captures at native size; only the frame grows and the content fades. */
-::view-transition-image-pair(.campus-panel) {
-  overflow: clip;
-  border-radius: 20px;
-  background: var(--paper-2);
-  box-shadow: 0 0 0 2px var(--ink), 4px 5px 0 2px var(--ink);
-}
-
-::view-transition-old(.campus-panel),
-::view-transition-new(.campus-panel) {
-  inset: 0 auto auto 0;
-  width: auto;
-  height: auto;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(.campus-panel) {
-  animation: campus-content-in 110ms ease-in reverse both;
-}
-
-::view-transition-new(.campus-panel) {
-  animation: campus-content-in 150ms ease-out 85ms both;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .campus-detail {
-    animation: campus-content-in 260ms var(--ease) both;
+@layer components {
+  .page-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
   }
 
-  /* Reveal live detail content instead of capturing the full dossier as an image. */
-  html:active-view-transition-type(campus-expand) .campus-detail {
-    animation: none;
+  .page-curtain[data-phase='idle'] {
+    display: none;
   }
 
-  html:active-view-transition-type(campus-expand) .campus-detail-body {
-    animation: campus-body-settle 220ms var(--ease) 115ms both;
+  .page-curtain[data-phase='in'],
+  .page-curtain[data-phase='hold'] {
+    pointer-events: auto;
+  }
+
+  .page-curtain__grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    align-content: start;
+  }
+
+  .page-curtain__tile {
+    background: var(--tile-bg, var(--violet));
+    outline: 1px solid rgba(239, 230, 255, 0.28);
+    transform-origin: var(--tile-origin, left center);
+    will-change: transform;
+  }
+
+  .page-curtain[data-phase='in'] .page-curtain__tile {
+    animation: curtain-tile-in 150ms var(--ease) var(--d-in, 0ms) both;
+  }
+
+  .page-curtain[data-phase='hold'] .page-curtain__tile {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+
+  .page-curtain[data-phase='out'] .page-curtain__tile {
+    animation: curtain-tile-out 175ms var(--ease) var(--d-out, 0ms) both;
   }
 }
 
-@keyframes campus-content-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes campus-body-settle {
+@keyframes curtain-tile-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: scale3d(0, 1, 1);
+  }
+  15% {
+    opacity: 1;
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes curtain-tile-out {
+  from {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale3d(1, 0, 1);
   }
 }
 
@@ -2015,15 +2004,8 @@ html:has(.photo-admin-dialog[open]) { overflow-y: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(.campus-panel) {
-    display: none;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-image-pair(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .page-curtain {
+    display: none !important;
   }
 
   html {
