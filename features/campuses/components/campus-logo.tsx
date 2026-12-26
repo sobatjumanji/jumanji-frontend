@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { isCampusImageLoaded, markCampusImageLoaded } from '@/features/campuses/campus-image-cache'
 import type { Campus } from '@/features/campuses/data'
 import { cn } from '@/lib/utils'
 
@@ -16,17 +17,20 @@ export function CampusLogo({
   const baseLogo = campus.logo ?? null
   const detailLogo = size === 'lg' && baseLogo ? baseLogo.replace(/\.webp$/, '-detail.webp') : null
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const [detailReadySrc, setDetailReadySrc] = useState<string | null>(null)
+  const [detailReadySrc, setDetailReadySrc] = useState<string | null>(() =>
+    isCampusImageLoaded(detailLogo) ? detailLogo : null,
+  )
 
   // For the large detail hero, show the already-cached card badge immediately so
   // the ViewTransition snapshot never flashes empty, then swap to the hi-res detail
   // asset asynchronously once decoded.
   useEffect(() => {
-    if (!detailLogo) return
+    if (!detailLogo || detailReadySrc === detailLogo) return
     let cancelled = false
     const img = new window.Image()
     img.decoding = 'async'
     const finish = () => {
+      markCampusImageLoaded(detailLogo)
       if (!cancelled) setDetailReadySrc(detailLogo)
     }
     img.onload = () => {
@@ -37,7 +41,7 @@ export function CampusLogo({
     return () => {
       cancelled = true
     }
-  }, [detailLogo])
+  }, [detailLogo, detailReadySrc])
 
   const activeSrc = detailLogo && detailReadySrc === detailLogo ? detailLogo : baseLogo
   const showImage = Boolean(activeSrc) && failedSrc !== activeSrc

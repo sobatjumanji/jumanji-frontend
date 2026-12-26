@@ -6,22 +6,26 @@ import { supabasePoolerCa } from './supabase-ca'
 
 let db: ReturnType<typeof postgres> | undefined
 
+export function createDatabaseClient(max = 4) {
+  const url = process.env.DATABASE_URL
+  if (!url) throw new Error('DATABASE_URL is not configured')
+  const host = new URL(url).hostname
+  const isSupabasePooler = /^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(host)
+  return postgres(url, {
+    max,
+    prepare: false,
+    connect_timeout: 8,
+    idle_timeout: 20,
+    ...(isSupabasePooler
+      ? { ssl: { ca: supabasePoolerCa, rejectUnauthorized: true } }
+      : process.env.VERCEL ? { ssl: 'verify-full' as const } : {}),
+    connection: { application_name: 'jumanji-photo-portal', statement_timeout: 12_000 },
+  })
+}
+
 export function database() {
   if (!db) {
-    const url = process.env.DATABASE_URL
-    if (!url) throw new Error('DATABASE_URL is not configured')
-    const host = new URL(url).hostname
-    const isSupabasePooler = /^[a-z0-9-]+\.pooler\.supabase\.com$/i.test(host)
-    db = postgres(url, {
-      max: 4,
-      prepare: false,
-      connect_timeout: 8,
-      idle_timeout: 20,
-      ...(isSupabasePooler
-        ? { ssl: { ca: supabasePoolerCa, rejectUnauthorized: true } }
-        : process.env.VERCEL ? { ssl: 'verify-full' as const } : {}),
-      connection: { application_name: 'jumanji-photo-portal', statement_timeout: 12_000 },
-    })
+    db = createDatabaseClient(4)
   }
   return db
 }

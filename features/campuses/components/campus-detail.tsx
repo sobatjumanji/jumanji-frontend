@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { connection } from 'next/server'
 import { Suspense, ViewTransition, type CSSProperties } from 'react'
 import { ChevronLeft } from '@/components/ui/icons'
 import { campusIntros } from '@/features/campuses/campus-intros'
@@ -7,27 +6,35 @@ import { campusToneColor, campusWebsites, type Campus } from '@/features/campuse
 import { researchedDossiers } from '@/features/campuses/researched-dossiers'
 import { campusKoji } from '@/features/campuses/koji'
 import { unairProgramGroups, unairProgramSources } from '@/features/campuses/unair-programs'
-import { getPublicKoji } from '@/features/photo-portal/server/public-koji'
-import { getPublicSoji } from '@/features/photo-portal/server/public-soji'
+import {
+  getCachedCampusDelegation,
+  type CampusDelegationData,
+} from '@/features/photo-portal/server/public-delegation'
 import { cn } from '@/lib/utils'
 import { KojiPortrait, SojiList } from './campus-delegation'
 import { CampusLogo } from './campus-logo'
 import { CampusPrograms } from './campus-programs'
 
-async function CampusKoji({ slug, fallbackName }: { slug: string; fallbackName?: string }) {
-  await connection()
+async function CampusKoji({
+  delegationPromise,
+  slug,
+  fallbackName,
+}: {
+  delegationPromise: Promise<CampusDelegationData>
+  slug: string
+  fallbackName?: string
+}) {
   const fallback = fallbackName ? { name: fallbackName } : undefined
-  if (!process.env.DATABASE_URL) return <KojiPortrait koji={fallback} />
   try {
-    const live = await getPublicKoji(slug)
-    if (!live) return <KojiPortrait koji={fallback} />
+    const { koji } = await delegationPromise
+    if (!koji) return <KojiPortrait koji={fallback} />
     return (
       <KojiPortrait
         koji={{
-          name: live.name,
-          major: live.major,
-          portrait: live.portrait,
-          photoAdjust: live.photoAdjust,
+          name: koji.name,
+          major: koji.major,
+          portrait: koji.portrait,
+          photoAdjust: koji.photoAdjust,
         }}
       />
     )
@@ -37,11 +44,16 @@ async function CampusKoji({ slug, fallbackName }: { slug: string; fallbackName?:
   }
 }
 
-async function CampusSoji({ slug }: { slug: string }) {
-  await connection()
-  if (!process.env.DATABASE_URL) return <SojiList />
+async function CampusSoji({
+  delegationPromise,
+  slug,
+}: {
+  delegationPromise: Promise<CampusDelegationData>
+  slug: string
+}) {
   try {
-    return <SojiList members={await getPublicSoji(slug)} />
+    const { soji } = await delegationPromise
+    return <SojiList members={soji} />
   } catch {
     console.error('Public Soji list could not be loaded', { slug })
     return <SojiList status="Daftar Soji belum bisa dimuat. Coba muat ulang halaman." />
@@ -61,6 +73,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
   const research = researchedDossiers[campus.slug]
   const intro = campusIntros[campus.slug]
   const introName = campus.name.startsWith(campus.short) ? campus.name : `${campus.name} (${campus.short})`
+  const delegationPromise = getCachedCampusDelegation(campus.slug)
 
   return (
     <ViewTransition
@@ -82,6 +95,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           <Link
             href="/kampus"
             prefetch={true}
+            transitionTypes={['campus-collapse']}
             className="inline-flex items-center gap-1.5 text-xs font-extrabold text-muted transition-colors hover:text-violet"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -142,7 +156,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
               )}
             </div>
             <Suspense fallback={<KojiPortrait koji={kojiName ? { name: kojiName } : undefined} />}>
-              <CampusKoji slug={campus.slug} fallbackName={kojiName} />
+              <CampusKoji delegationPromise={delegationPromise} slug={campus.slug} fallbackName={kojiName} />
             </Suspense>
             </header>
           </ViewTransition>
@@ -150,7 +164,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           <div className="campus-detail-body mt-5 grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <aside className="min-w-0 self-start md:sticky md:top-28 md:col-start-2 md:row-start-1">
             <Suspense fallback={<SojiList status="Memuat daftar Soji…" />}>
-              <CampusSoji slug={campus.slug} />
+              <CampusSoji delegationPromise={delegationPromise} slug={campus.slug} />
             </Suspense>
           </aside>
           {isUnair ? (

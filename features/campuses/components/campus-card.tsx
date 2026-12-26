@@ -2,12 +2,16 @@
 
 import Link from 'next/link'
 import { type CSSProperties, useState, ViewTransition } from 'react'
+import { warmCampusAssets } from '@/features/campuses/campus-image-cache'
 import { campusToneColor, type Campus } from '@/features/campuses/data'
 import { CampusLogo } from './campus-logo'
 
 export function CampusCard({ campus }: { campus: Campus }) {
   const [intent, setIntent] = useState(false)
-  const warm = () => setIntent(true)
+  const warm = () => {
+    setIntent(true)
+    warmCampusAssets(campus.slug, campus.logo)
+  }
 
   return (
     <ViewTransition

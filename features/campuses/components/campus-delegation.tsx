@@ -1,27 +1,35 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { isCampusImageLoaded, markCampusImageLoaded } from '@/features/campuses/campus-image-cache'
 import type { Delegate } from '@/features/campuses/data'
 import { photoAdjustStyle } from '@/features/photo-portal/photo-adjust'
 import { cn } from '@/lib/utils'
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
+
 export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boolean }) {
   const imageRef = useRef<HTMLImageElement>(null)
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const src = koji?.portrait ?? null
-  const loaded = Boolean(src) && loadedSrc === src
+  const initiallyLoaded = isCampusImageLoaded(src)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(() => (initiallyLoaded ? src : null))
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const loaded = Boolean(src) && (loadedSrc === src || initiallyLoaded)
   const failed = Boolean(src) && failedSrc === src
 
-  useEffect(() => {
-    if (!src) return
+  useIsomorphicLayoutEffect(() => {
+    if (!src || loaded) return
     const img = imageRef.current
     if (img?.complete) {
-      if (img.naturalWidth > 0) setLoadedSrc(src)
-      else setFailedSrc(src)
+      if (img.naturalWidth > 0) {
+        markCampusImageLoaded(src)
+        setLoadedSrc(src)
+      } else {
+        setFailedSrc(src)
+      }
     }
-  }, [src])
+  }, [src, loaded])
 
   return (
     <figure className="koji-portrait relative col-start-2 row-span-2 row-start-1 flex min-h-40 min-w-0 flex-col justify-end overflow-hidden sm:min-h-48 md:min-h-0">
@@ -45,15 +53,20 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
           src={src}
           alt={sample ? 'Foto contoh Koji' : ''}
           fill
-          loading="lazy"
-          decoding="async"
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
           unoptimized
           className={cn(
-            'object-contain object-bottom mix-blend-multiply transition-opacity duration-220 ease-(--ease)',
+            'object-contain object-bottom mix-blend-multiply',
+            !initiallyLoaded && 'transition-opacity duration-200 ease-(--ease)',
             loaded ? 'opacity-100' : 'opacity-0',
           )}
           style={photoAdjustStyle(koji?.photoAdjust)}
-          onLoad={() => setLoadedSrc(src)}
+          onLoad={() => {
+            markCampusImageLoaded(src)
+            setLoadedSrc(src)
+          }}
           onError={() => setFailedSrc(src)}
         />
       ) : null}
@@ -75,22 +88,27 @@ export function KojiPortrait({ koji, sample }: { koji?: Delegate; sample?: boole
   )
 }
 
-function SojiAvatar({ portrait }: { portrait?: string }) {
+function SojiAvatar({ portrait, eager }: { portrait?: string; eager: boolean }) {
   const imgRef = useRef<HTMLImageElement>(null)
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const src = portrait ?? null
-  const loaded = Boolean(src) && loadedSrc === src
+  const initiallyLoaded = isCampusImageLoaded(src)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(() => (initiallyLoaded ? src : null))
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const loaded = Boolean(src) && (loadedSrc === src || initiallyLoaded)
   const failed = Boolean(src) && failedSrc === src
 
-  useEffect(() => {
-    if (!src) return
+  useIsomorphicLayoutEffect(() => {
+    if (!src || loaded) return
     const img = imgRef.current
     if (img?.complete) {
-      if (img.naturalWidth > 0) setLoadedSrc(src)
-      else setFailedSrc(src)
+      if (img.naturalWidth > 0) {
+        markCampusImageLoaded(src)
+        setLoadedSrc(src)
+      } else {
+        setFailedSrc(src)
+      }
     }
-  }, [src])
+  }, [src, loaded])
 
   if (!src || failed) {
     return (
@@ -115,13 +133,17 @@ function SojiAvatar({ portrait }: { portrait?: string }) {
         width={48}
         height={48}
         unoptimized
-        loading="lazy"
-        decoding="async"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
         className={cn(
-          'absolute inset-0 size-full object-contain transition-opacity duration-200 ease-(--ease)',
+          'absolute inset-0 size-full object-contain',
+          !initiallyLoaded && 'transition-opacity duration-180 ease-(--ease)',
           loaded ? 'opacity-100' : 'opacity-0',
         )}
-        onLoad={() => setLoadedSrc(src)}
+        onLoad={() => {
+          markCampusImageLoaded(src)
+          setLoadedSrc(src)
+        }}
         onError={() => setFailedSrc(src)}
       />
     </span>
@@ -145,9 +167,9 @@ export function SojiList({ members, status = 'Daftar Soji belum diumumkan.' }: {
           className="mt-3 max-h-48 overflow-y-auto border-t border-ink/15 px-1 [scrollbar-gutter:stable]"
         >
           <ul className="divide-y divide-dashed divide-ink/20">
-            {members.map(({ id, name, major, portrait }) => (
+            {members.map(({ id, name, major, portrait }, index) => (
               <li key={id} className="flex items-center gap-3 py-3">
-                <SojiAvatar portrait={portrait} />
+                <SojiAvatar portrait={portrait} eager={index < 6} />
                 <div className="min-w-0 break-words">
                   <p className="text-sm font-extrabold text-ink">{name}</p>
                   <p className="text-xs font-medium text-muted">{major ?? 'Program studi belum diumumkan'}</p>

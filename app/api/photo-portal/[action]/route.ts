@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { revalidateTag } from 'next/cache'
 import {
   campusSecret, clearSession, equals, limitAccess, requireAdmin, requireParticipant,
   requireUploadsOpen, sessionScope, setSession,
@@ -16,6 +17,11 @@ export const maxDuration = 60
 
 type Context = RouteContext<'/api/photo-portal/[action]'>
 const campusRoles = new Set(['soji', 'koji'])
+const invalidateCampusDelegation = (scope: string) => {
+  if (scope !== 'panitia') {
+    revalidateTag(`campus-delegation-${scope}`, { expire: 0 })
+  }
+}
 const methods: Record<string, string> = {
   session: 'GET', access: 'POST', leave: 'POST', preview: 'GET', upload: 'POST, DELETE',
   'remove-photo': 'DELETE',
@@ -166,6 +172,7 @@ async function submitPhoto(request: Request) {
       return updated
     })
     step = 'format-upload-response'
+    invalidateCampusDelegation(person.scope)
     return reply({ person: personJson(person) }, 201)
   } catch (error) {
     if (!(error instanceof PortalError)) {
@@ -219,6 +226,7 @@ async function removePhoto(request: Request, scope: string | null) {
     `
     return updated
   })
+  invalidateCampusDelegation(person.scope)
   return reply({ person: personJson(person) })
 }
 
@@ -238,6 +246,7 @@ async function changeRoster(request: Request) {
       INSERT INTO photo_portal.people (scope, role, name, detail)
       VALUES (${scope}, ${role as Role}, ${name}, ${detail}) RETURNING *
     `
+    invalidateCampusDelegation(person.scope)
     return reply({ person: personJson(person) }, 201)
   }
   const id = personId(data.id)
@@ -248,14 +257,16 @@ async function changeRoster(request: Request) {
       UPDATE photo_portal.people SET name = ${name}, detail = ${detail} WHERE id = ${id} RETURNING *
     `
     if (!person) throw new PortalError(404, 'Nama tidak ditemukan.')
+    invalidateCampusDelegation(person.scope)
     return reply({ person: personJson(person) })
   }
-  const [person] = await sql`DELETE FROM photo_portal.people WHERE id = ${id} AND uploaded_at IS NULL RETURNING id`
+  const [person] = await sql<{ id: string; scope: string }[]>`DELETE FROM photo_portal.people WHERE id = ${id} AND uploaded_at IS NULL RETURNING id, scope`
   if (!person) {
     const [current] = await sql`SELECT id FROM photo_portal.people WHERE id = ${id}`
     if (current) throw new PortalError(409, 'Hapus foto orang ini terlebih dahulu.')
     throw new PortalError(404, 'Nama tidak ditemukan.')
   }
+  invalidateCampusDelegation(person.scope)
   return reply({ ok: true })
 }
 
@@ -287,6 +298,7 @@ async function adjustPhoto(request: Request) {
       }
       throw new PortalError(409, 'Peserta ini belum mengunggah foto.')
     }
+    invalidateCampusDelegation(person.scope)
     return reply({ person: personJson(person) })
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code
