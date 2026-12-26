@@ -7,7 +7,7 @@ One page for the event, 22 campus dossiers, and an organizer page. Indonesian on
 
 - Theme: **SUPERNOVA — Exploding Potential, Creating Impact**
 - Tagline: **"Raih Bintang, Taklukkan Tantangan!"**
-- Date: **Sabtu, 16 Januari 2027**, 07.00–13.00 WIB
+- Date: **Rabu, 13 Januari 2027**, 07.00–13.00 WIB
 - Venue: **Lapangan Basket MAN 1 Jember**
 - Audience: all grade XII students of MAN 1 Jember
 - **Free and mandatory** for grade XII. No visitor registration, no accounts, no

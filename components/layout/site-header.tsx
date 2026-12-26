@@ -45,7 +45,6 @@ export function SiteHeader() {
   const currentFor = (item: (typeof navItems)[number]) => {
     if ('section' in item) {
       if (pathname === '/' && activeSection === item.section) return 'location'
-      if (item.section === 'webinar' && pathname === '/webinar') return 'location'
       return undefined
     }
     return pathname === item.href ? 'page' : undefined

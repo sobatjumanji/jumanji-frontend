@@ -7,10 +7,11 @@ export const site = {
   subtitle: 'Exploding Potential, Creating Impact',
   tagline: 'Raih Bintang, Taklukkan Tantangan!',
   school: 'MAN 1 Jember',
-  eventDateISO: '2027-01-16T07:00:00+07:00',
-  eventDateLabel: 'Sabtu, 16 Januari 2027',
-  eventDateDayMonthYear: '16 Januari 2027',
-  eventDateShort: '16.01.2027',
+  eventDateISO: '2027-01-13T07:00:00+07:00',
+  eventDateLabel: 'Rabu, 13 Januari 2027',
+  eventDay: 'Rabu',
+  eventDateDayMonthYear: '13 Januari 2027',
+  eventDateShort: '13.01.2027',
   eventTimeLabel: '07.00 WIB — selesai',
   venue: 'Lapangan Basket MAN 1 Jember',
   city: 'Jember, Jawa Timur',
@@ -23,7 +24,6 @@ export const site = {
 export const showCountdown = process.env.NEXT_PUBLIC_SHOW_COUNTDOWN === 'true'
 
 export const navItems = [
-  { href: '/#webinar', label: 'Webinar', section: 'webinar' },
   { href: '/#dokumentasi', label: 'Dokumentasi', section: 'dokumentasi' },
   { href: '/#rundown', label: 'Rundown', section: 'rundown' },
   { href: '/#faq', label: 'FAQ', section: 'faq' },

@@ -63,7 +63,7 @@ export function TicketStub() {
           <time dateTime={site.eventDateISO} className="mt-2 block font-display text-[clamp(1.35rem,5.5vw,1.9rem)] leading-none font-extrabold tracking-[-0.04em]">
             {site.eventDateDayMonthYear}
           </time>
-          <p className="mt-1 text-[0.7rem] font-bold text-muted">Sabtu · 07.00 WIB</p>
+          <p className="mt-1 text-[0.7rem] font-bold text-muted">{site.eventDay} · 07.00 WIB</p>
         </div>
         <TicketIcon className="h-9 w-10 shrink-0 -rotate-6 sm:w-12" color="#D3C2FF" />
       </div>

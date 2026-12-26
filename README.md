@@ -32,9 +32,9 @@ app/
     page.tsx                 beranda
     kampus/page.tsx          daftar kampus
     kampus/[slug]/page.tsx   halaman detail kampus (static params)
-    webinar/page.tsx         formulir pendaftaran webinar
     panitia/page.tsx         halaman panitia
   segera-hadir/page.tsx       teaser tanpa navigasi situs
+  links/page.tsx             halaman tautan ala linktree (jumanji.id/links)
   globals.css                token warna, kaca buram, motion, layer components
   icon.svg                   favicon
 components/
@@ -43,7 +43,8 @@ components/
                              SectionHeading
 features/
   campuses/                  data + kartu + grid + detail kampus
-  landing/components/        hero, CTA webinar, ticker, dokumentasi, rundown, FAQ
+  landing/components/        hero, ticker, dokumentasi, rundown, FAQ
+  links/data.ts              daftar tautan halaman /links
   organizers/                data panitia
 lib/
   site.ts                    konfigurasi acara + env countdown
@@ -62,7 +63,7 @@ public/logos/                logo kampus
 | Logo kampus | `public/logos/` lalu isi `logo` di data kampus |
 | Teks hero | `features/landing/components/hero.tsx` |
 | Rundown | `features/landing/components/rundown.tsx` |
-| CTA dan formulir webinar | `features/landing/components/webinar-cta.tsx` dan `app/webinar/page.tsx` |
+| Halaman tautan `/links` | `features/links/data.ts` |
 | Slot dokumentasi | `features/landing/components/documentation.tsx` |
 | FAQ | `features/landing/components/faq.tsx` |
 | Panitia inti + divisi | `features/organizers/data.ts` |
@@ -132,6 +133,10 @@ Postgres menyimpan nama, peran, jurusan/jabatan, waktu unggah, dan referensi pen
 
 ## Pendaftaran webinar
 
+Webinar sudah selesai: CTA dan halaman `/webinar` dihapus dari situs, dan `/webinar`
+kini dialihkan ke beranda (`next.config.ts`). Kode formulir di `features/webinar/` tetap
+disimpan bila ingin dipakai lagi.
+
 Formulir `/webinar` meminta Nama, Instansi, dan tangkapan layar bukti mengikuti
 Instagram Jumanji. Gambar hanya ditampilkan di perangkat peserta, tidak dikirim
 atau diverifikasi. Google Sheets hanya menerima nama dan instansi. Setelah data
@@ -164,7 +169,7 @@ NEXT_PUBLIC_SHOW_COUNTDOWN=true
 ```
 
 Saat mati, kartu tiket menampilkan “Save the date” + lokasi. Saat hidup, tampil hitung
-mundur ke `2027-01-16T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
+mundur ke `2027-01-13T07:00:00+07:00` (ubah di `lib/site.ts`). Karena memakai
 `NEXT_PUBLIC_*`, nilainya dibaca saat build — restart/rebuild setelah mengubahnya.
 
 ## Placeholder yang menunggu data

@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'Kapan dan di mana?',
-    a: 'Sabtu, 16 Januari 2027 di Lapangan Basket MAN 1 Jember, 07.00–13.00 WIB.',
+    a: 'Rabu, 13 Januari 2027 di Lapangan Basket MAN 1 Jember, 07.00–13.00 WIB.',
   },
   {
     q: 'Perlu daftar untuk datang ke expo?',

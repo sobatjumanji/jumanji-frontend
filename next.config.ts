@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/organisator', destination: '/panitia', permanent: true },
       { source: '/organizator', destination: '/panitia', permanent: true },
+      { source: '/webinar', destination: '/', permanent: false },
     ]
   },
   async headers() {
