@@ -1,3 +1,4 @@
+import { Reveal } from '@/components/ui/reveal'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { Faq } from './faq'
 
@@ -8,7 +9,9 @@ export function FaqSection() {
         <div className="self-start lg:sticky lg:top-28">
           <SectionHeading title="FAQ" />
         </div>
-        <Faq />
+        <Reveal>
+          <Faq />
+        </Reveal>
       </div>
     </section>
   )

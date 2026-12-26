@@ -11,7 +11,7 @@ function TickerRow({ duplicate = false }: { duplicate?: boolean }) {
   return (
     <ul
       aria-hidden={duplicate || undefined}
-      className="ticker__row flex items-center justify-center gap-x-5 gap-y-2 px-5"
+      className="ticker__row flex items-center justify-center gap-x-5 gap-y-2 px-2.5"
     >
       {items.map((item) => (
         <li

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { DeerMascot } from '@/components/ui/deer-mascot'
 import { ArrowUpRight, Calendar, Instagram, Sparkle } from '@/components/ui/icons'
+import { MotionScope } from '@/components/ui/motion-scope'
 import { NovaBurst } from '@/components/ui/stickers'
 import { site } from '@/lib/site'
 
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function ComingSoonPage() {
   return (
-    <main id="konten" className="container-page grid min-h-dvh items-center py-8 sm:py-12">
+    <MotionScope>
+      <main id="konten" className="container-page grid min-h-dvh items-center py-8 sm:py-12">
       <section aria-labelledby="coming-soon-title" className="paper mx-auto w-full max-w-5xl overflow-hidden">
         <div className="grid items-center md:grid-cols-[1fr_0.75fr]">
           <div className="relative z-10 px-5 pt-7 pb-4 sm:px-10 sm:pt-10 md:py-14 lg:px-14">
@@ -46,7 +48,7 @@ export default function ComingSoonPage() {
               </a>
             </div>
           </div>
-          <div aria-hidden="true" className="relative isolate grid min-h-56 place-items-center overflow-hidden md:h-full">
+          <div data-motion-zone aria-hidden="true" className="relative isolate grid min-h-56 place-items-center overflow-hidden md:h-full">
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--pearl),transparent_68%)]" />
             <div className="nova-halo absolute -z-10 aspect-square w-[85%] max-w-105 text-violet" />
             <div className="absolute aspect-[1.45] w-[72%] max-w-82 -rotate-24 rounded-[50%] border-2 border-dashed border-violet/35" />
@@ -59,6 +61,7 @@ export default function ComingSoonPage() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </MotionScope>
   )
 }

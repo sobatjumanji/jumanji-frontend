@@ -78,24 +78,48 @@ function DocumentationCarousel({ open }: { open: (index: number) => void }) {
   const trackRef = useRef<HTMLUListElement>(null)
   const trackId = useId()
   const [edges, setEdges] = useState({ start: true, end: true })
+  const [paging, setPaging] = useState({ count: photos.length, active: 0 })
 
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
 
+    let frame = 0
     const syncEdges = () => {
+      frame = 0
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
       const start = track.scrollLeft <= 1
-      const end = track.scrollWidth - track.clientWidth - track.scrollLeft <= 1
+      const end = maxScroll - track.scrollLeft <= 1
       setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
+
+      const firstCard = track.firstElementChild as HTMLElement | null
+      if (!firstCard || maxScroll <= 1) {
+        setPaging((prev) => (prev.count === 1 && prev.active === 0 ? prev : { count: 1, active: 0 }))
+        return
+      }
+
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+      const step = firstCard.getBoundingClientRect().width + gap
+      if (step <= 0) return
+
+      const maxStop = Math.min(photos.length - 1, Math.max(1, Math.round(maxScroll / step)))
+      const count = maxStop + 1
+      const active = end ? maxStop : Math.min(maxStop, Math.round(track.scrollLeft / step))
+      setPaging((prev) => (prev.count === count && prev.active === active ? prev : { count, active }))
     }
 
-    const resize = new ResizeObserver(syncEdges)
+    const scheduleSync = () => {
+      if (!frame) frame = requestAnimationFrame(syncEdges)
+    }
+
+    const resize = new ResizeObserver(scheduleSync)
     resize.observe(track)
-    track.addEventListener('scroll', syncEdges, { passive: true })
+    track.addEventListener('scroll', scheduleSync, { passive: true })
     syncEdges()
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       resize.disconnect()
-      track.removeEventListener('scroll', syncEdges)
+      track.removeEventListener('scroll', scheduleSync)
     }
   }, [])
 
@@ -111,67 +135,99 @@ function DocumentationCarousel({ open }: { open: (index: number) => void }) {
     })
   }
 
+  const scrollToStop = (index: number) => {
+    const track = trackRef.current
+    const card = track?.firstElementChild
+    if (!track || !card) return
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+    const step = card.getBoundingClientRect().width + gap
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.scrollTo({
+      left: Math.min(maxScroll, index * step),
+      behavior: reduceMotion ? 'instant' : 'smooth',
+    })
+  }
+
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-1.5">
-      <button
-        type="button"
-        className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
-        aria-label="Geser dokumentasi ke kiri"
-        aria-controls={trackId}
-        aria-disabled={edges.start}
-        tabIndex={edges.start ? -1 : 0}
-        onClick={() => scrollTrack(-1)}
-      >
-        <span aria-hidden="true">←</span>
-      </button>
-      <ul
-        id={trackId}
-        ref={trackRef}
-        className="grid min-w-0 snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-6 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3rem)/4)]"
-      >
-        {photos.map((photo, index) => (
-          <li key={photo.src} className="min-w-0 snap-start">
+    <div>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-1.5">
+        <button
+          type="button"
+          className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
+          aria-label="Geser dokumentasi ke kiri"
+          aria-controls={trackId}
+          aria-disabled={edges.start}
+          tabIndex={edges.start ? -1 : 0}
+          onClick={() => scrollTrack(-1)}
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+        <ul
+          id={trackId}
+          ref={trackRef}
+          className="grid min-w-0 snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-6 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3rem)/4)]"
+        >
+          {photos.map((photo, index) => (
+            <li key={photo.src} className="min-w-0 snap-start">
+              <button
+                type="button"
+                onClick={() => open(index)}
+                style={{ '--doc-tilt': photo.rotate } as CSSProperties}
+                className="polaroid group relative block h-full w-full pb-5 text-left"
+                aria-label={`Buka foto ${photo.title}`}
+              >
+                <span className="tape top-[-11px] left-1/2 -translate-x-1/2" aria-hidden="true" />
+                <span className="relative block aspect-[4/3] w-full overflow-hidden border-2 border-ink bg-paper-3">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 80vw"
+                    className={cn(
+                      'object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-(--ease) [@media(hover:hover)]:group-hover:scale-105',
+                      photo.position,
+                    )}
+                  />
+                </span>
+                <span className="mt-3 block font-display text-base font-extrabold text-ink">
+                  {photo.title}
+                </span>
+                <span className="mt-0.5 block text-xs font-semibold text-muted">
+                  {photo.caption}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
+          aria-label="Geser dokumentasi ke kanan"
+          aria-controls={trackId}
+          aria-disabled={edges.end}
+          tabIndex={edges.end ? -1 : 0}
+          onClick={() => scrollTrack(1)}
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      {paging.count > 1 ? (
+        <div className="mt-1 flex items-center justify-center gap-1.5" role="group" aria-label="Posisi galeri dokumentasi">
+          {Array.from({ length: paging.count }, (_, index) => (
             <button
+              key={index}
               type="button"
-              onClick={() => open(index)}
-              style={{ '--doc-tilt': photo.rotate } as CSSProperties}
-              className="polaroid group relative block h-full w-full rotate-(--doc-tilt) pb-5 text-left motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:rotate-0 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:rotate-0"
-              aria-label={`Buka foto ${photo.title}`}
-            >
-              <span className="tape top-[-11px] left-1/2 -translate-x-1/2" aria-hidden="true" />
-              <span className="relative block aspect-[4/3] w-full overflow-hidden border-2 border-ink bg-paper-3">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 80vw"
-                  className={cn(
-                    'object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105',
-                    photo.position,
-                  )}
-                />
-              </span>
-              <span className="mt-3 block font-display text-base font-extrabold text-ink">
-                {photo.title}
-              </span>
-              <span className="mt-0.5 block text-xs font-semibold text-muted">
-                {photo.caption}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        className="btn btn-paper size-11 min-h-11 p-0 aria-disabled:cursor-default aria-disabled:opacity-40"
-        aria-label="Geser dokumentasi ke kanan"
-        aria-controls={trackId}
-        aria-disabled={edges.end}
-        tabIndex={edges.end ? -1 : 0}
-        onClick={() => scrollTrack(1)}
-      >
-        <span aria-hidden="true">→</span>
-      </button>
+              onClick={() => scrollToStop(index)}
+              aria-label={`Geser dokumentasi ke posisi ${index + 1} dari ${paging.count}`}
+              aria-current={paging.active === index ? 'true' : undefined}
+              className="carousel-dot"
+              data-active={paging.active === index}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -179,15 +235,20 @@ function DocumentationCarousel({ open }: { open: (index: number) => void }) {
 export function Documentation() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [active, setActive] = useState(0)
+  const [direction, setDirection] = useState<'none' | 'next' | 'prev'>('none')
   const current = photos[active]
 
   const open = (index: number) => {
+    setDirection('none')
     setActive(index)
     dialogRef.current?.showModal()
   }
 
   const close = () => dialogRef.current?.close()
-  const step = (delta: -1 | 1) => setActive((prev) => (prev + delta + photos.length) % photos.length)
+  const step = (delta: -1 | 1) => {
+    setDirection(delta > 0 ? 'next' : 'prev')
+    setActive((prev) => (prev + delta + photos.length) % photos.length)
+  }
 
   return (
     <section id="dokumentasi" className="section-pad">
@@ -209,8 +270,17 @@ export function Documentation() {
         onClick={(event) => {
           if (event.target === dialogRef.current) close()
         }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            step(-1)
+          } else if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            step(1)
+          }
+        }}
       >
-        <div className="lightbox__card anim-unfold">
+        <div className="lightbox__card">
           <div className="flex items-center justify-between gap-3">
             <span className="label label--pearl">
               <Sparkle className="h-3 w-3" />
@@ -219,7 +289,7 @@ export function Documentation() {
             <button
               type="button"
               onClick={close}
-              className="grid size-11 place-items-center rounded-full border-[2.5px] border-ink bg-paper-2 shadow-[2px_2px_0_var(--ink)]"
+              className="grid size-11 place-items-center rounded-full border-[2.5px] border-ink bg-paper-2 shadow-[2px_2px_0_var(--ink)] transition-transform duration-150 ease-(--spring) active:translate-y-[2px]"
               aria-label="Tutup dokumentasi"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -235,11 +305,13 @@ export function Documentation() {
 
           <div className="relative mt-3 aspect-video w-full overflow-hidden rounded-xl border-[2.5px] border-ink bg-paper-3">
             <Image
+              key={current.src}
               src={current.src}
               alt={current.alt}
               fill
               sizes="(min-width: 640px) 616px, 92vw"
-              className="object-cover"
+              data-dir={direction}
+              className="lightbox-photo object-cover"
             />
           </div>
 

@@ -141,6 +141,14 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    contain: layout style;
+    transition: transform 200ms var(--spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product:hover {
+      transform: translate3d(0, -3px, 0);
+    }
   }
 
   .productBody {
@@ -264,7 +272,6 @@
     padding: 0.55rem 0.8rem;
     background: linear-gradient(135deg, #fbf8fffa, #e7dbfff5);
     box-shadow: 3px 4px 0 var(--ink);
-    backdrop-filter: blur(14px);
     font-weight: 800;
   }
 
@@ -302,9 +309,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background-color: var(--paper);
+    animation: dialog-pop 220ms var(--ease) both;
   }
 
-  .mobileCart::backdrop { background: #1a0f3873; }
+  .mobileCart::backdrop { background: #1a0f3873; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   :global(html):has(.mobileCart[open]) { overflow: hidden; }
   .closeCart { float: right; min-height: 44px; }
 
@@ -367,9 +375,14 @@
     height: 44px;
     border-radius: 8px;
     cursor: pointer;
+    transition: background-color 140ms var(--ease), transform 140ms var(--spring);
   }
 
-  .stepper button:not(:disabled):hover { background: var(--violet-soft); }
+  .stepper button:not(:disabled):active { transform: scale(0.9); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stepper button:not(:disabled):hover { background: var(--violet-soft); }
+  }
 
   .stepper span {
     width: 1.7rem;

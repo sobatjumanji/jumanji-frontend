@@ -26,15 +26,16 @@ export function ProductPhotos({ name, image, alternateImage, eager }: ProductPho
         onClick={() => dialogRef.current?.showModal()}
       >
         <Image
+          key={selected.src}
           src={selected.src}
           alt={selected.alt}
           fill
           sizes="(min-width: 1180px) 366px, (min-width: 960px) 32vw, (min-width: 570px) 46vw, 92vw"
           loading={eager ? 'eager' : 'lazy'}
-          className="object-contain"
+          className="lightbox-photo object-contain transition-transform duration-300 ease-(--ease) [@media(hover:hover)]:group-hover:scale-[1.03]"
         />
         <span
-          className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full border-2 border-ink bg-paper-2/90 text-ink shadow-[2px_2px_0_var(--ink)] transition-transform duration-150 group-hover:-translate-y-0.5"
+          className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full border-2 border-ink bg-paper-2/95 text-ink shadow-[2px_2px_0_var(--ink)] transition-transform duration-180 ease-(--spring) [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:scale-105"
           aria-hidden="true"
         >
           <svg
@@ -64,8 +65,8 @@ export function ProductPhotos({ name, image, alternateImage, eager }: ProductPho
               aria-pressed={active === index}
               onClick={() => setActive(index)}
               className={cn(
-                'relative size-11 overflow-hidden rounded-lg border-2 bg-paper-2',
-                active === index ? 'border-violet ring-2 ring-violet/25' : 'border-ink/25 hover:border-ink',
+                'relative size-11 overflow-hidden rounded-lg border-2 bg-paper-2 transition-[border-color,transform] duration-160 ease-(--spring) active:scale-95',
+                active === index ? 'border-violet ring-2 ring-violet/25' : 'border-ink/25 [@media(hover:hover)]:hover:border-ink',
               )}
             >
               <Image src={image.src} alt="" fill sizes="44px" className="object-cover" />

@@ -1,19 +1,31 @@
 'use client'
 
-import { AnimatePresence, motion } from 'motion/react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { campusCities, campuses } from '@/features/campuses/data'
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion'
 import { CampusCard } from './campus-card'
 
 const ALL = 'Semua'
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+
+const cityCounts = new Map<string, number>(
+  campusCities.map((city) => [city, campuses.filter((campus) => campus.city === city).length]),
+)
+
+type Point = { x: number; y: number }
 
 export function CampusGrid() {
+  const reduce = usePrefersReducedMotion()
   const [query, setQuery] = useState('')
   const [city, setCity] = useState(ALL)
-  const deferredQuery = useDeferredValue(query)
+
+  const listRef = useRef<HTMLUListElement>(null)
+  const itemRefs = useRef(new Map<string, HTMLLIElement>())
+  const prevCoordsRef = useRef<Map<string, Point> | null>(null)
+  const animsRef = useRef(new Map<string, Animation>())
 
   const filtered = useMemo(() => {
-    const term = deferredQuery.trim().toLowerCase()
+    const term = query.trim().toLowerCase()
     return campuses.filter((campus) => {
       if (city !== ALL && campus.city !== city) return false
       if (!term) return true
@@ -22,20 +34,109 @@ export function CampusGrid() {
         .toLowerCase()
         .includes(term)
     })
-  }, [deferredQuery, city])
+  }, [query, city])
 
+  const filteredKey = filtered.map((campus) => campus.slug).join(',')
   const isFiltering = query.trim().length > 0 || city !== ALL
+
+  const snapshot = () => {
+    if (reduce) {
+      prevCoordsRef.current = null
+      return
+    }
+    const list = listRef.current
+    if (!list) {
+      prevCoordsRef.current = new Map()
+      return
+    }
+    const listRect = list.getBoundingClientRect()
+    const coords = new Map<string, Point>()
+    for (const [slug, node] of itemRefs.current) {
+      const rect = node.getBoundingClientRect()
+      coords.set(slug, { x: rect.left - listRect.left, y: rect.top - listRect.top })
+    }
+    prevCoordsRef.current = coords
+  }
+
+  useLayoutEffect(() => {
+    const prevCoords = prevCoordsRef.current
+    prevCoordsRef.current = null
+    if (reduce || !prevCoords) return
+
+    const list = listRef.current
+    if (!list || typeof HTMLElement.prototype.animate !== 'function') return
+
+    // Cancel any in-flight animations before reading clean final grid coordinates.
+    for (const anim of animsRef.current.values()) anim.cancel()
+    animsRef.current.clear()
+
+    const listRect = list.getBoundingClientRect()
+    let enterIndex = 0
+
+    for (const [slug, node] of itemRefs.current) {
+      const prev = prevCoords.get(slug)
+      if (prev) {
+        const rect = node.getBoundingClientRect()
+        const dx = prev.x - (rect.left - listRect.left)
+        const dy = prev.y - (rect.top - listRect.top)
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          const anim = node.animate(
+            [
+              { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+              { transform: 'translate3d(0, 0, 0)' },
+            ],
+            { duration: 280, easing: EASE },
+          )
+          animsRef.current.set(slug, anim)
+          anim.onfinish = () => {
+            if (animsRef.current.get(slug) === anim) animsRef.current.delete(slug)
+          }
+        }
+      } else {
+        const delay = Math.min(enterIndex * 18, 120)
+        enterIndex += 1
+        const anim = node.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, 12px, 0) scale(0.96)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          ],
+          { duration: 240, delay, easing: EASE, fill: 'backwards' },
+        )
+        animsRef.current.set(slug, anim)
+        anim.onfinish = () => {
+          if (animsRef.current.get(slug) === anim) animsRef.current.delete(slug)
+        }
+      }
+    }
+  }, [filteredKey, reduce])
+
+  const updateQuery = (next: string) => {
+    snapshot()
+    setQuery(next)
+  }
+
+  const updateCity = (next: string) => {
+    if (next === city) return
+    snapshot()
+    setCity(next)
+  }
+
+  const resetFilters = () => {
+    snapshot()
+    setQuery('')
+    setCity(ALL)
+  }
 
   return (
     <div className="mt-7">
       <div className="flex flex-col gap-3">
-        <div className="relative max-w-md">
+        <div className="group relative max-w-md">
           <label htmlFor="cari-kampus" className="sr-only">
             Cari kampus
           </label>
           <svg
             viewBox="0 0 24 24"
-            className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-ink/50"
+            className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-ink/50 transition-[color,transform] duration-200 ease-(--spring) group-focus-within:scale-110 group-focus-within:text-violet"
             aria-hidden="true"
           >
             <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
@@ -45,7 +146,7 @@ export function CampusGrid() {
             id="cari-kampus"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
             placeholder="Cari kampus atau kota…"
             className="input-paper"
           />
@@ -54,30 +155,27 @@ export function CampusGrid() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setCity(ALL)}
+            onClick={() => updateCity(ALL)}
             data-active={city === ALL}
-            className="chip"
+            className="chip cursor-pointer"
             aria-pressed={city === ALL}
           >
             {ALL}
             <span className="text-[0.58rem] opacity-60">{campuses.length}</span>
           </button>
-          {campusCities.map((item) => {
-            const count = campuses.filter((campus) => campus.city === item).length
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setCity(item)}
-                data-active={city === item}
-                className="chip"
-                aria-pressed={city === item}
-              >
-                {item}
-                <span className="text-[0.58rem] opacity-60">{count}</span>
-              </button>
-            )
-          })}
+          {campusCities.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => updateCity(item)}
+              data-active={city === item}
+              className="chip cursor-pointer"
+              aria-pressed={city === item}
+            >
+              {item}
+              <span className="text-[0.58rem] opacity-60">{cityCounts.get(item) ?? 0}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -88,62 +186,46 @@ export function CampusGrid() {
         {isFiltering ? (
           <button
             type="button"
-            onClick={() => {
-              setQuery('')
-              setCity(ALL)
-            }}
-            className="text-xs font-extrabold text-violet underline decoration-2 underline-offset-4"
+            onClick={resetFilters}
+            className="cursor-pointer text-xs font-extrabold text-violet underline decoration-2 underline-offset-4"
           >
             Reset
           </button>
         ) : null}
       </div>
 
-      <AnimatePresence mode="popLayout" initial={false}>
-        {filtered.length > 0 ? (
-          <motion.ul
-            key="grid"
-            layout
-            className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-          >
-            {filtered.map((campus) => (
-              <motion.li
-                key={campus.slug}
-                layout="position"
-                initial={{ opacity: 0, scale: 0.94, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: -8 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <CampusCard campus={campus} />
-              </motion.li>
-            ))}
-          </motion.ul>
-        ) : (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="paper mt-4 px-5 py-12 text-center"
-          >
-            <p className="font-display text-xl font-extrabold">Belum ketemu.</p>
-            <p className="mt-1 text-sm font-medium text-muted">
-              Coba kata lain, atau lihat semua kampus.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('')
-                setCity(ALL)
+      {filtered.length > 0 ? (
+        <ul
+          ref={listRef}
+          className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+        >
+          {filtered.map((campus) => (
+            <li
+              key={campus.slug}
+              ref={(node) => {
+                if (node) itemRefs.current.set(campus.slug, node)
+                else itemRefs.current.delete(campus.slug)
               }}
-              className="btn btn-violet btn-sm mt-4"
             >
-              Tampilkan semua
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <CampusCard campus={campus} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="paper empty-pop mt-4 px-5 py-12 text-center">
+          <p className="font-display text-xl font-extrabold">Belum ketemu.</p>
+          <p className="mt-1 text-sm font-medium text-muted">
+            Coba kata lain, atau lihat semua kampus.
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="btn btn-violet btn-sm mt-4"
+          >
+            Tampilkan semua
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -54,7 +54,7 @@ export function TicketStub() {
   ]
 
   return (
-    <div className="paper relative w-full max-w-[25rem] overflow-hidden rounded-[22px] px-4 py-4">
+    <div className="paper ticket-stub relative w-full max-w-[25rem] overflow-hidden rounded-[22px] px-4 py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="label label--pearl !min-h-0 !px-2 !py-0.5 !text-[0.5rem]">

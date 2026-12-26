@@ -20,8 +20,11 @@ export const metadata: Metadata = {
 function CommitteeSections({ portraits }: { portraits?: Map<string, PublicPanitiaPortrait> }) {
   return (
     <>
-      {committee.map((group) => (
-        <section key={group.name} className="container-page mt-12 sm:mt-16">
+      {committee.map((group, index) => (
+        <section
+          key={group.name}
+          className={index > 0 ? 'committee-section container-page mt-12 sm:mt-16' : 'container-page mt-12 sm:mt-16'}
+        >
           <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{group.name}</h2>
           <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
             {group.members.map((member) => {

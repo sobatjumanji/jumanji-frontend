@@ -1,23 +1,27 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 
+function subscribe(callback: () => void) {
+  const media = window.matchMedia(QUERY)
+  media.addEventListener('change', callback)
+  return () => media.removeEventListener('change', callback)
+}
+
+function getSnapshot() {
+  return window.matchMedia(QUERY).matches
+}
+
+function getServerSnapshot() {
+  return false
+}
+
 /**
- * Local reduced-motion preference. Starts `false` on the server and the first
- * client render so hydration stays consistent, then syncs after mount.
+ * Local reduced-motion preference. Returns `false` during SSR so hydration
+ * stays consistent, then reflects the user's media preference synchronously.
  */
 export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia(QUERY)
-    const sync = () => setReduced(media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
-  return reduced
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

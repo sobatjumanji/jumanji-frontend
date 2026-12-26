@@ -189,7 +189,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.previous ? (
             <Link
               href={`/kampus/${neighbours.previous.slug}`}
-              className="paper-sm p-4 transition-transform hover:-translate-y-1 hover:-rotate-1"
+              className="paper-sm p-4 transition-transform duration-200 ease-(--spring) [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:-rotate-1 active:translate-y-[1px]"
             >
               <span className="flex items-center gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">
                 <ChevronLeft className="h-3 w-3" /> Sebelumnya
@@ -207,7 +207,7 @@ export function CampusDetail({ campus, neighbours }: { campus: Campus; neighbour
           {neighbours.next ? (
             <Link
               href={`/kampus/${neighbours.next.slug}`}
-              className="paper-sm p-4 text-right transition-transform hover:-translate-y-1 hover:rotate-1 sm:col-start-2"
+              className="paper-sm p-4 text-right transition-transform duration-200 ease-(--spring) [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:rotate-1 active:translate-y-[1px] sm:col-start-2"
             >
               <span className="flex items-center justify-end gap-1.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-muted uppercase">
                 Selanjutnya <ChevronLeft className="h-3 w-3 rotate-180" />

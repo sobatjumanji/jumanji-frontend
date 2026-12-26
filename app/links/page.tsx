@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { DeerMascot } from '@/components/ui/deer-mascot'
 import { ArrowRight, ArrowUpRight, Instagram, MapPin } from '@/components/ui/icons'
+import { MotionScope } from '@/components/ui/motion-scope'
 import { NovaBurst, Sparkle, TicketIcon } from '@/components/ui/stickers'
 import { links, type LinkIcon, type LinkItem } from '@/features/links/data'
 import { site } from '@/lib/site'
@@ -27,11 +28,11 @@ function LinkTile({ item, index }: { item: LinkItem; index: number }) {
   const className = cn(
     'group relative flex min-h-[4.25rem] items-center gap-3.5 rounded-full border-[3px] border-ink py-2.5 pr-5 pl-2.5',
     'shadow-[4px_4px_0_var(--ink)] transition-[transform,box-shadow] duration-[160ms] ease-(--spring)',
-    'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:rotate-0 hover:shadow-[6px_7px_0_var(--ink)]',
+    '[@media(hover:hover)]:hover:-translate-x-0.5 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:rotate-0 [@media(hover:hover)]:hover:shadow-[6px_7px_0_var(--ink)]',
     'active:translate-x-0.5 active:translate-y-[3px] active:shadow-[1px_1px_0_var(--ink)]',
     'focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-violet',
     tilts[index % tilts.length],
-    item.featured ? 'btn-violet text-white' : 'btn-paper text-ink backdrop-blur-[10px]',
+    item.featured ? 'btn-violet text-white' : 'btn-paper text-ink',
   )
 
   const content = (
@@ -84,9 +85,14 @@ function LinkTile({ item, index }: { item: LinkItem; index: number }) {
 
 export default function LinksPage() {
   return (
-    <main id="konten" className="container-page flex min-h-dvh justify-center py-8 sm:py-12">
-      <div className="w-full max-w-[28rem]">
-        <section aria-labelledby="links-title" className="paper overflow-hidden rounded-[28px] px-5 pt-6 pb-6 text-center">
+    <MotionScope>
+      <main id="konten" className="container-page flex min-h-dvh justify-center py-8 sm:py-12">
+        <div className="w-full max-w-[28rem]">
+          <section
+            data-motion-zone
+            aria-labelledby="links-title"
+            className="paper overflow-hidden rounded-[28px] px-5 pt-6 pb-6 text-center"
+          >
           <span className="tape -top-2 left-1/2 -translate-x-1/2" aria-hidden="true" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden">
             <div className="nova-halo absolute top-1/2 left-1/2 aspect-square w-80 -translate-x-1/2 -translate-y-1/2 text-violet" />
@@ -120,10 +126,11 @@ export default function LinksPage() {
           </ul>
         </nav>
 
-        <p className="mt-9 text-center text-[0.68rem] font-semibold text-muted">
-          © {site.edition} {site.name} · {site.school}
-        </p>
-      </div>
-    </main>
+          <p className="mt-9 text-center text-[0.68rem] font-semibold text-muted">
+            © {site.edition} {site.name} · {site.school}
+          </p>
+        </div>
+      </main>
+    </MotionScope>
   )
 }

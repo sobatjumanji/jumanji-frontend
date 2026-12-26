@@ -54,8 +54,8 @@ export function Passport() {
         aria-label="Booth yang sudah dicap"
       >
         <div
-          className="h-full rounded-full bg-magenta transition-[width] duration-300 ease-out"
-          style={{ width: `${percent}%` }}
+          className="h-full w-full origin-left rounded-full bg-magenta transition-transform duration-300 ease-(--ease)"
+          style={{ transform: `scaleX(${percent / 100})` }}
         />
       </div>
 

@@ -1,9 +1,8 @@
 'use client'
 
-import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { type CSSProperties, useRef, useState } from 'react'
 import { Sparkle } from '@/components/ui/stickers'
-import { cn } from '@/lib/utils'
+import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion'
 
 const faqs = [
   {
@@ -28,38 +27,45 @@ const faqs = [
   },
 ]
 
-function Burst() {
+const sparks = Array.from({ length: 6 }, (_, index) => {
+  const angle = (Math.PI * 2 * index) / 6
+  return {
+    tx: `${(Math.cos(angle) * 26).toFixed(1)}px`,
+    ty: `${(Math.sin(angle) * 26).toFixed(1)}px`,
+    color: index % 2 === 0 ? '#FF3E9D' : '#B48CFF',
+  }
+})
+
+function Burst({ onDone }: { onDone: () => void }) {
   return (
     <span className="pointer-events-none absolute top-5 right-7 z-20" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / 6
-        return (
-          <motion.span
-            key={index}
-            className="absolute"
-            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{
-              x: Math.cos(angle) * 26,
-              y: Math.sin(angle) * 26,
-              opacity: 0,
-              scale: 0.35,
-            }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-          >
-            <Sparkle
-              className="h-3 w-3"
-              color={index % 2 === 0 ? '#FF3E9D' : '#B48CFF'}
-            />
-          </motion.span>
-        )
-      })}
+      {sparks.map((spark, index) => (
+        <span
+          key={index}
+          className="faq-spark"
+          style={{ '--tx': spark.tx, '--ty': spark.ty } as CSSProperties}
+          onAnimationEnd={index === 0 ? onDone : undefined}
+        >
+          <Sparkle className="h-3 w-3" color={spark.color} />
+        </span>
+      ))}
     </span>
   )
 }
 
 export function Faq() {
+  const reduce = usePrefersReducedMotion()
   const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const [burst, setBurst] = useState<{ index: number; nonce: number } | null>(null)
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
+
+  const toggle = (index: number) => {
+    const opening = openIndex !== index
+    setOpenIndex(opening ? index : null)
+    if (opening && !reduce) {
+      setBurst((prev) => ({ index, nonce: (prev?.nonce ?? 0) + 1 }))
+    }
+  }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     const target = (event.target as HTMLElement).closest('button')
@@ -82,23 +88,18 @@ export function Faq() {
         const isOpen = openIndex === index
         return (
           <li key={faq.q} className="relative">
-            <div
-              className={cn(
-                'paper-sm overflow-hidden transition-shadow duration-200',
-                isOpen && 'shadow-[5px_6px_0_var(--ink)]',
-              )}
-            >
+            <div className="faq-card overflow-hidden" data-open={isOpen}>
               <h3>
                 <button
                   ref={(element) => {
                     buttons.current[index] = element
                   }}
                   type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                  onClick={() => toggle(index)}
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${index}`}
                   id={`faq-trigger-${index}`}
-                  className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 [@media(hover:hover)]:hover:bg-pearl-soft/45"
                 >
                   <span className="flex items-start gap-3">
                     <span className="mt-0.5 font-display text-[0.58rem] font-extrabold tracking-[0.14em] text-violet">
@@ -108,10 +109,9 @@ export function Faq() {
                       {faq.q}
                     </span>
                   </span>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    className="grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink bg-pearl"
+                  <span
+                    data-open={isOpen}
+                    className="faq-chevron grid h-7 w-7 flex-none place-items-center rounded-full border-2 border-ink bg-pearl group-active:scale-90"
                     aria-hidden="true"
                   >
                     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5">
@@ -124,7 +124,7 @@ export function Faq() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                  </motion.span>
+                  </span>
                 </button>
               </h3>
               <div
@@ -142,7 +142,12 @@ export function Faq() {
                 </div>
               </div>
             </div>
-            {isOpen ? <Burst /> : null}
+            {burst && burst.index === index ? (
+              <Burst
+                key={burst.nonce}
+                onDone={() => setBurst((prev) => (prev?.nonce === burst.nonce ? null : prev))}
+              />
+            ) : null}
           </li>
         )
       })}

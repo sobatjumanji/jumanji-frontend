@@ -78,10 +78,10 @@ export function CampusPrograms({
                 key={faculty}
                 name={campusShort ? 'campus-program-groups' : 'unair-program-faculties'}
                 open={words.length > 0 && matches.length === 1}
-                className="group"
+                className="program-details group"
               >
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 p-2.5 text-sm font-extrabold focus-visible:outline-offset-[-3px] [&::-webkit-details-marker]:hidden">
-                  <ChevronRight className="h-4 w-4 shrink-0 text-violet motion-safe:transition-transform group-open:rotate-90" />
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg p-2.5 text-sm font-extrabold transition-colors duration-150 focus-visible:outline-offset-[-3px] [@media(hover:hover)]:hover:bg-pearl-soft/55 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="h-4 w-4 shrink-0 text-violet motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--spring) group-open:rotate-90" />
                   <span className="flex-1">{faculty}</span>
                   <span className="shrink-0 text-xs font-bold text-muted">{programs.length} prodi</span>
                 </summary>
