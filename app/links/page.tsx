@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { DeerMascot } from '@/components/ui/deer-mascot'
-import { ArrowRight, ArrowUpRight, Instagram, MapPin } from '@/components/ui/icons'
+import { ArrowRight, ArrowUpRight, Instagram, MapPin, MessageCircle } from '@/components/ui/icons'
 import { MotionScope } from '@/components/ui/motion-scope'
 import { NovaBurst, Sparkle, TicketIcon } from '@/components/ui/stickers'
 import { links, type LinkIcon, type LinkItem } from '@/features/links/data'
@@ -19,6 +19,7 @@ const iconClass = 'size-5'
 const icons: Record<LinkIcon, ReactNode> = {
   merch: <TicketIcon className={iconClass} color="currentColor" />,
   instagram: <Instagram className={iconClass} />,
+  whatsapp: <MessageCircle className={iconClass} />,
   home: <MapPin className={iconClass} />,
 }
 

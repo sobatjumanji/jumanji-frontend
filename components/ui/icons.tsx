@@ -38,6 +38,15 @@ export function ArrowUpRight(props: IconProps) {
   )
 }
 
+export function MessageCircle(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M21 12a9 9 0 0 1-13.2 8L3 21l1-4.8A9 9 0 1 1 21 12Z" />
+      <path d="M8 12h8" />
+    </Icon>
+  )
+}
+
 export function ChevronLeft(props: IconProps) {
   return (
     <Icon {...props}>
