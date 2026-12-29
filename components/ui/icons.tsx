@@ -166,3 +166,95 @@ export function Info(props: IconProps) {
     </Icon>
   )
 }
+
+export function Camera(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </Icon>
+  )
+}
+
+export function SwitchCamera(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5l2 2h4a2 2 0 0 1 2 2v2" />
+      <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5l-2-2h-4a2 2 0 0 1-2-2v-2" />
+      <circle cx="12" cy="12" r="2.75" />
+      <path d="m18 22-3-3 3-3" />
+      <path d="m6 2 3 3-3 3" />
+    </Icon>
+  )
+}
+
+export function Images(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="7" y="4" width="14" height="12" rx="2.5" />
+      <path d="M3 8v10a2 2 0 0 0 2 2h12" />
+      <circle cx="12" cy="8.5" r="1.4" />
+      <path d="m21 13-3.5-3.5a1.5 1.5 0 0 0-2.1 0L10 15" />
+    </Icon>
+  )
+}
+
+export function Heart({ filled, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 0 1 12 5.9a5 5 0 0 1 7.5 6.7Z"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+    </Icon>
+  )
+}
+
+export function Download(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4v11" />
+      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+      <path d="M5 19.5h14" />
+    </Icon>
+  )
+}
+
+export function Upload(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 15V4" />
+      <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      <path d="M5 19.5h14" />
+    </Icon>
+  )
+}
+
+export function Trash(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 7h16" />
+      <path d="M9.5 7V4.5h5V7" />
+      <path d="M6.5 7 7.5 19a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8L17.5 7" />
+    </Icon>
+  )
+}
+
+export function RefreshCw(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+      <path d="M20 4v7h-7" />
+    </Icon>
+  )
+}
+
+export function LogOut(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+      <path d="M10 16l4-4-4-4" />
+      <path d="M14 12H4" />
+    </Icon>
+  )
+}
