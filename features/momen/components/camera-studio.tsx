@@ -346,14 +346,15 @@ export function CameraStudio() {
     }
   }, [stopStream])
 
+  const reviewPrimaryUrl = review?.primaryUrl ?? null
+  const reviewSecondaryUrl = review?.secondaryUrl ?? null
+
   useEffect(() => {
     return () => {
-      if (review) {
-        URL.revokeObjectURL(review.primaryUrl)
-        URL.revokeObjectURL(review.secondaryUrl)
-      }
+      if (reviewPrimaryUrl) URL.revokeObjectURL(reviewPrimaryUrl)
+      if (reviewSecondaryUrl) URL.revokeObjectURL(reviewSecondaryUrl)
     }
-  }, [review])
+  }, [reviewPrimaryUrl, reviewSecondaryUrl])
 
   const capturesWithUrls = useMemo<CaptureWithUrls[]>(() => {
     const cache = urlCacheRef.current

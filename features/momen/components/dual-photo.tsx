@@ -25,6 +25,8 @@ export function DualPhoto({
 }: DualPhotoProps) {
   const mainSrc = swapped ? secondarySrc : primarySrc
   const pipSrc = swapped ? primarySrc : secondarySrc
+  const mainIsBlob = mainSrc.startsWith('blob:')
+  const pipIsBlob = pipSrc.startsWith('blob:')
 
   return (
     <div
@@ -44,7 +46,7 @@ export function DualPhoto({
           <img
             src={mainSrc}
             alt={alt}
-            loading="lazy"
+            loading={mainIsBlob ? undefined : 'lazy'}
             decoding="async"
             className="h-full w-full object-cover"
           />
@@ -78,7 +80,7 @@ export function DualPhoto({
         <img
           src={pipSrc}
           alt=""
-          loading="lazy"
+          loading={pipIsBlob ? undefined : 'lazy'}
           decoding="async"
           className="h-full w-full object-cover"
         />
