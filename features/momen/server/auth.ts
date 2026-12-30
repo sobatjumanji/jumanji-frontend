@@ -4,9 +4,10 @@ import { isValidNis } from '../types'
 import { hasDatabase, isMomenSchemaMissing, momenDb } from './db'
 import { MomenError } from './http'
 
-const USER_COOKIE = 'jumanji_momen_user'
+const USER_COOKIE = 'jumanji_momen_session'
+const LEGACY_USER_COOKIE = 'jumanji_momen_user'
 const ADMIN_COOKIE = 'jumanji_momen_admin'
-const USER_TTL = 24 * 3600
+const USER_TTL = 30 * 24 * 3600
 const ADMIN_TTL = 4 * 3600
 
 function sessionKey() {
@@ -44,14 +45,28 @@ export async function setParticipantSession(nis: string) {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
-    path: '/api/momen',
+    path: '/',
     maxAge: USER_TTL,
+  })
+  jar.set(LEGACY_USER_COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/api/momen',
+    maxAge: 0,
   })
 }
 
 export async function clearParticipantSession() {
   const jar = await cookies()
   jar.set(USER_COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  })
+  jar.set(LEGACY_USER_COOKIE, '', {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',

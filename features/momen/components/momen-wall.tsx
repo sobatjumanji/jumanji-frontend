@@ -46,6 +46,25 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
   }, [initialUser])
 
   useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/momen/feed', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { moments?: PublicMoment[]; user?: MomenSessionUser | null } | null) => {
+        if (controller.signal.aborted || !data) return
+        if (Array.isArray(data.moments)) setMoments(data.moments)
+        if ('user' in data) setUser(data.user ?? null)
+      })
+      .catch(() => {
+        // Ignore abort or offline errors; keep SSR data.
+      })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
     }

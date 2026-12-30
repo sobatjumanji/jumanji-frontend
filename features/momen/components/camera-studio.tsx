@@ -21,6 +21,7 @@ import { PolaroidFrame } from './polaroid-frame'
 
 type ViewMode = 'camera' | 'album'
 type CapturePhase = 'idle' | 'flash-1' | 'switching' | 'flash-2' | 'review'
+type FacingMode = 'environment' | 'user'
 
 type ReviewShot = {
   primaryBlob: Blob
@@ -33,6 +34,82 @@ type ReviewShot = {
 type CaptureWithUrls = LocalCapture & {
   primaryUrl: string
   secondaryUrl: string
+}
+
+type StartStreamOptions = {
+  excludeDeviceId?: string | null
+  releaseDelayMs?: number
+}
+
+type StartStreamResult = {
+  ok: boolean
+  actualFacing: FacingMode
+  switchedDifferent: boolean
+}
+
+const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+
+function resolveFacing(raw: string | undefined, fallback: FacingMode): FacingMode {
+  if (raw === 'user' || raw === 'environment') return raw
+  return fallback
+}
+
+function pickAlternateVideoDevice(
+  devices: MediaDeviceInfo[],
+  preferred: FacingMode,
+  excludeDeviceId: string | null,
+): MediaDeviceInfo | null {
+  const candidates = devices.filter(
+    (d) => d.kind === 'videoinput' && d.deviceId && d.deviceId !== excludeDeviceId,
+  )
+  if (!candidates.length) return null
+
+  const pattern = preferred === 'user'
+    ? /front|user|selfie|depan/i
+    : /back|rear|environment|belakang/i
+  const matched = candidates.filter((d) => pattern.test(d.label))
+  if (matched.length) {
+    if (preferred === 'environment') {
+      const mainRear = matched.find((d) => !/ultra|wide|macro|tele|depth|0\.5|0\.6/i.test(d.label))
+      return mainRear ?? matched[0]
+    }
+    return matched[0]
+  }
+  return candidates[0]
+}
+
+async function waitForVideoFrame(video: HTMLVideoElement, settleMs = 0) {
+  const deadline = Date.now() + 2500
+  while (Date.now() < deadline && (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0)) {
+    await delay(40)
+  }
+
+  const rvfc = (video as HTMLVideoElement & {
+    requestVideoFrameCallback?: (cb: () => void) => number
+  }).requestVideoFrameCallback
+
+  if (typeof rvfc === 'function') {
+    for (let i = 0; i < 2; i++) {
+      await new Promise<void>((resolve) => {
+        let settled = false
+        const timer = window.setTimeout(() => {
+          if (!settled) {
+            settled = true
+            resolve()
+          }
+        }, 600)
+        rvfc.call(video, () => {
+          if (!settled) {
+            settled = true
+            window.clearTimeout(timer)
+            resolve()
+          }
+        })
+      })
+    }
+  }
+
+  if (settleMs > 0) await delay(settleMs)
 }
 
 async function snapVideoFrame(video: HTMLVideoElement, mirror: boolean): Promise<Blob> {
@@ -79,11 +156,11 @@ export function CameraStudio() {
   const [checking, setChecking] = useState(true)
   const [user, setUser] = useState<MomenSessionUser | null>(null)
   const [mode, setMode] = useState<ViewMode>('camera')
-  const [facing, setFacing] = useState<'environment' | 'user'>('environment')
+  const [facing, setFacing] = useState<FacingMode>('environment')
+  const [activeFacing, setActiveFacing] = useState<FacingMode>('environment')
   const [camError, setCamError] = useState('')
   const [camReady, setCamReady] = useState(false)
   const [phase, setPhase] = useState<CapturePhase>('idle')
-  const [countdown, setCountdown] = useState(1)
   const [review, setReview] = useState<ReviewShot | null>(null)
 
   const [captures, setCaptures] = useState<LocalCapture[]>([])
@@ -95,6 +172,8 @@ export function CameraStudio() {
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const activeDeviceIdRef = useRef<string | null>(null)
+  const isCapturingRef = useRef(false)
   const confirmRef = useRef<HTMLDialogElement>(null)
   const toastTimerRef = useRef<number | null>(null)
   const urlCacheRef = useRef(new Map<string, { primaryUrl: string; secondaryUrl: string }>())
@@ -111,40 +190,109 @@ export function CameraStudio() {
       streamRef.current = null
     }
     if (videoRef.current) videoRef.current.srcObject = null
+    activeDeviceIdRef.current = null
     setCamReady(false)
   }, [])
 
-  const startStream = useCallback(async (preferred: 'environment' | 'user') => {
+  const startStream = useCallback(async (
+    preferred: FacingMode,
+    options: StartStreamOptions = {},
+  ): Promise<StartStreamResult> => {
+    const { excludeDeviceId = null, releaseDelayMs = 0 } = options
     stopStream()
     setCamError('')
+
     if (!navigator.mediaDevices?.getUserMedia) {
       setCamError('Kamera tidak tersedia.')
-      return false
+      return { ok: false, actualFacing: preferred, switchedDifferent: false }
     }
-    try {
-      let stream: MediaStream
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { exact: preferred }, width: { ideal: 1080 }, height: { ideal: 1440 } },
-          audio: false,
-        })
-      } catch {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: preferred, width: { ideal: 1080 }, height: { ideal: 1440 } },
-          audio: false,
-        })
-      }
+
+    if (releaseDelayMs > 0) await delay(releaseDelayMs)
+
+    const attach = async (stream: MediaStream, switchedDifferent: boolean): Promise<StartStreamResult> => {
+      const track = stream.getVideoTracks()[0]
+      const settings = track?.getSettings?.() ?? {}
+      const resolvedFacing = resolveFacing(settings.facingMode, preferred)
       streamRef.current = stream
+      activeDeviceIdRef.current = settings.deviceId ?? null
+      setActiveFacing(resolvedFacing)
+
       const video = videoRef.current
       if (video) {
         video.srcObject = stream
         await video.play().catch(() => undefined)
       }
       setCamReady(true)
-      return true
+      return { ok: true, actualFacing: resolvedFacing, switchedDifferent }
+    }
+
+    const requestExact = () => navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: preferred }, width: { ideal: 1080 }, height: { ideal: 1440 } },
+      audio: false,
+    })
+
+    // 1. Try exact facingMode first (with 1 retry on Android HAL busy errors).
+    let exactError: unknown = null
+    try {
+      const stream = await requestExact()
+      const deviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId ?? null
+      if (!excludeDeviceId || !deviceId || deviceId !== excludeDeviceId) {
+        return await attach(stream, Boolean(excludeDeviceId))
+      }
+      stream.getTracks().forEach((t) => t.stop())
+    } catch (error) {
+      exactError = error
+      const name = (error as { name?: string } | null)?.name
+      if (excludeDeviceId && (name === 'NotReadableError' || name === 'AbortError')) {
+        await delay(350)
+        try {
+          const retryStream = await requestExact()
+          const deviceId = retryStream.getVideoTracks()[0]?.getSettings?.().deviceId ?? null
+          if (!deviceId || deviceId !== excludeDeviceId) {
+            return await attach(retryStream, true)
+          }
+          retryStream.getTracks().forEach((t) => t.stop())
+        } catch (retryError) {
+          exactError = retryError
+        }
+      }
+    }
+
+    // 2. Fallback: explicitly pick a distinct camera via enumerateDevices().
+    if (navigator.mediaDevices.enumerateDevices) {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices()
+        const alt = pickAlternateVideoDevice(devices, preferred, excludeDeviceId)
+        if (alt) {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { deviceId: { exact: alt.deviceId }, width: { ideal: 1080 }, height: { ideal: 1440 } },
+            audio: false,
+          })
+          return await attach(stream, true)
+        }
+      } catch {
+        // Continue to relaxed fallback.
+      }
+    }
+
+    // 3. Relaxed fallbacks for single-camera devices (desktop/laptop) or initial mount.
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: preferred, width: { ideal: 1080 }, height: { ideal: 1440 } },
+        audio: false,
+      })
+      const deviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId ?? null
+      return await attach(stream, Boolean(excludeDeviceId && deviceId && deviceId !== excludeDeviceId))
     } catch {
-      setCamError('Izin kamera ditolak.')
-      return false
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+        const deviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId ?? null
+        return await attach(stream, Boolean(excludeDeviceId && deviceId && deviceId !== excludeDeviceId))
+      } catch {
+        const name = (exactError as { name?: string } | null)?.name
+        setCamError(name === 'NotAllowedError' ? 'Izin kamera ditolak.' : 'Kamera tidak tersedia.')
+        return { ok: false, actualFacing: preferred, switchedDifferent: false }
+      }
     }
   }, [stopStream])
 
@@ -168,14 +316,22 @@ export function CameraStudio() {
     }
   }, [])
 
+  // Never depend on `phase` here — changing phase during handleShutter() would tear down
+  // the newly switched camera and re-open the original `facing` lens mid-capture.
+  const needsLiveCamera = !checking && Boolean(user) && mode === 'camera' && phase !== 'review'
+
   useEffect(() => {
-    if (checking || !user || mode !== 'camera' || phase === 'review') {
-      if (mode !== 'camera' || phase === 'review') stopStream()
+    if (!needsLiveCamera) {
+      if (!isCapturingRef.current) stopStream()
       return
     }
-    void startStream(facing)
-    return () => stopStream()
-  }, [checking, user, mode, facing, phase, startStream, stopStream])
+    if (isCapturingRef.current) return
+    const prevDeviceId = activeDeviceIdRef.current
+    void startStream(facing, prevDeviceId ? { excludeDeviceId: prevDeviceId, releaseDelayMs: 200 } : undefined)
+    return () => {
+      if (!isCapturingRef.current) stopStream()
+    }
+  }, [needsLiveCamera, facing, startStream, stopStream])
 
   useEffect(() => {
     const cache = urlCacheRef.current
@@ -228,30 +384,35 @@ export function CameraStudio() {
   )
 
   async function handleShutter() {
-    if (phase !== 'idle' || !videoRef.current || !camReady) return
-    const firstFacing = facing
-    const secondFacing = firstFacing === 'environment' ? 'user' : 'environment'
+    if (phase !== 'idle' || !videoRef.current || !camReady || isCapturingRef.current) return
+    isCapturingRef.current = true
+    const firstFacing = activeFacing
+    const firstDeviceId = activeDeviceIdRef.current
+    const secondFacing: FacingMode = firstFacing === 'environment' ? 'user' : 'environment'
 
     try {
       setPhase('flash-1')
       const primaryBlob = await snapVideoFrame(videoRef.current, firstFacing === 'user')
       setPhase('switching')
-      setCountdown(1)
 
-      const switched = await startStream(secondFacing)
-      if (!switched || !videoRef.current) {
-        // Single-camera fallback: take second frame from the active camera.
-        await startStream(firstFacing)
+      const res = await startStream(secondFacing, {
+        excludeDeviceId: firstDeviceId,
+        releaseDelayMs: 250,
+      })
+
+      let secondaryFacing = res.actualFacing
+      if (!res.ok) {
+        const fallback = await startStream(firstFacing, { releaseDelayMs: 200 })
+        secondaryFacing = fallback.actualFacing
       }
 
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 650))
-      if (videoRef.current && videoRef.current.readyState < 2) {
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 450))
+      if (videoRef.current) {
+        await waitForVideoFrame(videoRef.current, 550)
       }
 
       setPhase('flash-2')
       const secondaryBlob = videoRef.current
-        ? await snapVideoFrame(videoRef.current, secondFacing === 'user' && switched)
+        ? await snapVideoFrame(videoRef.current, secondaryFacing === 'user')
         : primaryBlob
 
       stopStream()
@@ -265,7 +426,10 @@ export function CameraStudio() {
       setPhase('review')
     } catch {
       setPhase('idle')
+      void startStream(firstFacing)
       showToast('Gagal mengambil foto.')
+    } finally {
+      isCapturingRef.current = false
     }
   }
 
@@ -639,7 +803,7 @@ export function CameraStudio() {
               autoPlay
               playsInline
               muted
-              className={cn('h-full w-full object-cover', facing === 'user' && '-scale-x-100')}
+              className={cn('h-full w-full object-cover', activeFacing === 'user' && '-scale-x-100')}
             />
 
             {camError && (
@@ -660,8 +824,10 @@ export function CameraStudio() {
             )}
 
             {phase === 'switching' && (
-              <div className="absolute inset-0 grid place-items-center bg-ink/50 text-white">
-                <span className="font-display text-6xl font-extrabold">{countdown}</span>
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span className="grid size-14 place-items-center rounded-full border-[2.5px] border-ink bg-white/85 text-ink shadow-[3px_3px_0_var(--ink)] backdrop-blur-sm">
+                  <SwitchCamera className="size-6" />
+                </span>
               </div>
             )}
           </div>
