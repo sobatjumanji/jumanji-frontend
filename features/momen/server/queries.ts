@@ -63,7 +63,7 @@ export async function getPublicMoments(viewerNis: string | null): Promise<Public
       LEFT JOIN momen.likes l ON l.moment_id = m.id
       WHERE NOT m.is_hidden
       GROUP BY m.id
-      ORDER BY m.created_at DESC
+      ORDER BY like_count DESC, m.created_at DESC
     `
     return rows.map(mapPublicRow)
   } catch (error) {

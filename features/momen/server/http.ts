@@ -54,14 +54,14 @@ export async function readJson(request: Request): Promise<Record<string, unknown
 }
 
 export async function readMultipart(request: Request): Promise<FormData> {
-  const maxBytes = 3.6 * 1024 * 1024
+  const maxBytes = 5 * 1024 * 1024
   const contentType = request.headers.get('content-type')
   if (!contentType?.startsWith('multipart/form-data;')) {
     throw new MomenError(415, 'Format unggahan tidak didukung.')
   }
   const length = Number(request.headers.get('content-length'))
   if (Number.isFinite(length) && length > maxBytes) {
-    throw new MomenError(413, 'Ukuran file terlalu besar.')
+    throw new MomenError(413, 'Ukuran unggahan maksimal 5 MB.')
   }
   const stream = request.body
   if (!stream) throw new MomenError(400, 'Data unggahan kosong.')
@@ -81,7 +81,7 @@ export async function readMultipart(request: Request): Promise<FormData> {
   try {
     return await new Response(limited, { headers: { 'Content-Type': contentType } }).formData()
   } catch {
-    if (tooBig) throw new MomenError(413, 'Ukuran file terlalu besar.')
+    if (tooBig) throw new MomenError(413, 'Ukuran unggahan maksimal 5 MB.')
     throw new MomenError(400, 'Data unggahan tidak dapat dibaca.')
   }
 }

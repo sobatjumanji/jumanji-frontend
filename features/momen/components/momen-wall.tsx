@@ -20,7 +20,8 @@ const tilts = ['-1deg', '0.9deg', '-0.6deg', '1deg', '-0.8deg', '0.7deg']
 export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
   const [moments, setMoments] = useState<PublicMoment[]>(initialMoments)
   const [user, setUser] = useState<MomenSessionUser | null>(initialUser)
-  const [sort, setSort] = useState<'newest' | 'random'>('newest')
+  const [sort, setSort] = useState<'popular' | 'newest' | 'random'>('popular')
+  const [popularOrder, setPopularOrder] = useState<string[]>(() => initialMoments.map((m) => m.id))
   const [randomOrder, setRandomOrder] = useState<string[]>(() => initialMoments.map((m) => m.id))
   const [swappedIds, setSwappedIds] = useState<Set<string>>(() => new Set())
   const [popId, setPopId] = useState<string | null>(null)
@@ -33,6 +34,7 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
 
   useEffect(() => {
     setMoments(initialMoments)
+    setPopularOrder(initialMoments.map((m) => m.id))
     setRandomOrder((prev) => {
       const ids = initialMoments.map((m) => m.id)
       const kept = prev.filter((id) => ids.includes(id))
@@ -55,7 +57,10 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { moments?: PublicMoment[]; user?: MomenSessionUser | null } | null) => {
         if (controller.signal.aborted || !data) return
-        if (Array.isArray(data.moments)) setMoments(data.moments)
+        if (Array.isArray(data.moments)) {
+          setMoments(data.moments)
+          setPopularOrder(data.moments.map((m) => m.id))
+        }
         if ('user' in data) setUser(data.user ?? null)
       })
       .catch(() => {
@@ -77,10 +82,21 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
   }
 
   const orderedMoments = useMemo(() => {
-    if (sort === 'newest') return moments
+    if (sort === 'newest') {
+      return [...moments].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    }
+    if (sort === 'popular') {
+      const orderMap = new Map(popularOrder.map((id, index) => [id, index]))
+      return [...moments].sort((a, b) => {
+        const ai = orderMap.get(a.id)
+        const bi = orderMap.get(b.id)
+        if (ai !== undefined && bi !== undefined) return ai - bi
+        return b.likeCount - a.likeCount || Date.parse(b.createdAt) - Date.parse(a.createdAt)
+      })
+    }
     const orderMap = new Map(randomOrder.map((id, index) => [id, index]))
     return [...moments].sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999))
-  }, [moments, sort, randomOrder])
+  }, [moments, sort, popularOrder, randomOrder])
 
   const activeMoment = useMemo(
     () => moments.find((item) => item.id === activeId) ?? null,
@@ -98,6 +114,15 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
       else next.add(id)
       return next
     })
+  }
+
+  function sortByPopular() {
+    setSort('popular')
+    setPopularOrder(
+      [...moments]
+        .sort((a, b) => b.likeCount - a.likeCount || Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .map((m) => m.id),
+    )
   }
 
   function shuffleMoments() {
@@ -216,6 +241,14 @@ export function MomenWall({ initialMoments, initialUser }: MomenWallProps) {
         </h1>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="chip"
+            data-active={sort === 'popular'}
+            onClick={sortByPopular}
+          >
+            Populer
+          </button>
           <button
             type="button"
             className="chip"

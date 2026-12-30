@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { r2Delete, r2Get, r2Put } from '@/features/photo-portal/server/r2'
 import { MomenError } from './http'
 
-const MAX_BYTES = 1.5 * 1024 * 1024
+const MAX_BYTES = 5 * 1024 * 1024
 const MAX_PIXELS = 12_000_000
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/webp', 'image/png'])
 
@@ -20,7 +20,7 @@ export async function processMomentImage(file: FormDataEntryValue | null, role: 
     throw new MomenError(400, 'Format foto tidak valid.')
   }
   if (file.size > MAX_BYTES) {
-    throw new MomenError(413, 'Ukuran foto terlalu besar.')
+    throw new MomenError(413, 'Ukuran foto maksimal 5 MB.')
   }
   const input = Buffer.from(await file.arrayBuffer())
   const maxWidth = role === 'primary' ? 1080 : 540

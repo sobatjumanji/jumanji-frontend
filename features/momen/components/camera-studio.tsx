@@ -6,6 +6,7 @@ import {
   Camera, ChevronLeft, Close, Download, Images, SwitchCamera, Trash, Upload,
 } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
+import { compressImageForUpload } from '../compress-image'
 import {
   deleteCapture, getPreferredTemplate, listCaptures, markCaptureUploaded,
   saveCapture, setPreferredTemplate, updateCapture,
@@ -513,9 +514,22 @@ export function CameraStudio() {
     if (!selected || !user || uploading || user.hasUploaded) return
     setUploading(true)
     try {
+      const [primaryBlob, secondaryBlob] = await Promise.all([
+        compressImageForUpload(selected.primaryBlob, {
+          maxWidth: 1080,
+          maxHeight: 1440,
+          maxBytes: 2.5 * 1024 * 1024,
+        }),
+        compressImageForUpload(selected.secondaryBlob, {
+          maxWidth: 600,
+          maxHeight: 800,
+          maxBytes: 1.5 * 1024 * 1024,
+        }),
+      ])
+
       const form = new FormData()
-      form.set('primary', new File([selected.primaryBlob], 'primary.jpg', { type: selected.primaryBlob.type || 'image/jpeg' }))
-      form.set('secondary', new File([selected.secondaryBlob], 'secondary.jpg', { type: selected.secondaryBlob.type || 'image/jpeg' }))
+      form.set('primary', new File([primaryBlob], 'primary.jpg', { type: 'image/jpeg' }))
+      form.set('secondary', new File([secondaryBlob], 'secondary.jpg', { type: 'image/jpeg' }))
       form.set('swapped', String(selected.swapped))
       form.set('template', selected.template)
       form.set('caption', selected.caption.trim())
